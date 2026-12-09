@@ -1,0 +1,81 @@
+export type CategoryId =
+  | 'all'
+  | 'sundarbans-honey'
+  | 'dublar-char-shutki'
+  | 'coastal-spices-oil'
+  | 'golpata-palm-sweets'
+  | 'eco-crafts-mats';
+
+export interface Category {
+  id: CategoryId;
+  name: string;
+  banglaName: string;
+  description: string;
+  iconName: string;
+  image: string;
+  itemCount: number;
+  featuredTag?: string;
+  color: string;
+}
+
+export interface Product {
+  id: string;
+  title: string;
+  banglaTitle: string;
+  category: CategoryId;
+  categoryName: string;
+  price: number;
+  originalPrice?: number;
+  rating: number;
+  reviewsCount: number;
+  image: string;
+  gallery?: string[];
+  unit: string;
+  inStock: boolean;
+  stockCount: number;
+  isFeatured?: boolean;
+  isBestSeller?: boolean;
+  isTrending?: boolean;
+  description: string;
+  features: string[];
+  weightOrSizeOptions?: string[];
+  featureBadge?: string;
+  featurePills?: string[];
+  origin: string;
+  shelfLife: string;
+  packaging: string;
+  shippingSpecs: string;
+}
+
+export interface CartItem {
+  product: Product;
+  quantity: number;
+  selectedOption?: string;
+}
+
+export interface OrderDetails {
+  orderId: string;
+  customerName: string;
+  phone: string;
+  email?: string;
+  unionArea: string;
+  address: string;
+  paymentMethod: 'cod' | 'bkash' | 'nagad' | 'rocket';
+  courierService?: string;
+  deliveryNote?: string;
+  items: CartItem[];
+  subtotal: number;
+  deliveryFee: number;
+  discount: number;
+  total: number;
+  status: 'Pending' | 'Confirmed' | 'Dispatched' | 'Delivered';
+  createdAt: string;
+}
+
+export interface UserProfile {
+  name: string;
+  phone: string;
+  email: string;
+  address: string;
+  unionArea: string;
+}

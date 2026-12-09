@@ -1,0 +1,8 @@
+{
+  "name": "Remix Paikgacha Online Shopping (POS)",
+  "description": "E-commerce platform for Paikgacha, Khulna offering fresh seafood, fashion, daily essentials, electronics, and more with fast home delivery.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
