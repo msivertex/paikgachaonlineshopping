@@ -24,6 +24,7 @@ import { CartItem, OrderDetails, UserProfile } from '../types';
 import { PAIKGACHA_UNIONS } from '../data/products';
 import { InvoiceModal } from './InvoiceModal';
 import { downloadInvoicePdf } from '../utils/pdfGenerator';
+import { getCartItemUnitPrice } from '../utils/pricing';
 
 interface CheckoutModalProps {
   isOpen: boolean;
@@ -73,13 +74,29 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     }
   }, [user]);
 
+  // Keep district selection aligned with deliveryFee chosen in CartDrawer when modal opens
+  useEffect(() => {
+    if (isOpen) {
+      setDistrictThana((current) => {
+        if (deliveryFee >= 80 && current.includes('Paikgacha')) {
+          return 'Khulna City / Sadar';
+        }
+        if (deliveryFee <= 40 && !current.includes('Paikgacha')) {
+          return 'Paikgacha, Khulna';
+        }
+        return current;
+      });
+    }
+  }, [isOpen, deliveryFee]);
+
   if (!isOpen) return null;
 
   const subtotal = items.reduce(
-    (sum, item) => sum + item.product.price * item.quantity,
+    (sum, item) => sum + getCartItemUnitPrice(item) * item.quantity,
     0
   );
-  const total = Math.max(0, subtotal - discount + deliveryFee);
+  const effectiveDeliveryFee = items.length === 0 ? 0 : districtThana.includes('Paikgacha') ? 40 : 80;
+  const total = Math.max(0, subtotal - discount + effectiveDeliveryFee);
 
   const handleSubmitOrder = (e: React.FormEvent) => {
     e.preventDefault();
@@ -104,7 +121,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
       deliveryNote: deliveryNote.trim() || undefined,
       items: [...items],
       subtotal,
-      deliveryFee,
+      deliveryFee: effectiveDeliveryFee,
       discount,
       total,
       status: 'Confirmed',
@@ -115,6 +132,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         hour: '2-digit',
         minute: '2-digit',
       }),
+      createdAtIso: new Date().toISOString(),
     };
 
     setTimeout(() => {
@@ -126,9 +144,13 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
   const getWhatsAppMessageUrl = (order: OrderDetails) => {
     const itemList = order.items
-      .map((i) => `• ${i.product.title} (${i.quantity}x) = ৳${i.product.price * i.quantity}`)
+      .map((i) => {
+        const unitPrice = getCartItemUnitPrice(i);
+        const variantSuffix = i.selectedOption ? ` [${i.selectedOption}]` : '';
+        return `• ${i.product.title}${variantSuffix} (${i.quantity}x) = ৳${unitPrice * i.quantity}`;
+      })
       .join('%0A');
-    const msg = `*New Order from Paikgacha Online Shopping (POS)*%0A%0A*Order ID:* ${order.orderId}%0A*Customer:* ${order.customerName}%0A*Phone:* ${order.phone}%0A*Email:* ${order.email || 'N/A'}%0A*Location:* ${order.unionArea}, ${districtThana}%0A*Courier:* ${order.courierService || courierService}%0A*Address:* ${order.address}%0A*Payment Method:* ${order.paymentMethod === 'cod' ? 'Cash on Delivery' : 'bKash / Mobile Banking'}%0A%0A*Items Ordered:*%0A${itemList}%0A%0A*Subtotal:* ৳${order.subtotal}%0A*Delivery Fee:* ৳${order.deliveryFee}%0A*Grand Total:* ৳${order.total}%0A%0APlease confirm my Paikgacha delivery schedule. Thank you!`;
+    const msg = `*New Order from Paikgacha Online Shopping*%0A%0A*Order ID:* ${order.orderId}%0A*Customer:* ${order.customerName}%0A*Phone:* ${order.phone}%0A*Email:* ${order.email || 'N/A'}%0A*Location:* ${order.unionArea}, ${districtThana}%0A*Courier:* ${order.courierService || courierService}%0A*Address:* ${order.address}%0A*Payment Method:* ${order.paymentMethod === 'cod' ? 'Cash on Delivery' : 'bKash / Mobile Banking'}%0A%0A*Items Ordered:*%0A${itemList}%0A%0A*Subtotal:* ৳${order.subtotal}%0A*Delivery Fee:* ৳${order.deliveryFee}%0A*Grand Total:* ৳${order.total}%0A%0APlease confirm my Paikgacha delivery schedule. Thank you!`;
     return `https://wa.me/8801614261129?text=${msg}`;
   };
 
@@ -233,17 +255,18 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                           <img
                             src={it.product.image}
                             alt={it.product.title}
+                            referrerPolicy="no-referrer"
                             className="w-10 h-10 rounded-lg object-cover bg-slate-100 border border-slate-200 flex-shrink-0"
                           />
                           <div className="min-w-0">
                             <p className="font-bold text-slate-900 truncate text-xs">{it.product.title}</p>
                             <p className="text-[10px] text-slate-500">
-                              {it.selectedOption ? `${it.selectedOption} • ` : ''}Qty: {it.quantity} × ৳{it.product.price}
+                              {it.selectedOption ? `${it.selectedOption} • ` : ''}Qty: {it.quantity} × ৳{getCartItemUnitPrice(it)}
                             </p>
                           </div>
                         </div>
                         <span className="font-extrabold text-slate-900 text-xs">
-                          ৳{it.product.price * it.quantity}
+                          ৳{getCartItemUnitPrice(it) * it.quantity}
                         </span>
                       </div>
                     ))}
@@ -333,7 +356,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       Checkout & Delivery Details
                     </h2>
                     <p className="text-[11px] text-slate-500 font-medium">
-                      Fast delivery across Paikgacha Thana & Khulna
+                      Paikgacha (৳40) • Khulna City &amp; Khulna / Bagerhat / Satkhira / Jashore (৳80)
                     </p>
                   </div>
                 </div>
@@ -411,10 +434,12 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                         onChange={(e) => setDistrictThana(e.target.value)}
                         className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 cursor-pointer"
                       >
-                        <option value="Paikgacha, Khulna">Paikgacha (পাইকগাছা), Khulna</option>
-                        <option value="Khulna Sadar / City">Khulna Sadar / City (খুলনা শহর)</option>
-                        <option value="Koyra, Khulna">Koyra (কয়রা), Khulna</option>
-                        <option value="Dumuria, Khulna">Dumuria (ডুমুরিয়া), Khulna</option>
+                        <option value="Paikgacha, Khulna">Paikgacha (পাইকগাছা), Khulna — ৳40</option>
+                        <option value="Khulna City / Sadar">Khulna City / Sadar (খুলনা শহর) — ৳80</option>
+                        <option value="Khulna District (Koyra / Dumuria)">Khulna District — Koyra / Dumuria — ৳80</option>
+                        <option value="Bagerhat District">Bagerhat (বাগেরহাট) — ৳80</option>
+                        <option value="Satkhira District">Satkhira (সাতক্ষীরা) — ৳80</option>
+                        <option value="Jashore District">Jashore (যশোর) — ৳80</option>
                       </select>
                     </div>
 
@@ -598,8 +623,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     </div>
                   )}
                   <div className="flex justify-between text-slate-600">
-                    <span>Delivery Charge ({districtThana.includes('Paikgacha') ? 'Paikgacha' : 'Khulna'})</span>
-                    <span className="font-semibold text-slate-800">৳{deliveryFee}</span>
+                    <span>Delivery Charge ({districtThana})</span>
+                    <span className="font-semibold text-slate-800">৳{effectiveDeliveryFee}</span>
                   </div>
                   <div className="flex justify-between text-slate-900 font-extrabold text-sm pt-2 border-t border-slate-200">
                     <span>Grand Total Payable</span>

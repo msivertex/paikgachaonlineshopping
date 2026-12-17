@@ -20,7 +20,9 @@ import { OrderDetails } from '../types';
 import { downloadInvoicePdf } from '../utils/pdfGenerator';
 import { triggerPrintInvoice } from '../utils/printHelper';
 import { BrandLogo } from './BrandLogo';
-import msiVertexLogo from '../assets/92612.png';
+import { getCartItemUnitPrice } from '../utils/pricing';
+
+const MSI_VERTEX_LOGO = '/assets/aistudio/msi-vertex-logo_1b281246.png';
 
 interface InvoiceModalProps {
   isOpen: boolean;
@@ -101,7 +103,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
         {/* On-Screen Action Header (Hidden during browser print) */}
         <div className="p-4 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 print:hidden">
           <div className="flex items-center gap-2.5">
-            <BrandLogo variant="sidebar" imgClassName="h-8 w-auto rounded-lg" />
+            <BrandLogo variant="sidebar" imgClassName="h-9 w-auto rounded-lg bg-white p-0.5" />
             <div>
               <h3 className="text-xs sm:text-sm font-bold tracking-tight flex items-center gap-1.5">
                 <span>Official Order Invoice & Receipt</span>
@@ -290,13 +292,13 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
                       {item.selectedOption || item.product.unit || 'Standard'}
                     </td>
                     <td className="py-2.5 px-3.5 text-right font-medium text-slate-700">
-                      ৳{item.product.price}
+                      ৳{getCartItemUnitPrice(item)}
                     </td>
                     <td className="py-2.5 px-3.5 text-center font-bold text-slate-900">
                       {item.quantity}
                     </td>
                     <td className="py-2.5 px-3.5 text-right font-bold text-slate-950">
-                      ৳{item.product.price * item.quantity}
+                      ৳{getCartItemUnitPrice(item) * item.quantity}
                     </td>
                   </tr>
                 ))}
@@ -314,7 +316,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
                   <span>Paikgacha Shopping Guarantee</span>
                 </p>
                 <p className="text-[10px] leading-relaxed">
-                  Thank you for supporting our local Paikgacha marketplace! Please check fresh seafood and items upon delivery. For returns or support, call our helpline within 24 hours.
+                  Thank you for supporting our local Paikgacha marketplace! Please check your Sundarbans honey, Dublar Char shutki, spices, and coastal organic items upon delivery. For returns or support, call our helpline within 24 hours.
                 </p>
               </div>
             </div>
@@ -349,13 +351,13 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
           <div className="pt-8 border-t border-slate-200 flex flex-col sm:flex-row justify-between items-end gap-6 text-xs text-slate-500">
             <div className="flex items-center gap-3">
               <img
-                src={msiVertexLogo || '/92612.png'}
+                src={MSI_VERTEX_LOGO}
                 alt="MSI VERTEX"
-                className="h-10 w-auto object-contain p-1 bg-slate-50 border border-slate-200 rounded-lg"
-                loading="lazy"
+                className="h-12 w-auto object-contain p-1 bg-white border border-slate-200 rounded-lg"
+                loading="eager"
               />
               <div className="space-y-0.5">
-                <p className="font-bold text-slate-800 text-xs">Paikgacha Online Shopping (POS)</p>
+                <p className="font-bold text-slate-800 text-xs">Paikgacha Online Shopping</p>
                 <p className="text-[10px]">Serving all 10 Unions of Paikgacha Upazila & Khulna District</p>
                 <p className="text-[10px] font-bold text-slate-700">
                   Managed & Operated by <span className="text-slate-900">MSI VERTEX</span> <span className="text-amber-600 font-semibold">(Identity • Vision • Victory)</span>

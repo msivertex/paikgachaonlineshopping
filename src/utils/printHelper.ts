@@ -1,4 +1,5 @@
 import { OrderDetails } from '../types';
+import { getCartItemUnitPrice } from './pricing';
 
 /**
  * Builds a clean, standalone, high-resolution HTML document for printing
@@ -6,7 +7,9 @@ import { OrderDetails } from '../types';
 export function buildInvoiceHtml(order: OrderDetails): string {
   const itemRows = order.items
     .map(
-      (item, idx) => `
+      (item, idx) => {
+        const unitPrice = getCartItemUnitPrice(item);
+        return `
       <tr style="border-bottom: 1px solid #e2e8f0; ${idx % 2 === 1 ? 'background-color: #f8fafc;' : ''}">
         <td style="padding: 8px 10px; text-align: center; color: #64748b; font-size: 12px;">${idx + 1}</td>
         <td style="padding: 8px 10px; font-weight: 600; color: #0f172a; font-size: 13px;">
@@ -16,22 +19,23 @@ export function buildInvoiceHtml(order: OrderDetails): string {
           </div>
         </td>
         <td style="padding: 8px 10px; text-align: right; color: #334155; font-size: 13px;">
-          ৳${item.product.price.toLocaleString('en-BD')}
+          ৳${unitPrice.toLocaleString('en-BD')}
         </td>
         <td style="padding: 8px 10px; text-align: center; font-weight: bold; color: #0f172a; font-size: 13px;">
           ${item.quantity}
         </td>
         <td style="padding: 8px 10px; text-align: right; font-weight: bold; color: #059669; font-size: 13px;">
-          ৳${(item.product.price * item.quantity).toLocaleString('en-BD')}
+          ৳${(unitPrice * item.quantity).toLocaleString('en-BD')}
         </td>
       </tr>
-    `
+    `;
+      }
     )
     .join('');
 
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
-  const posLogoUrl = `${origin}/92613.png`;
-  const msiLogoUrl = `${origin}/92612.png`;
+  const posLogoUrl = `${origin}/assets/aistudio/pos-website-logo_f8d18de4.png`;
+  const msiLogoUrl = `${origin}/assets/aistudio/msi-vertex-logo_1b281246.png`;
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -206,7 +210,7 @@ export function buildInvoiceHtml(order: OrderDetails): string {
       <div style="display: flex; align-items: center;">
         <img src="${posLogoUrl}" alt="POS Logo" style="height: 42px; width: auto; object-fit: contain; background: #ffffff; border-radius: 8px; padding: 2px; margin-right: 12px;" />
         <div>
-          <h1 class="header-title">PAIKGACHA ONLINE SHOPPING (POS)</h1>
+          <h1 class="header-title">PAIKGACHA ONLINE SHOPPING</h1>
           <div class="header-sub">পাইকগাছা অনলাইন শপিং • Official Customer Tax Invoice</div>
         </div>
       </div>
@@ -265,7 +269,7 @@ export function buildInvoiceHtml(order: OrderDetails): string {
       <div class="summary-grid">
         <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 12px; font-size: 11px; color: #166534;">
           <div style="font-weight: bold; margin-bottom: 4px; font-size: 12px;">Paikgacha Fast Local Guarantee</div>
-          <div>• 100% fresh local Sundarbans honey & Khulna tiger shrimp sourced directly.</div>
+          <div>• 100% authentic Sundarbans honey, Dublar Char shutki, spices &amp; eco crafts sourced directly.</div>
           <div>• 7-day easy replacement policy for damaged or defective items.</div>
           <div style="margin-top: 6px; font-weight: bold;">Support Hotline: +880 1614-261129</div>
         </div>

@@ -29,7 +29,7 @@ export const LocalSeafoodPromise: React.FC<LocalSeafoodPromiseProps> = ({ onExpl
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-2xl">
               Every single product in our catalog is non-perishable, 100% natural, and packed in food-safe vacuum pouches, 
               UV-protective dark glass jars, or eco-friendly craft boxes. Enjoy guaranteed freshness, zero adulteration, 
-              and authentic coastal nutrition that ships anywhere with peace of mind.
+              and authentic coastal nutrition delivered across Paikgacha (৳40), Khulna City, and Khulna, Bagerhat, Satkhira &amp; Jashore districts (৳80).
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">

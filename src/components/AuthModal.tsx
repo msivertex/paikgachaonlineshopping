@@ -120,7 +120,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 {user ? 'Customer Dashboard' : activeTab === 'login' ? 'Customer Login' : 'Register New Account'}
               </h2>
               <p className="text-[11px] text-slate-500 font-medium">
-                {user ? `Welcome back, ${user.name}` : 'Paikgacha Online Shopping (POS)'}
+                {user ? `Welcome back, ${user.name}` : 'Paikgacha Online Shopping'}
               </p>
             </div>
           </div>

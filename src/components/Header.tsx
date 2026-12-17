@@ -34,6 +34,7 @@ interface HeaderProps {
   user: UserProfile | null;
   onQuickViewProduct: (product: Product) => void;
   onOpenAboutUs?: () => void;
+  onOpenAdmin?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -47,6 +48,7 @@ export const Header: React.FC<HeaderProps> = ({
   user,
   onQuickViewProduct,
   onOpenAboutUs,
+  onOpenAdmin,
 }) => {
   const [isCategoryOpen, setIsCategoryOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -120,16 +122,31 @@ export const Header: React.FC<HeaderProps> = ({
               </button>
             </span>
           </div>
-          <div className="hidden sm:flex items-center gap-3 text-[10px] text-slate-400">
-            <span className="text-amber-400 font-semibold tracking-wider">Identity • Vision • Victory</span>
-            <span>•</span>
+          <div className="flex items-center gap-3 text-[10px] text-slate-400">
+            <span className="hidden sm:inline text-amber-400 font-semibold tracking-wider">Identity • Vision • Victory</span>
+            <span className="hidden sm:inline">•</span>
             <button
               type="button"
               onClick={onOpenAboutUs}
-              className="text-emerald-400 hover:text-emerald-300 font-semibold transition-colors cursor-pointer"
+              className="hidden sm:inline text-emerald-400 hover:text-emerald-300 font-semibold transition-colors cursor-pointer"
             >
               About Us
             </button>
+            {onOpenAdmin && (
+              <>
+                <span className="hidden sm:inline">•</span>
+                <button
+                  id="header-admin-entry-btn"
+                  type="button"
+                  onClick={onOpenAdmin}
+                  className="inline-flex items-center gap-1 text-slate-200 hover:text-emerald-300 font-bold transition-colors cursor-pointer"
+                  title="Admin Sign In"
+                >
+                  <ShieldCheck className="w-3 h-3 text-emerald-400" />
+                  <span>Admin</span>
+                </button>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -140,7 +157,7 @@ export const Header: React.FC<HeaderProps> = ({
           <div className="flex items-center gap-4 flex-wrap justify-center">
             <span className="flex items-center gap-1.5 text-emerald-200">
               <MapPin className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Paikgacha, Khulna (9280) — Fast Home Delivery</span>
+              <span>Paikgacha (৳40) &amp; Khulna/Bagerhat/Satkhira/Jashore (৳80) Delivery</span>
             </span>
             <span className="hidden md:inline-block text-emerald-400">•</span>
             <span className="hidden md:inline-flex items-center gap-1 text-emerald-200">
@@ -198,12 +215,9 @@ export const Header: React.FC<HeaderProps> = ({
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
               className="flex items-center group cursor-pointer"
-              title="Paikgacha Online Shopping (POS) - Home"
+              title="Paikgacha Online Shopping - Home"
             >
-              <BrandLogo
-                variant="header"
-                imgClassName="h-10 md:h-12 w-auto object-contain"
-              />
+              <BrandLogo variant="header" />
             </a>
           </div>
 
@@ -253,6 +267,7 @@ export const Header: React.FC<HeaderProps> = ({
                       <img
                         src={prod.image}
                         alt={prod.title}
+                        referrerPolicy="no-referrer"
                         className="w-12 h-12 rounded-lg object-cover bg-slate-100 flex-shrink-0"
                       />
                       <div className="flex-1 min-w-0">
@@ -392,7 +407,7 @@ export const Header: React.FC<HeaderProps> = ({
               type="text"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Search seafood, clothing, gifts, electronics..."
+              placeholder="Search Sundarbans honey (মধু), Dublar Char shutki (শুঁটকি), Chui Jhal, Golpata gur, Hogla mats..."
               className="w-full pl-10 pr-9 py-2 bg-slate-50 border border-slate-200 rounded-full text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:bg-white"
             />
             {searchQuery && (
@@ -456,6 +471,7 @@ export const Header: React.FC<HeaderProps> = ({
         onOpenAuth={onOpenAuth}
         onQuickViewProduct={onQuickViewProduct}
         onOpenAboutUs={onOpenAboutUs}
+        onOpenAdmin={onOpenAdmin}
       />
     </header>
   );

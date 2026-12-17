@@ -13,21 +13,40 @@ import { LocalSeafoodPromise } from './components/LocalSeafoodPromise';
 import { Footer } from './components/Footer';
 import { AboutUsModal } from './components/AboutUsModal';
 import { MessageSquare, Phone, ArrowUp } from 'lucide-react';
+import { getOptionPrice } from './utils/pricing';
+import { loadCartItems, saveCartItems } from './utils/cartStorage';
+import { syncOrderToFirestore } from './utils/firestoreOrders';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { AdminPortal, type AdminSubRoute } from './components/AdminPortal';
+
+function resolveAdminRoute(): AdminSubRoute | null {
+  if (typeof window === 'undefined') return null;
+  const hash = window.location.hash.toLowerCase();
+  const pathname = window.location.pathname.toLowerCase();
+
+  if (hash === '#/admin/login' || hash.startsWith('#/admin/login?') || pathname === '/admin/login') {
+    return 'login';
+  }
+  if (
+    hash === '#/admin' ||
+    hash === '#/admin/' ||
+    hash.startsWith('#/admin/') ||
+    pathname === '/admin' ||
+    pathname.startsWith('/admin/')
+  ) {
+    return 'dashboard';
+  }
+  return null;
+}
 
 export default function App() {
+  const [adminRoute, setAdminRoute] = useState<AdminSubRoute | null>(() => resolveAdminRoute());
   // Navigation & Filter states
   const [selectedCategory, setSelectedCategory] = useState<CategoryId>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
-  // Cart state with localStorage persistence
-  const [cartItems, setCartItems] = useState<CartItem[]>(() => {
-    try {
-      const saved = localStorage.getItem('pos_cart_items');
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
+  // Cart state with resilient localStorage persistence
+  const [cartItems, setCartItems] = useState<CartItem[]>(() => loadCartItems());
 
   // User state
   const [user, setUser] = useState<UserProfile | null>(() => {
@@ -59,22 +78,76 @@ export default function App() {
   const [deliveryFee, setDeliveryFee] = useState(40);
   const [showScrollTop, setShowScrollTop] = useState(false);
 
-  // Sync to localStorage
+  // Sync cart to persistent storage
   useEffect(() => {
-    localStorage.setItem('pos_cart_items', JSON.stringify(cartItems));
+    saveCartItems(cartItems);
   }, [cartItems]);
 
+  // Keep cart synced if modified in another tab
   useEffect(() => {
-    if (user) {
-      localStorage.setItem('pos_user', JSON.stringify(user));
-    } else {
-      localStorage.removeItem('pos_user');
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === 'pos_cart_items') {
+        setCartItems(loadCartItems());
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, []);
+
+  useEffect(() => {
+    try {
+      if (user) {
+        localStorage.setItem('pos_user', JSON.stringify(user));
+      } else {
+        localStorage.removeItem('pos_user');
+      }
+    } catch {
+      // ignore storage errors
     }
   }, [user]);
 
   useEffect(() => {
-    localStorage.setItem('pos_orders', JSON.stringify(orders));
+    try {
+      localStorage.setItem('pos_orders', JSON.stringify(orders));
+    } catch {
+      // ignore storage errors
+    }
   }, [orders]);
+
+  // Sync admin route on hash or browser history navigation
+  useEffect(() => {
+    const syncRoute = () => {
+      setAdminRoute(resolveAdminRoute());
+    };
+    window.addEventListener('hashchange', syncRoute);
+    window.addEventListener('popstate', syncRoute);
+    return () => {
+      window.removeEventListener('hashchange', syncRoute);
+      window.removeEventListener('popstate', syncRoute);
+    };
+  }, []);
+
+  const handleOpenAdmin = () => {
+    window.location.hash = '#/admin';
+    setAdminRoute('dashboard');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleNavigateAdminRoute = (nextRoute: AdminSubRoute) => {
+    const targetHash = nextRoute === 'login' ? '#/admin/login' : '#/admin/dashboard';
+    if (window.location.pathname !== '/') {
+      window.history.replaceState(null, '', `/${targetHash}`);
+    } else if (window.location.hash !== targetHash) {
+      window.history.replaceState(null, '', targetHash);
+    }
+    setAdminRoute(nextRoute);
+  };
+
+  const handleExitAdmin = () => {
+    window.history.pushState(null, '', '/');
+    setAdminRoute(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   // Scroll listener for back to top button
   useEffect(() => {
@@ -91,28 +164,37 @@ export default function App() {
     quantity: number = 1,
     selectedOption?: string
   ) => {
+    const resolvedOption = selectedOption || product.weightOrSizeOptions?.[0];
+    const unitPrice = getOptionPrice(product, resolvedOption);
+
     setCartItems((prev) => {
       const existingIndex = prev.findIndex(
         (item) =>
-          item.product.id === product.id && item.selectedOption === selectedOption
+          item.product.id === product.id &&
+          (item.selectedOption || item.product.weightOrSizeOptions?.[0]) === resolvedOption
       );
+      let next: CartItem[];
       if (existingIndex > -1) {
-        const updated = [...prev];
-        updated[existingIndex] = {
-          ...updated[existingIndex],
-          quantity: updated[existingIndex].quantity + quantity,
+        next = [...prev];
+        next[existingIndex] = {
+          ...next[existingIndex],
+          quantity: next[existingIndex].quantity + quantity,
+          selectedOption: resolvedOption,
+          unitPrice,
         };
-        return updated;
       } else {
-        return [
+        next = [
           ...prev,
           {
             product,
             quantity,
-            selectedOption: selectedOption || product.weightOrSizeOptions?.[0],
+            selectedOption: resolvedOption,
+            unitPrice,
           },
         ];
       }
+      saveCartItems(next);
+      return next;
     });
   };
 
@@ -121,22 +203,27 @@ export default function App() {
       handleRemoveItem(productId, selectedOption);
       return;
     }
-    setCartItems((prev) =>
-      prev.map((item) =>
-        item.product.id === productId && (!selectedOption || item.selectedOption === selectedOption)
+    setCartItems((prev) => {
+      const next = prev.map((item) => {
+        const itemOption = item.selectedOption || item.product.weightOrSizeOptions?.[0];
+        return item.product.id === productId && (!selectedOption || itemOption === selectedOption)
           ? { ...item, quantity }
-          : item
-      )
-    );
+          : item;
+      });
+      saveCartItems(next);
+      return next;
+    });
   };
 
   const handleRemoveItem = (productId: string, selectedOption?: string) => {
-    setCartItems((prev) =>
-      prev.filter(
-        (item) =>
-          !(item.product.id === productId && (!selectedOption || item.selectedOption === selectedOption))
-      )
-    );
+    setCartItems((prev) => {
+      const next = prev.filter((item) => {
+        const itemOption = item.selectedOption || item.product.weightOrSizeOptions?.[0];
+        return !(item.product.id === productId && (!selectedOption || itemOption === selectedOption));
+      });
+      saveCartItems(next);
+      return next;
+    });
   };
 
   const handleBuyNow = (
@@ -144,7 +231,30 @@ export default function App() {
     quantity: number = 1,
     selectedOption?: string
   ) => {
-    handleAddToCart(product, quantity, selectedOption);
+    const resolvedOption = selectedOption || product.weightOrSizeOptions?.[0];
+    const unitPrice = getOptionPrice(product, resolvedOption);
+
+    setCartItems((prev) => {
+      const alreadyInCart = prev.some(
+        (item) =>
+          item.product.id === product.id &&
+          (item.selectedOption || item.product.weightOrSizeOptions?.[0]) === resolvedOption
+      );
+      if (alreadyInCart) {
+        return prev;
+      }
+      const next = [
+        ...prev,
+        {
+          product,
+          quantity,
+          selectedOption: resolvedOption,
+          unitPrice,
+        },
+      ];
+      saveCartItems(next);
+      return next;
+    });
     setQuickViewProduct(null);
     setIsCartOpen(false);
     setIsCheckoutOpen(true);
@@ -159,7 +269,9 @@ export default function App() {
 
   const handleOrderPlaced = (newOrder: OrderDetails) => {
     setOrders((prev) => [newOrder, ...prev]);
+    saveCartItems([]);
     setCartItems([]); // clear cart
+    void syncOrderToFirestore(newOrder);
   };
 
   const handleCategorySelect = (categoryId: CategoryId) => {
@@ -173,7 +285,21 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  if (adminRoute !== null) {
+    return (
+      <ErrorBoundary>
+        <AdminPortal
+          subRoute={adminRoute}
+          localOrders={orders}
+          onNavigateAdminRoute={handleNavigateAdminRoute}
+          onExitAdmin={handleExitAdmin}
+        />
+      </ErrorBoundary>
+    );
+  }
+
   return (
+    <ErrorBoundary>
     <div className="min-h-screen bg-white text-slate-900 flex flex-col selection:bg-emerald-200 selection:text-emerald-950 font-sans">
       {/* 1. Header with Brand, Search, Category Dropdown, Cart badge, User Auth */}
       <Header
@@ -187,6 +313,7 @@ export default function App() {
         user={user}
         onQuickViewProduct={(prod) => setQuickViewProduct(prod)}
         onOpenAboutUs={() => setIsAboutUsOpen(true)}
+        onOpenAdmin={handleOpenAdmin}
       />
 
       {/* Main Content Area */}
@@ -236,6 +363,7 @@ export default function App() {
       <Footer
         onSelectCategory={handleCategorySelect}
         onOpenAboutUs={() => setIsAboutUsOpen(true)}
+        onOpenAdmin={handleOpenAdmin}
       />
 
       {/* Modals & Slide-outs */}
@@ -316,5 +444,6 @@ export default function App() {
         </a>
       </div>
     </div>
+    </ErrorBoundary>
   );
 }

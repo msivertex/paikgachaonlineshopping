@@ -21,7 +21,7 @@ interface ProductGridProps {
   selectedCategory: CategoryId;
   onSelectCategory: (cat: CategoryId) => void;
   searchQuery: string;
-  onAddToCart: (product: Product, selectedOption?: string) => void;
+  onAddToCart: (product: Product, quantity?: number, selectedOption?: string) => void;
   onQuickView: (product: Product) => void;
   cartItems: CartItem[];
 }
@@ -107,8 +107,9 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
   };
 
   const getProductCartCount = (productId: string) => {
-    const item = cartItems.find((ci) => ci.product.id === productId);
-    return item ? item.quantity : 0;
+    return cartItems
+      .filter((ci) => ci.product.id === productId)
+      .reduce((sum, ci) => sum + ci.quantity, 0);
   };
 
   const currentCategoryName =
@@ -229,6 +230,7 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
                     <img
                       src={product.image}
                       alt={product.title}
+                      referrerPolicy="no-referrer"
                       className="w-full h-full object-cover group-hover:scale-106 transition-transform duration-500"
                     />
 

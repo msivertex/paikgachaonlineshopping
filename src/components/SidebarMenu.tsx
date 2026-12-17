@@ -67,6 +67,7 @@ interface SidebarMenuProps {
   onOpenAuth: () => void;
   onQuickViewProduct: (product: Product) => void;
   onOpenAboutUs?: () => void;
+  onOpenAdmin?: () => void;
 }
 
 export const SidebarMenu: React.FC<SidebarMenuProps> = ({
@@ -80,6 +81,7 @@ export const SidebarMenu: React.FC<SidebarMenuProps> = ({
   onOpenAuth,
   onQuickViewProduct,
   onOpenAboutUs,
+  onOpenAdmin,
 }) => {
   const [expandedCategory, setExpandedCategory] = useState<CategoryId | null>(null);
   const [localSearch, setLocalSearch] = useState('');
@@ -179,7 +181,7 @@ export const SidebarMenu: React.FC<SidebarMenuProps> = ({
           {/* 1. Top Header with Brand Logo & High-Contrast Close Button */}
           <div className="p-3.5 sm:p-4 border-b border-slate-100 bg-white text-slate-900 flex items-center justify-between shadow-xs flex-shrink-0">
             <div className="flex items-center gap-2">
-              <BrandLogo variant="sidebar" imgClassName="h-10 md:h-12 w-auto object-contain" />
+              <BrandLogo variant="sidebar" />
             </div>
 
             {/* Clear Close Button */}
@@ -380,8 +382,8 @@ export const SidebarMenu: React.FC<SidebarMenuProps> = ({
                 <div className="flex items-center gap-2">
                   <MapPin className="w-4 h-4 text-emerald-600" />
                   <div>
-                    <h4 className="text-xs font-bold text-slate-800">Paikgacha Union Coverage</h4>
-                    <p className="text-[10px] text-slate-500">10 Unions + Khulna City</p>
+                    <h4 className="text-xs font-bold text-slate-800">Paikgacha &amp; Regional Coverage</h4>
+                    <p className="text-[10px] text-slate-500">Paikgacha 10 Unions (৳40) • Khulna/Bagerhat/Satkhira/Jashore (৳80)</p>
                   </div>
                 </div>
                 <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform ${showUnionCoverage ? 'rotate-180 text-emerald-600' : ''}`} />
@@ -423,13 +425,49 @@ export const SidebarMenu: React.FC<SidebarMenuProps> = ({
                 }}
                 className="w-full p-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-left transition-colors border border-slate-800 space-y-1.5 cursor-pointer block"
               >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-white">A Sister Concern of MSI VERTEX</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-emerald-400" />
+                <div className="flex items-center gap-3">
+                  <div className="p-1 bg-white rounded-xl flex-shrink-0">
+                    <img
+                      src="/assets/aistudio/msi-vertex-logo_1b281246.png"
+                      alt="MSI VERTEX - Identity • Vision • Victory"
+                      className="h-10 w-10 object-contain"
+                      loading="eager"
+                    />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-white">A Sister Concern of MSI VERTEX</span>
+                      <ArrowRight className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
+                    </div>
+                    <p className="text-[10px] text-slate-300 mt-0.5">
+                      Identity • Vision • Victory — Paikgacha Online Shopping.
+                    </p>
+                  </div>
                 </div>
-                <p className="text-[10px] text-slate-300">
-                  Identity • Vision • Victory — Paikgacha Online Shopping.
-                </p>
+              </button>
+            )}
+
+            {/* Admin Portal Entry */}
+            {onOpenAdmin && (
+              <button
+                id="sidebar-admin-entry-btn"
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenAdmin();
+                }}
+                className="w-full p-3 rounded-2xl bg-slate-50 hover:bg-emerald-50 text-slate-800 hover:text-emerald-900 border border-slate-200 hover:border-emerald-300 transition-colors flex items-center justify-between cursor-pointer"
+              >
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center">
+                    <ShieldCheck className="w-4 h-4" />
+                  </div>
+                  <div className="text-left">
+                    <p className="text-xs font-bold">Admin Panel</p>
+                    <p className="text-[10px] text-slate-500">Google Sign-In (Authorized Staff)</p>
+                  </div>
+                </div>
+                <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
               </button>
             )}
 

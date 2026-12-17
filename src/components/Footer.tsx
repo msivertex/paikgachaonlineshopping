@@ -19,14 +19,19 @@ import {
 import { CategoryId } from '../types';
 import { CATEGORIES } from '../data/products';
 import { BrandLogo } from './BrandLogo';
-import msiVertexLogo from '../assets/92612.png';
+const MSI_VERTEX_LOGO = '/assets/aistudio/msi-vertex-logo_1b281246.png';
 
 interface FooterProps {
   onSelectCategory: (cat: CategoryId) => void;
   onOpenAboutUs?: () => void;
+  onOpenAdmin?: () => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({ onSelectCategory, onOpenAboutUs }) => {
+export const Footer: React.FC<FooterProps> = ({
+  onSelectCategory,
+  onOpenAboutUs,
+  onOpenAdmin,
+}) => {
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterSubscribed, setNewsletterSubscribed] = useState(false);
 
@@ -72,7 +77,7 @@ export const Footer: React.FC<FooterProps> = ({ onSelectCategory, onOpenAboutUs 
             </div>
             <div>
               <h4 className="text-xs font-bold text-white">Cash on Delivery</h4>
-              <p className="text-[11px] text-slate-400">Local & nationwide delivery</p>
+              <p className="text-[11px] text-slate-400">Paikgacha (৳40) &amp; Khulna Region (৳80)</p>
             </div>
           </div>
 
@@ -93,11 +98,11 @@ export const Footer: React.FC<FooterProps> = ({ onSelectCategory, onOpenAboutUs 
           {/* Brand Info */}
           <div className="lg:col-span-4 space-y-4">
             <div className="flex items-center gap-2.5">
-              <BrandLogo variant="footer" imgClassName="h-14 w-auto rounded-xl shadow-xs" />
+              <BrandLogo variant="footer" />
             </div>
 
             <p className="text-xs text-slate-400 leading-relaxed">
-              Paikgacha Online Shopping (POS) is the premier e-commerce source for Southern Frontier Organic Specialties. 
+              Paikgacha Online Shopping is the premier e-commerce source for Southern Frontier Organic Specialties. 
               We deliver pure Khulisha flower honey, vacuum-sealed Dublar Char sun-dried fish, fresh Chui Jhal stems, 
               Golpata Nalan syrup, and artisan Hogla mats straight from the coastal frontier to your doorstep.
             </p>
@@ -224,7 +229,7 @@ export const Footer: React.FC<FooterProps> = ({ onSelectCategory, onOpenAboutUs 
             {/* Newsletter Subscription */}
             <div className="pt-2">
               <span className="text-xs font-semibold text-slate-400 block mb-1.5">
-                Subscribe for Daily Paikgacha Fresh Catch Offers:
+                Subscribe for Sundarbans Honey, Shutki & Coastal Harvest Offers:
               </span>
               <form onSubmit={handleSubscribe} className="flex gap-2">
                 <input
@@ -246,7 +251,7 @@ export const Footer: React.FC<FooterProps> = ({ onSelectCategory, onOpenAboutUs 
               {newsletterSubscribed && (
                 <div className="flex items-center gap-1 text-[11px] text-emerald-400 mt-1 font-medium">
                   <CheckCircle2 className="w-3 h-3" />
-                  <span>Subscribed! You will receive daily seafood & deal updates.</span>
+                  <span>Subscribed! You will receive Sundarbans honey, shutki & coastal organic deal updates.</span>
                 </div>
               )}
             </div>
@@ -257,12 +262,12 @@ export const Footer: React.FC<FooterProps> = ({ onSelectCategory, onOpenAboutUs 
         <div className="pt-8 pb-4 border-t border-slate-800/80">
           <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-slate-900 via-slate-900/90 to-slate-950 border border-slate-800 flex flex-col md:flex-row items-center justify-between gap-5">
             <div className="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
-              <div className="p-2.5 bg-slate-950 rounded-2xl border border-slate-800 flex-shrink-0 shadow-xs">
+              <div className="p-2 bg-white rounded-2xl border border-slate-700/60 flex-shrink-0 shadow-sm">
                 <img
-                  src={msiVertexLogo || '/92612.png'}
+                  src={MSI_VERTEX_LOGO}
                   alt="MSI VERTEX - Identity • Vision • Victory"
-                  className="h-12 md:h-14 w-auto object-contain"
-                  loading="lazy"
+                  className="h-16 md:h-20 w-auto object-contain"
+                  loading="eager"
                 />
               </div>
               <div className="space-y-1">
@@ -295,14 +300,28 @@ export const Footer: React.FC<FooterProps> = ({ onSelectCategory, onOpenAboutUs 
 
         {/* Coverage areas pill list */}
         <div className="py-4 border-t border-slate-800 text-[11px] text-slate-500">
-          <span className="font-bold text-slate-400 mr-2">Paikgacha Delivery Coverage:</span>
-          <span>Paikgacha Pourashava/Sadar • Haridhali • Kapilmuni • Lata • Deluti • Soladana • Lashkar • Gadaipur • Raruli • Chandkhali • Garaikhali • Khulna City</span>
+          <span className="font-bold text-slate-400 mr-2">Delivery Coverage &amp; Charges:</span>
+          <span>Paikgacha Pourashava/Sadar &amp; 10 Unions — Haridhali, Kapilmuni, Lata, Deluti, Soladana, Lashkar, Gadaipur, Raruli, Chandkhali, Garaikhali (৳40) • Khulna City &amp; Khulna, Bagerhat, Satkhira, Jashore Districts (৳80)</span>
         </div>
 
         {/* Bottom Bar */}
         <div className="pt-6 border-t border-slate-900 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-          <div className="flex items-center gap-1">
-            <span>© {new Date().getFullYear()} Paikgacha Online Shopping (POS). All rights reserved.</span>
+          <div className="flex items-center gap-3">
+            <span>© {new Date().getFullYear()} Paikgacha Online Shopping. All rights reserved.</span>
+            {onOpenAdmin && (
+              <>
+                <span className="text-slate-700">•</span>
+                <button
+                  id="footer-admin-entry-btn"
+                  type="button"
+                  onClick={onOpenAdmin}
+                  className="text-slate-400 hover:text-emerald-400 font-semibold transition-colors inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
+                  <span>Admin</span>
+                </button>
+              </>
+            )}
           </div>
 
           <div className="flex items-center gap-4 text-[11px]">

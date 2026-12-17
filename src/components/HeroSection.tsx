@@ -14,6 +14,7 @@ import {
   Layers,
 } from 'lucide-react';
 import { CategoryId } from '../types';
+import heroHoneyImg from '../assets/images/sundarbans_wild_honey_1797535499576.jpg';
 
 interface HeroSectionProps {
   onExploreHoney: () => void;
@@ -129,7 +130,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 </div>
                 <div className="text-left">
                   <div className="text-xs font-bold text-slate-900">COD Available</div>
-                  <div className="text-[11px] text-slate-500">Local & Nationwide</div>
+                  <div className="text-[11px] text-slate-500">Paikgacha ৳40 • Khulna ৳80</div>
                 </div>
               </div>
             </div>
@@ -140,8 +141,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <div className="relative rounded-3xl overflow-hidden shadow-xl border border-slate-200/80 bg-slate-950 group">
               {/* Main Banner Image */}
               <img
-                src="https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=900&q=80"
+                src={heroHoneyImg}
                 alt="Sundarbans Honey & Coastal Organic Specialties"
+                referrerPolicy="no-referrer"
                 className="w-full h-72 sm:h-88 object-cover group-hover:scale-105 transition-transform duration-500 opacity-90"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent" />

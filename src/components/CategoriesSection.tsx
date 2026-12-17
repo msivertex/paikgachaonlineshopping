@@ -99,6 +99,7 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
                   <img
                     src={category.image}
                     alt={category.name}
+                    referrerPolicy="no-referrer"
                     className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/30 to-transparent" />

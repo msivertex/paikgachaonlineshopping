@@ -15,6 +15,7 @@ import {
   Leaf,
 } from 'lucide-react';
 import { Product } from '../types';
+import { getOptionPrice } from '../utils/pricing';
 
 interface ProductDetailModalProps {
   product: Product | null;
@@ -43,14 +44,19 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
 
   if (!product) return null;
 
+  const activeOption = selectedOption || product.weightOrSizeOptions?.[0] || '';
+  const activePrice = getOptionPrice(product, activeOption);
+  const isDefaultOption = !product.weightOrSizeOptions?.length || activeOption === product.weightOrSizeOptions[0];
+  const showOriginalPrice = Boolean(isDefaultOption && product.originalPrice && product.originalPrice > activePrice);
+
   const handleAddToCart = () => {
-    onAddToCart(product, quantity, selectedOption);
+    onAddToCart(product, quantity, activeOption || undefined);
     setIsAdded(true);
     setTimeout(() => setIsAdded(false), 1500);
   };
 
   const handleBuyNow = () => {
-    onBuyNow(product, quantity, selectedOption);
+    onBuyNow(product, quantity, activeOption || undefined);
   };
 
   return (
@@ -67,11 +73,14 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-2">
           {/* Product Image Section */}
-          <div className="relative bg-slate-100 min-h-[300px] md:min-h-[460px] flex items-center justify-center overflow-hidden">
+          <div className="relative bg-slate-100 h-64 sm:h-72 md:h-auto md:min-h-[460px] overflow-hidden">
             <img
+              id="product-detail-main-image"
               src={product.image}
               alt={product.title}
-              className="w-full h-full object-cover"
+              referrerPolicy="no-referrer"
+              loading="eager"
+              className="w-full h-full md:absolute md:inset-0 object-cover block"
             />
             {/* Overlay badges */}
             <div className="absolute top-4 left-4 flex flex-col gap-2">
@@ -140,15 +149,15 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
 
               {/* Price & Savings */}
               <div className="flex items-baseline gap-2.5 pt-2 border-t border-slate-100">
-                <span className="text-2xl font-black text-slate-900">৳{product.price}</span>
-                {product.originalPrice && (
+                <span className="text-2xl font-black text-slate-900">৳{activePrice}</span>
+                {showOriginalPrice && product.originalPrice && (
                   <span className="text-sm text-slate-400 line-through">
                     ৳{product.originalPrice}
                   </span>
                 )}
-                {product.originalPrice && (
+                {showOriginalPrice && product.originalPrice && (
                   <span className="text-xs font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md border border-rose-100">
-                    Save ৳{product.originalPrice - product.price}
+                    Save ৳{product.originalPrice - activePrice}
                   </span>
                 )}
               </div>
@@ -262,8 +271,8 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
 
                 <div className="text-right">
                   <div className="text-[11px] text-slate-400">Total Price</div>
-                  <div className="text-base font-black text-emerald-800">
-                    ৳{product.price * quantity}
+                  <div id="modal-total-price" className="text-base font-black text-emerald-800">
+                    ৳{activePrice * quantity}
                   </div>
                 </div>
               </div>

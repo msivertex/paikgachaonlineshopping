@@ -12,6 +12,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { CartItem } from '../types';
+import { getCartItemUnitPrice } from '../utils/pricing';
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -38,7 +39,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   if (!isOpen) return null;
 
   const subtotal = items.reduce(
-    (sum, item) => sum + item.product.price * item.quantity,
+    (sum, item) => sum + getCartItemUnitPrice(item) * item.quantity,
     0
   );
 
@@ -90,7 +91,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               </div>
               <h3 className="text-base font-bold text-slate-800">Your cart is empty</h3>
               <p className="text-xs text-slate-500 max-w-xs mx-auto mt-1">
-                Explore our fresh seafood, dress collection, honey, and daily essentials to add items.
+                Explore our Sundarbans honey (সুন্দরবন মধু), Dublar Char shutki (দুবলার চরের শুঁটকি), coastal spices &amp; oil, Golpata &amp; palm sweets (গোলপাতা গুড়), and eco crafts (হোগলা পাটি) to add items.
               </p>
               <button
                 onClick={onClose}
@@ -111,6 +112,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   <img
                     src={item.product.image}
                     alt={item.product.title}
+                    referrerPolicy="no-referrer"
                     className="w-16 h-16 rounded-xl object-cover bg-slate-100 border border-slate-200 flex-shrink-0"
                   />
 
@@ -137,9 +139,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
                     <div className="flex items-center justify-between mt-2">
                       <div className="text-xs font-black text-emerald-700">
-                        ৳{item.product.price * item.quantity}
+                        ৳{getCartItemUnitPrice(item) * item.quantity}
                         <span className="text-[10px] text-slate-400 font-normal ml-1">
-                          (৳{item.product.price} each)
+                          (৳{getCartItemUnitPrice(item)} each)
                         </span>
                       </div>
 
@@ -216,7 +218,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             <div className="bg-white p-2.5 rounded-xl border border-slate-200">
               <div className="text-[11px] font-bold text-slate-700 mb-1.5 flex items-center gap-1">
                 <Truck className="w-3 h-3 text-emerald-600" />
-                Delivery Area in Khulna:
+                Delivery Area (Khulna Region):
               </div>
               <div className="grid grid-cols-2 gap-1.5 text-xs">
                 <button
@@ -227,7 +229,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       : 'bg-slate-50 text-slate-600 border-slate-200'
                   }`}
                 >
-                  Paikgacha Thana (৳40)
+                  Paikgacha (৳40)
                 </button>
                 <button
                   onClick={() => setDeliveryArea('khulna')}
@@ -237,9 +239,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       : 'bg-slate-50 text-slate-600 border-slate-200'
                   }`}
                 >
-                  Khulna City (৳80)
+                  Khulna City / Region (৳80)
                 </button>
               </div>
+              <p className="text-[10px] text-slate-500 mt-1.5">
+                ৳80 covers Khulna City, Khulna, Bagerhat, Satkhira &amp; Jashore districts.
+              </p>
             </div>
 
             {/* Bill Summary */}

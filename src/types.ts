@@ -51,6 +51,7 @@ export interface CartItem {
   product: Product;
   quantity: number;
   selectedOption?: string;
+  unitPrice?: number;
 }
 
 export interface OrderDetails {
@@ -70,6 +71,7 @@ export interface OrderDetails {
   total: number;
   status: 'Pending' | 'Confirmed' | 'Dispatched' | 'Delivered';
   createdAt: string;
+  createdAtIso?: string;
 }
 
 export interface UserProfile {

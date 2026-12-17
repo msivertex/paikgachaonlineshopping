@@ -11,8 +11,8 @@ import {
   Fish,
   Sparkles,
 } from 'lucide-react';
-import msiVertexLogo from '../assets/92612.png';
-import posLogo from '../assets/92613.png';
+const MSI_VERTEX_LOGO = '/assets/aistudio/msi-vertex-logo_1b281246.png';
+const POS_WEBSITE_LOGO = '/assets/aistudio/pos-website-logo_f8d18de4.png';
 
 interface AboutUsModalProps {
   isOpen: boolean;
@@ -35,7 +35,7 @@ export const AboutUsModal: React.FC<AboutUsModalProps> = ({ isOpen, onClose }) =
             <div>
               <h2 className="font-extrabold text-lg text-white">About Us & Corporate Heritage</h2>
               <p className="text-xs text-slate-300">
-                Paikgacha Online Shopping (POS) & MSI VERTEX
+                Paikgacha Online Shopping &amp; MSI VERTEX
               </p>
             </div>
           </div>
@@ -55,11 +55,11 @@ export const AboutUsModal: React.FC<AboutUsModalProps> = ({ isOpen, onClose }) =
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200">
             {/* Parent Company: MSI VERTEX */}
             <div className="flex flex-col items-center text-center p-3 bg-white rounded-xl border border-slate-100 shadow-2xs">
-              <div className="h-16 flex items-center justify-center mb-2">
+              <div className="h-24 flex items-center justify-center mb-2">
                 <img
-                  src={msiVertexLogo || '/92612.png'}
+                  src={MSI_VERTEX_LOGO}
                   alt="MSI VERTEX - Identity • Vision • Victory"
-                  className="h-14 w-auto object-contain"
+                  className="h-24 w-auto object-contain"
                   loading="eager"
                 />
               </div>
@@ -74,11 +74,11 @@ export const AboutUsModal: React.FC<AboutUsModalProps> = ({ isOpen, onClose }) =
 
             {/* Regional Branch: POS */}
             <div className="flex flex-col items-center text-center p-3 bg-white rounded-xl border border-slate-100 shadow-2xs">
-              <div className="h-16 flex items-center justify-center mb-2">
+              <div className="h-24 flex items-center justify-center mb-2">
                 <img
-                  src={posLogo || '/92613.png'}
-                  alt="Paikgacha Online Shopping (POS)"
-                  className="h-12 w-auto object-contain"
+                  src={POS_WEBSITE_LOGO}
+                  alt="Paikgacha Online Shopping"
+                  className="h-20 w-auto object-contain"
                   loading="eager"
                 />
               </div>
@@ -99,7 +99,7 @@ export const AboutUsModal: React.FC<AboutUsModalProps> = ({ isOpen, onClose }) =
               <span>A Sister Concern of MSI VERTEX</span>
             </h4>
             <p className="text-xs leading-relaxed text-slate-600">
-              <strong>Paikgacha Online Shopping (POS)</strong> is the proud regional e-commerce wing and official sister concern of <strong>MSI VERTEX</strong>. Managed and operated under the strategic leadership, technology infrastructure, and rigorous quality standards of MSI VERTEX, POS is dedicated to bridging local producers, river fishermen, and traditional craftsmen directly with consumers.
+              <strong>Paikgacha Online Shopping</strong> is the proud regional e-commerce wing and official sister concern of <strong>MSI VERTEX</strong>. Managed and operated under the strategic leadership, technology infrastructure, and rigorous quality standards of MSI VERTEX, Paikgacha Online Shopping is dedicated to bridging local producers, river fishermen, and traditional craftsmen directly with consumers.
             </p>
             <p className="text-xs leading-relaxed text-slate-600">
               Rooted in the principles of <em>Identity • Vision • Victory</em>, MSI VERTEX empowers POS to provide seamless digital ordering, swift regional doorstep delivery across all 10 unions of Paikgacha, and secure Cash on Delivery services.
@@ -112,9 +112,9 @@ export const AboutUsModal: React.FC<AboutUsModalProps> = ({ isOpen, onClose }) =
               <div className="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center">
                 <Fish className="w-4 h-4" />
               </div>
-              <h5 className="text-xs font-bold text-emerald-950">100% Authentic Catch</h5>
+              <h5 className="text-xs font-bold text-emerald-950">100% Authentic Coastal Harvest</h5>
               <p className="text-[11px] text-emerald-800 leading-snug">
-                Directly harvested Bagda, Golda, and Sundarbans honey with zero chemical preservatives.
+                Directly sourced Sundarbans honey, Dublar Char dried fish (shutki), Paikgacha Chui Jhal, Golpata sweets, and eco crafts with zero chemical preservatives.
               </p>
             </div>
 

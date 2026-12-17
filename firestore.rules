@@ -1,0 +1,244 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default deny for all unmatched paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isAuthenticated() &&
+        request.auth.token.email_verified == true &&
+        request.auth.token.email is string;
+    }
+
+    function isAdmin() {
+      return isVerifiedEmail() &&
+        request.auth.token.email in [
+          'msivertex@gmail.com',
+          'paikgachaonlineshopping@gmail.com'
+        ];
+    }
+
+    function isValidId(id) {
+      return id is string &&
+        id.size() >= 1 &&
+        id.size() <= 128 &&
+        id.matches('^[A-Za-z0-9_-]+$');
+    }
+
+    function isNonEmptyString(val, maxLen) {
+      return val is string && val.size() >= 1 && val.size() <= maxLen;
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasOnly([
+          'orderId',
+          'createdByUid',
+          'customerName',
+          'phone',
+          'email',
+          'unionArea',
+          'address',
+          'paymentMethod',
+          'courierService',
+          'deliveryNote',
+          'items',
+          'subtotal',
+          'deliveryFee',
+          'discount',
+          'total',
+          'status',
+          'createdAtIso',
+          'createdAtDisplay',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasAll([
+          'orderId',
+          'createdByUid',
+          'customerName',
+          'phone',
+          'unionArea',
+          'address',
+          'paymentMethod',
+          'items',
+          'subtotal',
+          'deliveryFee',
+          'discount',
+          'total',
+          'status',
+          'createdAtIso',
+          'createdAtDisplay',
+          'createdAt'
+        ]) &&
+        isValidId(data.orderId) &&
+        isNonEmptyString(data.createdByUid, 128) &&
+        isNonEmptyString(data.customerName, 120) &&
+        isNonEmptyString(data.phone, 40) &&
+        isOptionalString(data, 'email', 160) &&
+        isNonEmptyString(data.unionArea, 160) &&
+        isNonEmptyString(data.address, 500) &&
+        data.paymentMethod in ['cod', 'bkash', 'nagad', 'rocket'] &&
+        isOptionalString(data, 'courierService', 160) &&
+        isOptionalString(data, 'deliveryNote', 300) &&
+        data.items is list &&
+        data.items.size() >= 1 &&
+        data.items.size() <= 50 &&
+        data.subtotal is number && data.subtotal >= 0 && data.subtotal <= 10000000 &&
+        data.deliveryFee is number && data.deliveryFee >= 0 && data.deliveryFee <= 50000 &&
+        data.discount is number && data.discount >= 0 && data.discount <= 10000000 &&
+        data.total is number && data.total >= 0 && data.total <= 10000000 &&
+        data.status in ['Pending', 'Confirmed', 'Dispatched', 'Delivered'] &&
+        isNonEmptyString(data.createdAtIso, 40) &&
+        isNonEmptyString(data.createdAtDisplay, 80) &&
+        data.createdAt is timestamp &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidProductInventory(data) {
+      return data.keys().hasOnly([
+          'productId',
+          'title',
+          'stockCount',
+          'inStock',
+          'price',
+          'updatedAt'
+        ]) &&
+        data.keys().hasAll([
+          'productId',
+          'title',
+          'stockCount',
+          'inStock',
+          'price',
+          'updatedAt'
+        ]) &&
+        isValidId(data.productId) &&
+        isNonEmptyString(data.title, 200) &&
+        data.stockCount is int && data.stockCount >= 0 && data.stockCount <= 100000 &&
+        data.inStock is bool &&
+        data.price is number && data.price >= 0 && data.price <= 1000000 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdminAccount(data) {
+      return data.keys().hasOnly([
+          'email',
+          'displayName',
+          'role',
+          'lastLoginAt'
+        ]) &&
+        data.keys().hasAll([
+          'email',
+          'displayName',
+          'role',
+          'lastLoginAt'
+        ]) &&
+        data.email in [
+          'msivertex@gmail.com',
+          'paikgachaonlineshopping@gmail.com'
+        ] &&
+        isNonEmptyString(data.displayName, 120) &&
+        data.role == 'admin' &&
+        data.lastLoginAt is timestamp;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /orders/{orderId} {
+      // Customer PII is readable strictly by authorized admins (or owning creator on single get)
+      allow get: if isAdmin() ||
+        (isAuthenticated() && resource.data.createdByUid == request.auth.uid);
+      allow list: if isAdmin();
+
+      // Authenticated users (including admins) may persist their own placed order
+      allow create: if isAuthenticated() &&
+        isValidId(orderId) &&
+        isValidOrder(request.resource.data) &&
+        request.resource.data.orderId == orderId &&
+        request.resource.data.createdByUid == request.auth.uid &&
+        request.resource.data.status in ['Pending', 'Confirmed'] &&
+        request.resource.data.createdAt == request.time &&
+        !('updatedAt' in request.resource.data);
+
+      // Only verified admins may update order status; financial/identity fields stay immutable
+      allow update: if isAdmin() &&
+        isValidId(orderId) &&
+        isValidOrder(request.resource.data) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+        request.resource.data.orderId == resource.data.orderId &&
+        request.resource.data.createdByUid == resource.data.createdByUid &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.updatedAt == request.time;
+
+      allow delete: if isAdmin();
+    }
+
+    match /products/{productId} {
+      // Non-PII catalog stock overrides readable publicly; writable only by verified admins
+      allow get, list: if true;
+
+      allow create: if isAdmin() &&
+        isValidId(productId) &&
+        isValidProductInventory(request.resource.data) &&
+        request.resource.data.productId == productId &&
+        request.resource.data.updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidId(productId) &&
+        isValidProductInventory(request.resource.data) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'title',
+          'stockCount',
+          'inStock',
+          'price',
+          'updatedAt'
+        ]) &&
+        request.resource.data.productId == resource.data.productId &&
+        request.resource.data.updatedAt == request.time;
+
+      allow delete: if isAdmin();
+    }
+
+    match /admins/{uid} {
+      allow get: if isAdmin() && request.auth.uid == uid;
+      allow list: if false;
+
+      allow create: if isAdmin() &&
+        request.auth.uid == uid &&
+        isValidId(uid) &&
+        isValidAdminAccount(request.resource.data) &&
+        request.resource.data.email == request.auth.token.email &&
+        request.resource.data.lastLoginAt == request.time;
+
+      allow update: if isAdmin() &&
+        request.auth.uid == uid &&
+        isValidId(uid) &&
+        isValidAdminAccount(request.resource.data) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'displayName',
+          'lastLoginAt'
+        ]) &&
+        request.resource.data.email == resource.data.email &&
+        request.resource.data.role == resource.data.role &&
+        request.resource.data.lastLoginAt == request.time;
+
+      allow delete: if false;
+    }
+  }
+}
