@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="bgHerb" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f4f1ea"/>
+      <stop offset="100%" stop-color="#e3ded2"/>
+    </linearGradient>
+    <linearGradient id="tableHerb" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d7cfbf"/>
+      <stop offset="100%" stop-color="#bfb5a2"/>
+    </linearGradient>
+    <linearGradient id="jarGlass" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1b4d3e"/>
+      <stop offset="35%" stop-color="#2e7054"/>
+      <stop offset="70%" stop-color="#1f543f"/>
+      <stop offset="100%" stop-color="#113327"/>
+    </linearGradient>
+    <linearGradient id="mortarGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6b6359"/>
+      <stop offset="100%" stop-color="#3f3a34"/>
+    </linearGradient>
+    <radialGradient id="shadowSoft" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#1e1b16" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#1e1b16" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bgHerb)"/>
+  <rect y="395" width="800" height="205" fill="url(#tableHerb)"/>
+  <line x1="0" y1="395" x2="800" y2="395" stroke="#c8beab" stroke-width="2"/>
+
+  <!-- Soft shadows -->
+  <ellipse cx="320" cy="488" rx="145" ry="26" fill="url(#shadowSoft)"/>
+  <ellipse cx="560" cy="495" rx="115" ry="22" fill="url(#shadowSoft)"/>
+
+  <!-- Background botanical leaves -->
+  <g opacity="0.92">
+    <path d="M110 430 Q180 280 285 215 Q260 330 165 445 Z" fill="#2d6a4f"/>
+    <path d="M110 430 Q195 330 285 215" stroke="#52b788" stroke-width="2.5" fill="none"/>
+    <path d="M145 450 Q190 365 255 320 Q245 400 175 460 Z" fill="#40916c"/>
+    <path d="M625 225 Q685 315 695 435 Q620 380 595 275 Z" fill="#2d6a4f"/>
+    <path d="M625 225 Q660 330 695 435" stroke="#74c69d" stroke-width="2" fill="none"/>
+  </g>
+
+  <!-- Apothecary Herbal Glass Jar -->
+  <g transform="translate(215, 130)">
+    <!-- Cork lid -->
+    <rect x="46" y="0" width="118" height="36" rx="8" fill="#a97c50"/>
+    <rect x="46" y="0" width="118" height="12" rx="6" fill="#be9265"/>
+    <!-- Jar neck -->
+    <rect x="38" y="34" width="134" height="26" rx="6" fill="#184233"/>
+    <!-- Twine wrap -->
+    <line x1="38" y1="45" x2="172" y2="45" stroke="#d4b483" stroke-width="4"/>
+    <line x1="38" y1="51" x2="172" y2="51" stroke="#c39e68" stroke-width="3.5"/>
+    <!-- Jar body -->
+    <rect x="12" y="58" width="186" height="292" rx="34" fill="url(#jarGlass)"/>
+    <!-- Glass highlight -->
+    <rect x="28" y="76" width="18" height="252" rx="9" fill="#ffffff" opacity="0.16"/>
+    <!-- Kraft herbal label -->
+    <rect x="26" y="135" width="158" height="136" rx="10" fill="#f5ecd9" stroke="#d6c5a3" stroke-width="2"/>
+    <rect x="34" y="143" width="142" height="120" rx="6" fill="none" stroke="#3b6e52" stroke-width="1.2" stroke-dasharray="3,2"/>
+    <!-- Botanical leaf emblem on label -->
+    <path d="M105 154 Q122 167 105 186 Q88 167 105 154 Z" fill="#2d6a4f"/>
+    <line x1="105" y1="158" x2="105" y2="188" stroke="#f5ecd9" stroke-width="1.5"/>
+    <text x="105" y="209" text-anchor="middle" font-family="Georgia, serif" font-size="17" font-weight="bold" fill="#1b4332">SUNDARBANS</text>
+    <text x="105" y="229" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="700" letter-spacing="1.6" fill="#4a5d4e">HERBAL &amp; WELLNESS</text>
+    <text x="105" y="249" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#6b705c">Moringa · Tulsi · Neem · Forest Roots</text>
+  </g>
+
+  <!-- Stone Mortar & Pestle with Herbal Powder -->
+  <g transform="translate(462, 322)">
+    <!-- Pestle -->
+    <path d="M135 -42 L162 -25 L108 62 L85 48 Z" fill="#7c7368"/>
+    <ellipse cx="148" cy="-34" rx="15" ry="11" fill="#8f867b"/>
+    <!-- Herbal powder mound -->
+    <path d="M22 52 Q95 8 168 52 Z" fill="#4f8a4b"/>
+    <path d="M40 52 Q95 24 150 52 Z" fill="#68a357"/>
+    <!-- Mortar bowl -->
+    <path d="M10 50 L180 50 Q174 148 134 166 L56 166 Q16 148 10 50 Z" fill="url(#mortarGrad)"/>
+    <ellipse cx="95" cy="50" rx="85" ry="14" fill="#595249"/>
+    <ellipse cx="95" cy="50" rx="70" ry="9" fill="#3a6b35"/>
+    <!-- Base -->
+    <rect x="48" y="160" width="94" height="14" rx="6" fill="#332f2a"/>
+  </g>
+
+  <!-- Scattered fresh tulsi / moringa leaves foreground -->
+  <g transform="translate(130, 470)">
+    <path d="M0 18 Q28 -10 62 10 Q32 34 0 18 Z" fill="#40916c"/>
+    <path d="M48 30 Q84 6 118 24 Q82 48 48 30 Z" fill="#52b788"/>
+    <circle cx="152" cy="36" r="5" fill="#7f5539"/>
+    <circle cx="168" cy="42" r="4" fill="#9c6644"/>
+    <circle cx="182" cy="34" r="4.5" fill="#7f5539"/>
+  </g>
+</svg>

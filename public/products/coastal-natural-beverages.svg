@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="bgBev" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f6f1e8"/>
+      <stop offset="100%" stop-color="#e5dbca"/>
+    </linearGradient>
+    <linearGradient id="tableBev" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d8ccb9"/>
+      <stop offset="100%" stop-color="#bfb09a"/>
+    </linearGradient>
+    <linearGradient id="amberBottle" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#5c2c0c"/>
+      <stop offset="35%" stop-color="#9c4a15"/>
+      <stop offset="70%" stop-color="#75340d"/>
+      <stop offset="100%" stop-color="#401d07"/>
+    </linearGradient>
+    <linearGradient id="goldDrink" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+    <radialGradient id="bevShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#1a1510" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#1a1510" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bgBev)"/>
+  <rect y="400" width="800" height="200" fill="url(#tableBev)"/>
+  <line x1="0" y1="400" x2="800" y2="400" stroke="#cabda7" stroke-width="2"/>
+
+  <ellipse cx="320" cy="492" rx="150" ry="24" fill="url(#bevShadow)"/>
+  <ellipse cx="555" cy="495" rx="95" ry="20" fill="url(#bevShadow)"/>
+
+  <!-- Tall Amber Glass Concentrate Bottle (Left) -->
+  <g transform="translate(185, 86)">
+    <!-- Cap -->
+    <rect x="44" y="0" width="52" height="30" rx="5" fill="#1e293b"/>
+    <!-- Neck -->
+    <path d="M46 30 L94 30 L102 108 L38 108 Z" fill="url(#amberBottle)"/>
+    <!-- Shoulders & Body -->
+    <path d="M38 108 Q10 132 10 175 L10 388 Q10 406 28 406 L112 406 Q130 406 130 388 L130 175 Q130 132 102 108 Z" fill="url(#amberBottle)"/>
+    <!-- Highlight -->
+    <rect x="24" y="160" width="14" height="225" rx="7" fill="#ffffff" opacity="0.18"/>
+    <!-- Label -->
+    <rect x="18" y="198" width="104" height="145" rx="8" fill="#fbf6ea" stroke="#d9c6a3" stroke-width="1.8"/>
+    <text x="70" y="232" text-anchor="middle" font-family="Georgia, serif" font-size="13.5" font-weight="bold" fill="#78350f">COASTAL</text>
+    <text x="70" y="250" text-anchor="middle" font-family="Georgia, serif" font-size="13.5" font-weight="bold" fill="#78350f">NECTAR</text>
+    <line x1="36" y1="264" x2="104" y2="264" stroke="#d97706" stroke-width="1.5"/>
+    <text x="70" y="284" text-anchor="middle" font-family="sans-serif" font-size="9.5" font-weight="700" fill="#3f6212">NATURAL</text>
+    <text x="70" y="299" text-anchor="middle" font-family="sans-serif" font-size="9.5" font-weight="700" fill="#3f6212">CONCENTRATE</text>
+    <text x="70" y="324" text-anchor="middle" font-family="sans-serif" font-size="8.5" fill="#78716c">500ml · Zero Preservatives</text>
+  </g>
+
+  <!-- Second Shorter Green-Gold Syrup Bottle (Center) -->
+  <g transform="translate(335, 148)">
+    <rect x="38" y="0" width="44" height="26" rx="5" fill="#a97c50"/>
+    <path d="M40 26 L80 26 L88 84 L32 84 Z" fill="#166534"/>
+    <path d="M32 84 Q10 105 10 142 L10 326 Q10 344 28 344 L92 344 Q110 344 110 326 L110 142 Q110 105 88 84 Z" fill="#166534"/>
+    <rect x="22" y="132" width="12" height="190" rx="6" fill="#ffffff" opacity="0.18"/>
+    <rect x="18" y="166" width="84" height="118" rx="7" fill="#f7f2e7" stroke="#c8b99c" stroke-width="1.5"/>
+    <text x="60" y="202" text-anchor="middle" font-family="Georgia, serif" font-size="11.5" font-weight="bold" fill="#14532d">BEL &amp; PALM</text>
+    <text x="60" y="220" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="700" fill="#3f6212">SHARBAT MIX</text>
+    <text x="60" y="246" text-anchor="middle" font-family="sans-serif" font-size="8.5" fill="#64748b">Sundarbans Origin</text>
+  </g>
+
+  <!-- Chilled Glass Tumbler with Citrus & Mint -->
+  <g transform="translate(495, 290)">
+    <!-- Mint leaves -->
+    <path d="M72 18 Q98 -18 124 8 Q100 32 72 18 Z" fill="#2d6a4f"/>
+    <path d="M68 22 Q45 -10 22 12 Q46 34 68 22 Z" fill="#40916c"/>
+    <!-- Citrus wheel on rim -->
+    <circle cx="108" cy="36" r="28" fill="#eab308"/>
+    <circle cx="108" cy="36" r="22" fill="#fef08a"/>
+    <circle cx="108" cy="36" r="17" fill="#facc15"/>
+    <!-- Glass vessel -->
+    <path d="M12 32 L118 32 L104 196 Q102 206 90 206 L40 206 Q28 206 26 196 Z" fill="#ffffff" fill-opacity="0.35" stroke="#ffffff" stroke-width="3"/>
+    <!-- Liquid inside -->
+    <path d="M18 68 L112 68 L101 192 Q100 198 90 198 L40 198 Q30 198 29 192 Z" fill="url(#goldDrink)" opacity="0.92"/>
+    <!-- Ice cubes -->
+    <rect x="34" y="84" width="28" height="28" rx="6" fill="#fef3c7" opacity="0.48" transform="rotate(-10 48 98)"/>
+    <rect x="66" y="102" width="26" height="26" rx="6" fill="#fef3c7" opacity="0.42" transform="rotate(14 79 115)"/>
+    <!-- Vertical glass shine -->
+    <line x1="28" y1="45" x2="36" y2="185" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.5"/>
+  </g>
+</svg>

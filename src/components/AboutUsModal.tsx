@@ -1,16 +1,17 @@
 import React from 'react';
 import {
   X,
-  ShieldCheck,
   Building2,
   MapPin,
   Truck,
   HeartHandshake,
   Award,
-  ExternalLink,
   Fish,
-  Sparkles,
+  Globe,
+  Phone,
+  Mail,
 } from 'lucide-react';
+
 const MSI_VERTEX_LOGO = '/assets/aistudio/msi-vertex-logo_1b281246.png';
 const POS_WEBSITE_LOGO = '/assets/aistudio/pos-website-logo_f8d18de4.png';
 
@@ -23,9 +24,14 @@ export const AboutUsModal: React.FC<AboutUsModalProps> = ({ isOpen, onClose }) =
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 border border-slate-100">
-        
+    <div
+      id="about-us-modal"
+      className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="about-us-modal-title"
+    >
+      <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-100">
         {/* Header */}
         <div className="p-5 sm:p-6 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-950 text-white flex items-center justify-between border-b border-slate-800">
           <div className="flex items-center gap-3">
@@ -33,13 +39,16 @@ export const AboutUsModal: React.FC<AboutUsModalProps> = ({ isOpen, onClose }) =
               <Building2 className="w-5 h-5 text-emerald-400" />
             </div>
             <div>
-              <h2 className="font-extrabold text-lg text-white">About Us & Corporate Heritage</h2>
+              <h2 id="about-us-modal-title" className="font-extrabold text-lg text-white">
+                About Us &amp; Corporate Heritage
+              </h2>
               <p className="text-xs text-slate-300">
                 Paikgacha Online Shopping &amp; MSI VERTEX
               </p>
             </div>
           </div>
           <button
+            id="close-about-us-modal-btn"
             onClick={onClose}
             className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
             aria-label="Close"
@@ -50,11 +59,10 @@ export const AboutUsModal: React.FC<AboutUsModalProps> = ({ isOpen, onClose }) =
 
         {/* Content Body */}
         <div className="p-6 sm:p-8 space-y-6 max-h-[80vh] overflow-y-auto text-slate-700">
-          
-          {/* Dual Brand Identity Showcase */}
+          {/* Dual Brand Identity Showcase (Both Logos) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200">
             {/* Parent Company: MSI VERTEX */}
-            <div className="flex flex-col items-center text-center p-3 bg-white rounded-xl border border-slate-100 shadow-2xs">
+            <div className="flex flex-col items-center text-center p-4 bg-white rounded-xl border border-slate-200/80 shadow-2xs">
               <div className="h-24 flex items-center justify-center mb-2">
                 <img
                   src={MSI_VERTEX_LOGO}
@@ -67,13 +75,13 @@ export const AboutUsModal: React.FC<AboutUsModalProps> = ({ isOpen, onClose }) =
               <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mt-0.5">
                 Parent Holding Company
               </p>
-              <span className="inline-block text-[10px] bg-slate-900 text-amber-300 font-bold px-2 py-0.5 rounded-full mt-2">
+              <p className="text-[11px] font-bold text-amber-700 mt-1.5">
                 Identity • Vision • Victory
-              </span>
+              </p>
             </div>
 
-            {/* Regional Branch: POS */}
-            <div className="flex flex-col items-center text-center p-3 bg-white rounded-xl border border-slate-100 shadow-2xs">
+            {/* Official Regional Branch: Paikgacha Online Shopping */}
+            <div className="flex flex-col items-center text-center p-4 bg-white rounded-xl border border-slate-200/80 shadow-2xs">
               <div className="h-24 flex items-center justify-center mb-2">
                 <img
                   src={POS_WEBSITE_LOGO}
@@ -86,35 +94,43 @@ export const AboutUsModal: React.FC<AboutUsModalProps> = ({ isOpen, onClose }) =
               <p className="text-[11px] font-semibold text-emerald-700 uppercase tracking-wider mt-0.5">
                 Official Regional Branch
               </p>
-              <span className="inline-block text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full mt-2">
-                Fast Sundarbans & Local Delivery
-              </span>
+              <p className="text-[11px] font-semibold text-slate-500 mt-1.5">
+                Sundarbans &amp; Coastal Marketplace
+              </p>
             </div>
           </div>
 
           {/* Corporate Relationship Statement */}
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             <h4 className="text-sm font-bold text-slate-900 flex items-center gap-2">
               <HeartHandshake className="w-4 h-4 text-emerald-600" />
               <span>A Sister Concern of MSI VERTEX</span>
             </h4>
             <p className="text-xs leading-relaxed text-slate-600">
-              <strong>Paikgacha Online Shopping</strong> is the proud regional e-commerce wing and official sister concern of <strong>MSI VERTEX</strong>. Managed and operated under the strategic leadership, technology infrastructure, and rigorous quality standards of MSI VERTEX, Paikgacha Online Shopping is dedicated to bridging local producers, river fishermen, and traditional craftsmen directly with consumers.
+              <strong>Paikgacha Online Shopping</strong> is the proud regional e-commerce wing and
+              official sister concern of <strong>MSI VERTEX</strong>. Managed and operated under the
+              strategic leadership, technology infrastructure, and rigorous quality standards of MSI
+              VERTEX, Paikgacha Online Shopping bridges Sundarbans honey collectors, river
+              fishermen, coastal farmers, and heritage artisans directly with households across
+              Paikgacha and the Khulna region.
             </p>
             <p className="text-xs leading-relaxed text-slate-600">
-              Rooted in the principles of <em>Identity • Vision • Victory</em>, MSI VERTEX empowers POS to provide seamless digital ordering, swift regional doorstep delivery across all 10 unions of Paikgacha, and secure Cash on Delivery services.
+              Rooted in the principles of <em>Identity • Vision • Victory</em>, MSI VERTEX empowers
+              our regional hub to deliver authentic coastal harvests, verified packaging, and
+              dependable Cash on Delivery service.
             </p>
           </div>
 
-          {/* Key Commitments & Pillars */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+          {/* 3 Pillars: 100% Authentic Catch / Dedicated Logistics / Backed by MSI VERTEX */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
             <div className="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80 space-y-1.5">
               <div className="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center">
                 <Fish className="w-4 h-4" />
               </div>
-              <h5 className="text-xs font-bold text-emerald-950">100% Authentic Coastal Harvest</h5>
+              <h5 className="text-xs font-bold text-emerald-950">100% Authentic Catch</h5>
               <p className="text-[11px] text-emerald-800 leading-snug">
-                Directly sourced Sundarbans honey, Dublar Char dried fish (shutki), Paikgacha Chui Jhal, Golpata sweets, and eco crafts with zero chemical preservatives.
+                Direct Sundarbans honey, Dublar Char dried fish, fresh crab &amp; sea fish, Chui
+                Jhal, ghee, and coastal produce with zero chemical adulteration.
               </p>
             </div>
 
@@ -124,7 +140,8 @@ export const AboutUsModal: React.FC<AboutUsModalProps> = ({ isOpen, onClose }) =
               </div>
               <h5 className="text-xs font-bold text-slate-900">Dedicated Logistics</h5>
               <p className="text-[11px] text-slate-600 leading-snug">
-                Own delivery riders covering Sadar, Kapilmuni, Chandkhali, Gadaipur, and all remote unions.
+                Own delivery riders covering Paikgacha Zero Point, Kapilmuni, Chandkhali, Gadaipur,
+                all 10 unions, and regional Khulna couriers.
               </p>
             </div>
 
@@ -134,28 +151,55 @@ export const AboutUsModal: React.FC<AboutUsModalProps> = ({ isOpen, onClose }) =
               </div>
               <h5 className="text-xs font-bold text-amber-950">Backed by MSI VERTEX</h5>
               <p className="text-[11px] text-amber-800 leading-snug">
-                Institutional governance, customer-first refunds, and reliable e-commerce excellence.
+                Institutional governance, transparent pricing, customer-first support, and reliable
+                e-commerce excellence.
               </p>
             </div>
           </div>
 
-          {/* Corporate Office & Regional Hub */}
-          <div className="p-4 rounded-2xl bg-slate-900 text-white space-y-2">
+          {/* Paikgacha Operational Hub & Contact Block */}
+          <div className="p-4 rounded-2xl bg-slate-900 text-white space-y-2.5">
             <div className="flex items-center gap-2 text-xs font-bold text-emerald-400">
               <MapPin className="w-4 h-4" />
-              <span>Paikgacha Operational Hub & Contact</span>
+              <span>Paikgacha Operational Hub &amp; Contact</span>
             </div>
-            <p className="text-xs text-slate-300">
-              <strong>Regional Address:</strong> Paikgacha Bazar Main Road, Paikgacha, Khulna-9280, Bangladesh
-            </p>
-            <p className="text-xs text-slate-300">
-              <strong>Hotline & WhatsApp:</strong> +880 1614-261129 • <strong>Email:</strong> paikgachaonlineshopping@gmail.com
-            </p>
-            <p className="text-[11px] text-slate-400 pt-1 border-t border-slate-800">
-              Managed & Operated by <strong>MSI VERTEX</strong> • All Rights Reserved.
+            <div className="space-y-1.5 text-xs text-slate-300">
+              <p>
+                <strong className="text-white">Main Hub Address:</strong> Paikgacha Zero Point,
+                Paikgacha, Khulna-9280, Bangladesh
+              </p>
+              <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span className="inline-flex items-center gap-1">
+                  <Phone className="w-3.5 h-3.5 text-emerald-400" />
+                  <strong className="text-white">Hotline &amp; WhatsApp:</strong> +880 1614-261129
+                </span>
+              </p>
+              <p className="flex items-center gap-1.5">
+                <Mail className="w-3.5 h-3.5 text-teal-400 flex-shrink-0" />
+                <span>
+                  <strong className="text-white">Email:</strong> paikgachaonlineshopping@gmail.com
+                </span>
+              </p>
+              <p className="flex items-center gap-1.5">
+                <Globe className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />
+                <span>
+                  <strong className="text-white">Official Website:</strong>{' '}
+                  <a
+                    href="https://paikgachaonlineshopping.vercel.app/"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-emerald-400 hover:text-emerald-300 underline underline-offset-2 break-all"
+                  >
+                    https://paikgachaonlineshopping.vercel.app/
+                  </a>
+                </span>
+              </p>
+            </div>
+            <p className="text-[11px] text-slate-400 pt-2 border-t border-slate-800">
+              Managed &amp; Operated by <strong className="text-white">MSI VERTEX</strong> • All
+              Rights Reserved.
             </p>
           </div>
-
         </div>
 
         {/* Modal Footer */}
@@ -170,7 +214,6 @@ export const AboutUsModal: React.FC<AboutUsModalProps> = ({ isOpen, onClose }) =
             Close
           </button>
         </div>
-
       </div>
     </div>
   );

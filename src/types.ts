@@ -4,7 +4,17 @@ export type CategoryId =
   | 'dublar-char-shutki'
   | 'coastal-spices-oil'
   | 'golpata-palm-sweets'
-  | 'eco-crafts-mats';
+  | 'eco-crafts-mats'
+  | 'chui-jhal-culinary'
+  | 'organic-rice-grains'
+  | 'fresh-crab-sea-fish'
+  | 'herbal-wellness'
+  | 'dairy-ghee'
+  | 'pickles-preserves'
+  | 'clay-earthenware'
+  | 'organic-veggies-greens'
+  | 'coastal-beverages'
+  | 'artisan-sea-salts';
 
 export interface Category {
   id: CategoryId;

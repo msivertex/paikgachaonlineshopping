@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="bgVeg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f7f4ec"/>
+      <stop offset="100%" stop-color="#e5dfd0"/>
+    </linearGradient>
+    <linearGradient id="tableVeg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d8ceb9"/>
+      <stop offset="100%" stop-color="#c0b49c"/>
+    </linearGradient>
+    <linearGradient id="basketGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#9e7447"/>
+      <stop offset="50%" stop-color="#be915e"/>
+      <stop offset="100%" stop-color="#876037"/>
+    </linearGradient>
+    <radialGradient id="vegShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#1a1813" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#1a1813" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bgVeg)"/>
+  <rect y="395" width="800" height="205" fill="url(#tableVeg)"/>
+  <line x1="0" y1="395" x2="800" y2="395" stroke="#cbc0aa" stroke-width="2"/>
+
+  <ellipse cx="400" cy="492" rx="260" ry="30" fill="url(#vegShadow)"/>
+
+  <!-- Lush coastal greens overflowing basket -->
+  <!-- Red amaranth (Lal Shak) leaves -->
+  <g>
+    <path d="M225 315 Q175 180 250 135 Q300 215 275 315 Z" fill="#9b2226"/>
+    <path d="M255 310 Q235 160 315 110 Q355 205 315 310 Z" fill="#ae2012"/>
+    <path d="M250 135 L258 310" stroke="#e5989b" stroke-width="2" opacity="0.6"/>
+  </g>
+  <!-- Fresh spinach / Kolmi / Pui green leaves -->
+  <g>
+    <path d="M310 315 Q335 140 425 105 Q465 215 415 320 Z" fill="#2d6a4f"/>
+    <path d="M385 320 Q445 145 535 130 Q555 240 475 325 Z" fill="#40916c"/>
+    <path d="M465 325 Q540 185 615 190 Q600 285 520 330 Z" fill="#52b788"/>
+    <path d="M165 330 Q125 225 195 195 Q245 255 225 330 Z" fill="#40916c"/>
+    <path d="M425 105 L385 315" stroke="#95d5b2" stroke-width="2.2" opacity="0.7"/>
+    <path d="M535 130 L455 318" stroke="#95d5b2" stroke-width="2" opacity="0.7"/>
+  </g>
+
+  <!-- Coastal gourds, okra & native veggies nested in greens -->
+  <ellipse cx="325" cy="300" rx="56" ry="36" fill="#6a994e" transform="rotate(-14 325 300)"/>
+  <ellipse cx="320" cy="292" rx="34" ry="14" fill="#a7c957" opacity="0.45" transform="rotate(-14 320 292)"/>
+  <ellipse cx="472" cy="306" rx="50" ry="32" fill="#386641" transform="rotate(12 472 306)"/>
+  <circle cx="400" cy="292" r="34" fill="#d97706"/>
+  <circle cx="392" cy="283" r="12" fill="#fbbf24" opacity="0.45"/>
+
+  <!-- Woven Bamboo Harvest Basket -->
+  <g transform="translate(155, 315)">
+    <path d="M12 18 L478 18 L428 168 Q418 185 395 185 L95 185 Q72 185 62 168 Z" fill="url(#basketGrad)"/>
+    <!-- Woven rim -->
+    <rect x="0" y="0" width="490" height="28" rx="14" fill="#a97c50" stroke="#7c5732" stroke-width="3"/>
+    <!-- Woven horizontal ribs -->
+    <line x1="28" y1="62" x2="462" y2="62" stroke="#7c5732" stroke-width="3" opacity="0.65"/>
+    <line x1="42" y1="102" x2="448" y2="102" stroke="#7c5732" stroke-width="3" opacity="0.65"/>
+    <line x1="56" y1="142" x2="434" y2="142" stroke="#7c5732" stroke-width="3" opacity="0.65"/>
+    <!-- Diagonal weave marks -->
+    <g stroke="#d4aa77" stroke-width="2.5" opacity="0.45">
+      <line x1="85" y1="28" x2="115" y2="182"/>
+      <line x1="160" y1="28" x2="180" y2="182"/>
+      <line x1="245" y1="28" x2="245" y2="182"/>
+      <line x1="330" y1="28" x2="310" y2="182"/>
+      <line x1="405" y1="28" x2="375" y2="182"/>
+    </g>
+    <!-- Basket tag -->
+    <rect x="165" y="72" width="160" height="62" rx="8" fill="#fbf6ea" stroke="#c8b392" stroke-width="1.5"/>
+    <text x="245" y="99" text-anchor="middle" font-family="Georgia, serif" font-size="14" font-weight="bold" fill="#1b4332">ORGANIC GREENS</text>
+    <text x="245" y="119" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="700" letter-spacing="1.2" fill="#52796f">SALT-TOLERANT HARVEST</text>
+  </g>
+
+  <!-- Foreground fresh coastal green chilies & okra pods -->
+  <g transform="translate(595, 452)">
+    <path d="M0 24 Q42 0 92 22 Q48 40 0 24 Z" fill="#2d6a4f"/>
+    <path d="M22 44 Q66 26 112 48 Q68 62 22 44 Z" fill="#40916c"/>
+  </g>
+  <g transform="translate(92, 466)">
+    <path d="M0 16 Q35 -4 72 18 Q36 32 0 16 Z" fill="#6a994e"/>
+    <circle cx="96" cy="22" r="14" fill="#bc4749"/>
+    <circle cx="92" cy="18" r="5" fill="#f28482" opacity="0.5"/>
+  </g>
+</svg>

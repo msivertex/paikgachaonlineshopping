@@ -6,12 +6,18 @@ import {
   Cookie,
   Layers,
   ArrowRight,
-  ShoppingBag,
   ShieldCheck,
   Leaf,
+  Wheat,
+  Utensils,
+  Sprout,
+  CupSoda,
+  Gem,
+  Droplets,
+  Package,
 } from 'lucide-react';
 import { CategoryId } from '../types';
-import { CATEGORIES } from '../data/products';
+import { CATEGORIES, PRODUCTS } from '../data/products';
 
 interface CategoriesSectionProps {
   selectedCategory: CategoryId;
@@ -22,7 +28,7 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
   selectedCategory,
   onSelectCategory,
 }) => {
-  const getCategoryIcon = (iconName: string, className = 'w-6 h-6') => {
+  const getCategoryIcon = (iconName: string, className = 'w-5 h-5') => {
     switch (iconName) {
       case 'Sparkles':
         return <Sparkles className={className} />;
@@ -34,6 +40,20 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
         return <Cookie className={className} />;
       case 'Layers':
         return <Layers className={className} />;
+      case 'Wheat':
+        return <Wheat className={className} />;
+      case 'Milk':
+        return <Droplets className={className} />;
+      case 'Utensils':
+        return <Utensils className={className} />;
+      case 'Pottery':
+        return <Package className={className} />;
+      case 'Sprout':
+        return <Sprout className={className} />;
+      case 'CupSoda':
+        return <CupSoda className={className} />;
+      case 'Gem':
+        return <Gem className={className} />;
       default:
         return <Leaf className={className} />;
     }
@@ -51,10 +71,10 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
               <span>Southern Frontier Coastal Origin</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-              5 Coastal Organic Categories
+              {CATEGORIES.length} Coastal &amp; Sundarbans Categories
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-2xl">
-              Authentic non-perishable specialties sustainably harvested from Paikgacha, Koyra, Sundarbans & Dublar Char.
+              Explore {PRODUCTS.length} authentic coastal specialties sustainably sourced from Paikgacha, Koyra, Sundarbans &amp; Dublar Char.
             </p>
           </div>
 
@@ -65,18 +85,18 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
                 onSelectCategory('all');
                 document.getElementById('products-section')?.scrollIntoView({ behavior: 'smooth' });
               }}
-              className={`text-xs font-bold px-4 py-2 rounded-full border transition-all ${
+              className={`text-xs font-bold px-4 py-2 rounded-full border transition-all cursor-pointer ${
                 selectedCategory === 'all'
                   ? 'bg-emerald-800 text-white border-emerald-800 shadow-xs'
                   : 'bg-white text-slate-700 border-slate-200 hover:border-emerald-300 hover:text-emerald-800'
               }`}
             >
-              All Specialties
+              All Specialties ({PRODUCTS.length})
             </button>
           </div>
         </div>
 
-        {/* Categories Interactive Grid (5 distinct items) */}
+        {/* Categories Interactive Grid (15 categories) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5">
           {CATEGORIES.map((category) => {
             const isSelected = selectedCategory === category.id;
@@ -90,22 +110,22 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
                 }}
                 className={`group relative overflow-hidden rounded-2xl cursor-pointer transition-all duration-300 flex flex-col justify-between border ${
                   isSelected
-                    ? 'ring-2 ring-emerald-700 border-emerald-700 shadow-lg bg-white scale-[1.02]'
-                    : 'bg-white border-slate-200/90 hover:border-emerald-400 hover:shadow-md hover:-translate-y-1'
+                    ? 'ring-2 ring-emerald-700 border-emerald-700 shadow-lg bg-white scale-[1.01]'
+                    : 'bg-white border-slate-200/90 hover:border-emerald-400 hover:shadow-md hover:-translate-y-0.5'
                 }`}
               >
                 {/* Image Header with Gradient Overlay */}
-                <div className="relative h-40 w-full overflow-hidden bg-slate-100">
+                <div className="relative h-36 w-full overflow-hidden bg-slate-100">
                   <img
                     src={category.image}
                     alt={category.name}
                     referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/30 to-transparent" />
 
                   {/* Icon badge */}
-                  <div className={`absolute top-3 left-3 w-9 h-9 rounded-xl flex items-center justify-center shadow-md ${
+                  <div className={`absolute top-2.5 left-2.5 w-8 h-8 rounded-xl flex items-center justify-center shadow-md ${
                     isSelected
                       ? 'bg-emerald-700 text-white'
                       : 'bg-white/95 backdrop-blur-xs text-slate-900'
@@ -113,29 +133,23 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
                     {getCategoryIcon(category.iconName, 'w-4 h-4')}
                   </div>
 
-                  {/* Special Tag or Count */}
-                  {category.featuredTag ? (
-                    <div className="absolute top-3 right-3 bg-amber-400 text-slate-950 font-black text-[9px] uppercase px-2 py-0.5 rounded-full shadow-sm">
-                      {category.featuredTag}
-                    </div>
-                  ) : (
-                    <div className="absolute top-3 right-3 bg-black/50 backdrop-blur-xs text-white text-[10px] font-medium px-2 py-0.5 rounded-full">
-                      {category.itemCount} items
-                    </div>
-                  )}
+                  {/* Item Count */}
+                  <div className="absolute top-2.5 right-2.5 bg-slate-950/75 backdrop-blur-xs text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                    {category.itemCount} items
+                  </div>
 
                   {/* Bangla Subtitle Overlay */}
-                  <div className="absolute bottom-2.5 left-3 right-3 text-white">
-                    <span className="text-xs font-bold text-emerald-300 drop-shadow-xs block leading-tight">
+                  <div className="absolute bottom-2 left-3 right-3 text-white">
+                    <span className="text-[11px] font-bold text-emerald-300 drop-shadow-xs block leading-tight line-clamp-1">
                       {category.banglaName}
                     </span>
                   </div>
                 </div>
 
                 {/* Card Body */}
-                <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
+                <div className="p-3.5 flex-1 flex flex-col justify-between space-y-2.5">
                   <div>
-                    <h3 className="font-bold text-slate-900 text-sm leading-snug group-hover:text-emerald-800 transition-colors">
+                    <h3 className="font-bold text-slate-900 text-xs sm:text-sm leading-snug group-hover:text-emerald-800 transition-colors line-clamp-2">
                       {category.name}
                     </h3>
                     <p className="text-[11px] text-slate-500 mt-1 line-clamp-2 leading-relaxed">
@@ -150,9 +164,11 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
                       {isSelected ? 'Viewing' : 'Explore'}
                       <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
                     </span>
-                    <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">
-                      Non-Perishable
-                    </span>
+                    {category.featuredTag && (
+                      <span className="text-[10px] font-semibold text-emerald-700">
+                        {category.featuredTag}
+                      </span>
+                    )}
                   </div>
                 </div>
               </div>

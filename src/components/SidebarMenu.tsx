@@ -18,6 +18,12 @@ import {
   Leaf,
   ArrowRight,
   CheckCircle2,
+  Wheat,
+  Droplets,
+  Utensils,
+  Sprout,
+  CupSoda,
+  Gem,
 } from 'lucide-react';
 import { CategoryId, Product, UserProfile } from '../types';
 import { CATEGORIES, PRODUCTS, PAIKGACHA_UNIONS } from '../data/products';
@@ -53,6 +59,56 @@ const CATEGORY_SUBCATEGORIES: Record<CategoryId, { name: string; query: string }
     { name: 'Handwoven Hogla Mats', query: 'hogla' },
     { name: 'Pure Shimul & Karpas Cotton', query: 'cotton' },
     { name: 'Coconut Shell & Wood Craft', query: 'coconut' },
+  ],
+  'chui-jhal-culinary': [
+    { name: 'Old-Tree Gacha Chui Root', query: 'gacha' },
+    { name: 'Chui Jhal Curry Masala', query: 'masala' },
+    { name: 'Chui Infused Mustard Oil', query: 'infused' },
+  ],
+  'organic-rice-grains': [
+    { name: 'Dheki Red Rice (Lal Chal)', query: 'red rice' },
+    { name: 'Aromatic Kalijira Polao', query: 'kalijira' },
+    { name: 'Balam Rice & Lal Chira', query: 'balam' },
+  ],
+  'fresh-crab-sea-fish': [
+    { name: 'Sundarbans Mud Crab', query: 'crab' },
+    { name: 'Paikgacha Bagda Prawn', query: 'bagda' },
+    { name: 'Shibsa Bhetki & Rupchanda', query: 'bhetki' },
+  ],
+  'herbal-wellness': [
+    { name: 'Moringa Leaf Powder', query: 'moringa' },
+    { name: 'Wild Tulsi Herbal Tea', query: 'tulsi' },
+    { name: 'Triphala & Arjun Bark', query: 'triphala' },
+  ],
+  'dairy-ghee': [
+    { name: 'Deshi Cow Gawa Ghee', query: 'gawa' },
+    { name: 'Char Buffalo Ghee', query: 'buffalo' },
+    { name: 'Clay-Pot Mishti & Tok Doi', query: 'doi' },
+  ],
+  'pickles-preserves': [
+    { name: 'Green Mango & Jolpai Achar', query: 'mango' },
+    { name: 'Chui Garlic Mustard Pickle', query: 'garlic' },
+    { name: 'Wild Keora Fruit Achar', query: 'keora' },
+  ],
+  'clay-earthenware': [
+    { name: 'Terracotta Cooking Hari', query: 'hari' },
+    { name: 'Self-Cooling Clay Kolshi', query: 'kolshi' },
+    { name: 'Clay Tea Cups & Pitha Khola', query: 'clay' },
+  ],
+  'organic-veggies-greens': [
+    { name: 'Lal Shak, Kolmi & Pui', query: 'shak' },
+    { name: 'Bombai & Deshi Chillies', query: 'bombai' },
+    { name: 'Sajna & Kochur Loti', query: 'kochu' },
+  ],
+  'coastal-beverages': [
+    { name: 'Golpata Ginger Sharbat', query: 'sharbat' },
+    { name: 'Deshi Bel Concentrate', query: 'bel' },
+    { name: 'Aam Pora & Honey Citrus', query: 'aam' },
+  ],
+  'artisan-sea-salts': [
+    { name: 'Unrefined Coastal Sea Salt', query: 'sea salt' },
+    { name: 'Flaky Finishing Salt', query: 'flaky' },
+    { name: 'Chui Salt & Bit Lobon', query: 'lobon' },
   ],
 };
 
@@ -124,6 +180,20 @@ export const SidebarMenu: React.FC<SidebarMenuProps> = ({
         return <Cookie className="w-4 h-4 text-amber-700" />;
       case 'Layers':
         return <Layers className="w-4 h-4 text-teal-600" />;
+      case 'Wheat':
+        return <Wheat className="w-4 h-4 text-amber-600" />;
+      case 'Milk':
+        return <Droplets className="w-4 h-4 text-amber-500" />;
+      case 'Utensils':
+        return <Utensils className="w-4 h-4 text-orange-600" />;
+      case 'Pottery':
+        return <Package className="w-4 h-4 text-amber-700" />;
+      case 'Sprout':
+        return <Sprout className="w-4 h-4 text-emerald-600" />;
+      case 'CupSoda':
+        return <CupSoda className="w-4 h-4 text-teal-600" />;
+      case 'Gem':
+        return <Gem className="w-4 h-4 text-sky-600" />;
       default:
         return <Leaf className="w-4 h-4 text-slate-600" />;
     }
@@ -250,7 +320,7 @@ export const SidebarMenu: React.FC<SidebarMenuProps> = ({
             <div>
               <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
                 <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
-                  Coastal Frontier Categories (৫টি অর্গানিক ক্যাটেগরি)
+                  Coastal Categories (১৫টি উপকূলীয় ক্যাটেগরি)
                 </span>
                 <span className="text-[11px] font-semibold text-emerald-800">
                   {CATEGORIES.length} Categories
