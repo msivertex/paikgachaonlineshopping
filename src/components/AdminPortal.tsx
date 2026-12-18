@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { Loader2, ShieldCheck } from 'lucide-react';
 import { auth, isAuthorizedAdminUser } from '../firebase';
-import { OrderDetails } from '../types';
+import { OrderDetails, UserProfile } from '../types';
 import { AdminLoginPage } from './AdminLoginPage';
 import { AdminDashboard } from './AdminDashboard';
 
@@ -11,6 +11,7 @@ export type AdminSubRoute = 'login' | 'dashboard';
 interface AdminPortalProps {
   subRoute: AdminSubRoute;
   localOrders: OrderDetails[];
+  localUser: UserProfile | null;
   onNavigateAdminRoute: (nextRoute: AdminSubRoute) => void;
   onExitAdmin: () => void;
 }
@@ -18,6 +19,7 @@ interface AdminPortalProps {
 export const AdminPortal: React.FC<AdminPortalProps> = ({
   subRoute,
   localOrders,
+  localUser,
   onNavigateAdminRoute,
   onExitAdmin,
 }) => {
@@ -79,6 +81,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
     <AdminDashboard
       firebaseUser={firebaseUser}
       localOrders={localOrders}
+      localUser={localUser}
       onExitAdmin={onExitAdmin}
     />
   );

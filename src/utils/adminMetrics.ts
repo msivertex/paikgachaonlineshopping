@@ -1,6 +1,19 @@
-import { OrderDetails, Product } from '../types';
+import { OrderDetails, Product, UserProfile } from '../types';
 
 export const DEFAULT_LOW_STOCK_THRESHOLD = 35;
+
+export interface CustomerSummary {
+  id: string;
+  name: string;
+  phone: string;
+  email?: string;
+  unionArea: string;
+  address: string;
+  ordersCount: number;
+  totalSpent: number;
+  lastOrderAt: string | null;
+  source: 'Order History' | 'Registered Account' | 'Order & Account';
+}
 
 export interface RevenueSummary {
   grossSubtotal: number;
@@ -66,6 +79,84 @@ export function mergeOrdersById(
     const timeA = parseOrderDate(a)?.getTime() ?? 0;
     const timeB = parseOrderDate(b)?.getTime() ?? 0;
     return timeB - timeA;
+  });
+}
+
+function normalizeCustomerKey(phone?: string, email?: string, name?: string): string {
+  const cleanPhone = (phone || '').replace(/[^\d+]/g, '').trim();
+  if (cleanPhone.length >= 6) {
+    return `phone:${cleanPhone}`;
+  }
+  const cleanEmail = (email || '').trim().toLowerCase();
+  if (cleanEmail) {
+    return `email:${cleanEmail}`;
+  }
+  return `name:${(name || 'customer').trim().toLowerCase()}`;
+}
+
+export function extractRealCustomers(
+  orders: OrderDetails[],
+  localUser: UserProfile | null
+): CustomerSummary[] {
+  const byKey = new Map<string, CustomerSummary>();
+
+  for (const order of orders) {
+    const key = normalizeCustomerKey(order.phone, order.email, order.customerName);
+    const existing = byKey.get(key);
+    const amount = Number(order.total) || 0;
+
+    if (existing) {
+      existing.ordersCount += 1;
+      existing.totalSpent += amount;
+      if (!existing.email && order.email) {
+        existing.email = order.email;
+      }
+      if (!existing.lastOrderAt && order.createdAt) {
+        existing.lastOrderAt = order.createdAt;
+      }
+    } else {
+      byKey.set(key, {
+        id: key,
+        name: order.customerName || 'Customer',
+        phone: order.phone || '—',
+        email: order.email,
+        unionArea: order.unionArea || 'Paikgacha, Khulna',
+        address: order.address || '',
+        ordersCount: 1,
+        totalSpent: amount,
+        lastOrderAt: order.createdAt || null,
+        source: 'Order History',
+      });
+    }
+  }
+
+  if (localUser && (localUser.phone?.trim() || localUser.email?.trim() || localUser.name?.trim())) {
+    const key = normalizeCustomerKey(localUser.phone, localUser.email, localUser.name);
+    const existing = byKey.get(key);
+    if (existing) {
+      existing.source = 'Order & Account';
+      if (!existing.email && localUser.email) {
+        existing.email = localUser.email;
+      }
+    } else {
+      byKey.set(key, {
+        id: key,
+        name: localUser.name || 'Registered Shopper',
+        phone: localUser.phone || '—',
+        email: localUser.email || undefined,
+        unionArea: localUser.unionArea || 'Paikgacha, Khulna',
+        address: localUser.address || '',
+        ordersCount: 0,
+        totalSpent: 0,
+        lastOrderAt: null,
+        source: 'Registered Account',
+      });
+    }
+  }
+
+  return Array.from(byKey.values()).sort((a, b) => {
+    if (b.ordersCount !== a.ordersCount) return b.ordersCount - a.ordersCount;
+    return b.totalSpent - a.totalSpent;
   });
 }
 

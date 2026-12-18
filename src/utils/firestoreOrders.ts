@@ -2,6 +2,7 @@ import {
   collection,
   doc,
   getDoc,
+  getDocFromServer,
   getDocs,
   limit,
   orderBy,
@@ -11,7 +12,9 @@ import {
   updateDoc,
 } from 'firebase/firestore';
 import type { User } from 'firebase/auth';
+import firebaseConfig from '../../firebase-applet-config.json';
 import {
+  ALLOWED_ADMIN_EMAILS,
   auth,
   db,
   handleFirestoreError,
@@ -19,6 +22,25 @@ import {
   OperationType,
 } from '../firebase';
 import { OrderDetails, Product } from '../types';
+
+export interface CloudDiagnosticCheck {
+  id: string;
+  label: string;
+  status: 'connected' | 'not_configured' | 'warning' | 'error';
+  detail: string;
+  latencyMs?: number;
+}
+
+export interface CloudDiagnosticsReport {
+  checkedAt: string;
+  projectId: string;
+  databaseId: string;
+  checks: CloudDiagnosticCheck[];
+  cloudOrderCount: number;
+  cloudProductOverrideCount: number;
+  localOrderCount: number;
+  localCartCount: number;
+}
 
 export async function recordAdminLogin(user: User): Promise<void> {
   if (!isAuthorizedAdminUser(user) || !user.email) return;
@@ -235,4 +257,201 @@ export async function fetchInventoryWithOverrides(
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, path);
   }
+}
+
+export async function createAdminProductInventory(
+  user: User,
+  input: {
+    productId: string;
+    title: string;
+    price: number;
+    stockCount: number;
+  }
+): Promise<void> {
+  if (!isAuthorizedAdminUser(user)) {
+    throw new Error('Unauthorized administrator action.');
+  }
+
+  const sanitizedId = input.productId
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 128);
+
+  if (!sanitizedId || !/^[A-Za-z0-9_-]+$/.test(sanitizedId)) {
+    throw new Error('Product ID must use letters, numbers, hyphens, or underscores.');
+  }
+
+  const sanitizedTitle = input.title.trim().slice(0, 200);
+  if (!sanitizedTitle) {
+    throw new Error('Product title is required.');
+  }
+
+  const safePrice = Math.min(1000000, Math.max(0, Number(input.price) || 0));
+  const safeStock = Math.min(100000, Math.max(0, Math.floor(Number(input.stockCount) || 0)));
+
+  const path = `products/${sanitizedId}`;
+  try {
+    await setDoc(doc(db, 'products', sanitizedId), {
+      productId: sanitizedId,
+      title: sanitizedTitle,
+      price: safePrice,
+      stockCount: safeStock,
+      inStock: safeStock > 0,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function runLiveCloudDiagnostics(
+  user: User
+): Promise<CloudDiagnosticsReport> {
+  const checks: CloudDiagnosticCheck[] = [];
+  let cloudOrderCount = 0;
+  let cloudProductOverrideCount = 0;
+
+  // 1. Firebase Auth Verification
+  const isAllowed = isAuthorizedAdminUser(user);
+  checks.push({
+    id: 'firebase-auth',
+    label: 'Firebase Authentication (Google OAuth)',
+    status: isAllowed ? 'connected' : 'error',
+    detail: isAllowed
+      ? `Verified Google session (${user.email}) — Allowlist enforced (${ALLOWED_ADMIN_EMAILS.length} approved super admin accounts)`
+      : 'Session is not verified against the administrator allowlist.',
+  });
+
+  // 2. Firestore Live Server Reachability + Orders Collection Read
+  const ordersStart = performance.now();
+  try {
+    const ordersSnap = await getDocs(query(collection(db, 'orders'), limit(100)));
+    const latencyMs = Math.round(performance.now() - ordersStart);
+    cloudOrderCount = ordersSnap.size;
+    checks.push({
+      id: 'firestore-orders',
+      label: 'Firebase Cloud Firestore — Orders Collection',
+      status: 'connected',
+      latencyMs,
+      detail: `Live read succeeded from database "${firebaseConfig.firestoreDatabaseId}" (${cloudOrderCount} cloud order document${cloudOrderCount === 1 ? '' : 's'})`,
+    });
+  } catch (err) {
+    const latencyMs = Math.round(performance.now() - ordersStart);
+    checks.push({
+      id: 'firestore-orders',
+      label: 'Firebase Cloud Firestore — Orders Collection',
+      status: 'error',
+      latencyMs,
+      detail: err instanceof Error ? err.message : 'Unable to query Firestore orders collection.',
+    });
+  }
+
+  // 3. Firestore Products Inventory Read & Server Roundtrip
+  const productsStart = performance.now();
+  try {
+    const productsSnap = await getDocs(query(collection(db, 'products'), limit(100)));
+    const latencyMs = Math.round(performance.now() - productsStart);
+    cloudProductOverrideCount = productsSnap.size;
+    checks.push({
+      id: 'firestore-products',
+      label: 'Firebase Cloud Firestore — Inventory Overrides',
+      status: 'connected',
+      latencyMs,
+      detail: `Live read succeeded (${cloudProductOverrideCount} cloud inventory record${cloudProductOverrideCount === 1 ? '' : 's'} active alongside 75 catalog items)`,
+    });
+  } catch (err) {
+    const latencyMs = Math.round(performance.now() - productsStart);
+    checks.push({
+      id: 'firestore-products',
+      label: 'Firebase Cloud Firestore — Inventory Overrides',
+      status: 'error',
+      latencyMs,
+      detail: err instanceof Error ? err.message : 'Unable to query Firestore products collection.',
+    });
+  }
+
+  // 4. Direct Server Ping (confirms live network connection rather than offline cache)
+  const pingStart = performance.now();
+  try {
+    await getDocFromServer(doc(db, 'admins', user.uid));
+    const latencyMs = Math.round(performance.now() - pingStart);
+    checks.push({
+      id: 'firestore-server-ping',
+      label: 'Cloud Server Roundtrip (Online Verification)',
+      status: 'connected',
+      latencyMs,
+      detail: `Direct server response confirmed for admin record admins/${user.uid}`,
+    });
+  } catch (err) {
+    const latencyMs = Math.round(performance.now() - pingStart);
+    const msg = err instanceof Error ? err.message : String(err);
+    const isOffline = msg.toLowerCase().includes('offline');
+    checks.push({
+      id: 'firestore-server-ping',
+      label: 'Cloud Server Roundtrip (Online Verification)',
+      status: isOffline ? 'error' : 'warning',
+      latencyMs,
+      detail: isOffline
+        ? 'Firestore client reported offline mode — check network or Firebase config.'
+        : `Server reachable (${msg})`,
+    });
+  }
+
+  // 5. Supabase Environment Check (Honest — never fabricate a Supabase connection)
+  const supabaseUrl = (import.meta.env as Record<string, string | undefined>).VITE_SUPABASE_URL;
+  const supabaseAnonKey = (import.meta.env as Record<string, string | undefined>)
+    .VITE_SUPABASE_ANON_KEY;
+  const hasSupabase = Boolean(supabaseUrl && supabaseAnonKey);
+  checks.push({
+    id: 'supabase-status',
+    label: 'Supabase Database Connector',
+    status: hasSupabase ? 'connected' : 'not_configured',
+    detail: hasSupabase
+      ? `Supabase client env configured (${supabaseUrl})`
+      : 'Not configured in this environment — primary cloud persistence is actively handled by Firebase Auth & Cloud Firestore.',
+  });
+
+  // 6. Browser Local Storage Check
+  let localOrderCount = 0;
+  let localCartCount = 0;
+  try {
+    const rawOrders = localStorage.getItem('pos_orders');
+    const parsedOrders = rawOrders ? JSON.parse(rawOrders) : [];
+    localOrderCount = Array.isArray(parsedOrders) ? parsedOrders.length : 0;
+
+    const rawCart = localStorage.getItem('pos_cart_items');
+    const parsedCart = rawCart ? JSON.parse(rawCart) : [];
+    localCartCount = Array.isArray(parsedCart) ? parsedCart.length : 0;
+
+    checks.push({
+      id: 'local-storage',
+      label: 'Browser Persistence (Cart & Local Orders)',
+      status: 'connected',
+      detail: `Available — ${localOrderCount} local order${localOrderCount === 1 ? '' : 's'}, ${localCartCount} active cart line${localCartCount === 1 ? '' : 's'}`,
+    });
+  } catch {
+    checks.push({
+      id: 'local-storage',
+      label: 'Browser Persistence (Cart & Local Orders)',
+      status: 'warning',
+      detail: 'Browser localStorage could not be read in this context.',
+    });
+  }
+
+  return {
+    checkedAt: new Date().toLocaleTimeString('en-US', {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    }),
+    projectId: firebaseConfig.projectId,
+    databaseId: firebaseConfig.firestoreDatabaseId,
+    checks,
+    cloudOrderCount,
+    cloudProductOverrideCount,
+    localOrderCount,
+    localCartCount,
+  };
 }

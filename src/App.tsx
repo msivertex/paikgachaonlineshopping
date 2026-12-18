@@ -291,6 +291,7 @@ export default function App() {
         <AdminPortal
           subRoute={adminRoute}
           localOrders={orders}
+          localUser={user}
           onNavigateAdminRoute={handleNavigateAdminRoute}
           onExitAdmin={handleExitAdmin}
         />
