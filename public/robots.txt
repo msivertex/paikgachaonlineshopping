@@ -1,5 +1,6 @@
 # Paikgacha Online Shopping (POS) — Zero Point, Paikgacha, Khulna
 User-agent: *
 Allow: /
+Disallow: /admin
 
 Sitemap: https://paikgachaonlineshopping.vercel.app/sitemap.xml
