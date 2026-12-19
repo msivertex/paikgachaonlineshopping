@@ -12,6 +12,7 @@ export interface CustomerSummary {
   ordersCount: number;
   totalSpent: number;
   lastOrderAt: string | null;
+  orders: OrderDetails[];
   source: 'Order History' | 'Registered Account' | 'Order & Account';
 }
 
@@ -33,8 +34,12 @@ export interface DashboardMetrics {
   totalOrders: number;
   pendingOrdersCount: number;
   confirmedOrdersCount: number;
+  packedOrdersCount: number;
+  shippedOrdersCount: number;
   dispatchedOrdersCount: number;
   deliveredOrdersCount: number;
+  cancelledOrdersCount: number;
+  returnedOrdersCount: number;
   lowStockProducts: Product[];
   lowStockThreshold: number;
   revenueSummary: RevenueSummary;
@@ -100,16 +105,28 @@ export function extractRealCustomers(
 ): CustomerSummary[] {
   const byKey = new Map<string, CustomerSummary>();
 
-  for (const order of orders) {
+  // Ensure orders are processed newest-first so first encountered createdAt is the latest
+  const sortedOrders = [...orders].sort((a, b) => {
+    const timeA = parseOrderDate(a)?.getTime() ?? 0;
+    const timeB = parseOrderDate(b)?.getTime() ?? 0;
+    return timeB - timeA;
+  });
+
+  for (const order of sortedOrders) {
     const key = normalizeCustomerKey(order.phone, order.email, order.customerName);
     const existing = byKey.get(key);
-    const amount = Number(order.total) || 0;
+    const isExcludedSpend = order.status === 'Cancelled' || order.status === 'Returned';
+    const amount = isExcludedSpend ? 0 : Number(order.total) || 0;
 
     if (existing) {
       existing.ordersCount += 1;
       existing.totalSpent += amount;
+      existing.orders.push(order);
       if (!existing.email && order.email) {
         existing.email = order.email;
+      }
+      if (!existing.address && order.address) {
+        existing.address = order.address;
       }
       if (!existing.lastOrderAt && order.createdAt) {
         existing.lastOrderAt = order.createdAt;
@@ -125,6 +142,7 @@ export function extractRealCustomers(
         ordersCount: 1,
         totalSpent: amount,
         lastOrderAt: order.createdAt || null,
+        orders: [order],
         source: 'Order History',
       });
     }
@@ -138,6 +156,9 @@ export function extractRealCustomers(
       if (!existing.email && localUser.email) {
         existing.email = localUser.email;
       }
+      if (!existing.address && localUser.address) {
+        existing.address = localUser.address;
+      }
     } else {
       byKey.set(key, {
         id: key,
@@ -149,6 +170,7 @@ export function extractRealCustomers(
         ordersCount: 0,
         totalSpent: 0,
         lastOrderAt: null,
+        orders: [],
         source: 'Registered Account',
       });
     }
@@ -170,8 +192,12 @@ export function computeDashboardMetrics(
   let todayOrderCount = 0;
   let pendingOrdersCount = 0;
   let confirmedOrdersCount = 0;
+  let packedOrdersCount = 0;
+  let shippedOrdersCount = 0;
   let dispatchedOrdersCount = 0;
   let deliveredOrdersCount = 0;
+  let cancelledOrdersCount = 0;
+  let returnedOrdersCount = 0;
 
   let grossSubtotal = 0;
   let deliveryFees = 0;
@@ -181,22 +207,27 @@ export function computeDashboardMetrics(
   let mobileBankingRevenue = 0;
   let deliveredRevenue = 0;
   let activePipelineRevenue = 0;
+  let billableOrdersCount = 0;
 
   for (const order of orders) {
     const orderTotal = Number(order.total) || 0;
     const orderSubtotal = Number(order.subtotal) || 0;
     const orderDelivery = Number(order.deliveryFee) || 0;
     const orderDiscount = Number(order.discount) || 0;
+    const isExcluded = order.status === 'Cancelled' || order.status === 'Returned';
 
-    grossSubtotal += orderSubtotal;
-    deliveryFees += orderDelivery;
-    discounts += orderDiscount;
-    netRevenue += orderTotal;
+    if (!isExcluded) {
+      billableOrdersCount += 1;
+      grossSubtotal += orderSubtotal;
+      deliveryFees += orderDelivery;
+      discounts += orderDiscount;
+      netRevenue += orderTotal;
 
-    if (order.paymentMethod === 'cod') {
-      codRevenue += orderTotal;
-    } else {
-      mobileBankingRevenue += orderTotal;
+      if (order.paymentMethod === 'cod') {
+        codRevenue += orderTotal;
+      } else {
+        mobileBankingRevenue += orderTotal;
+      }
     }
 
     if (order.status === 'Pending') {
@@ -205,23 +236,34 @@ export function computeDashboardMetrics(
     } else if (order.status === 'Confirmed') {
       confirmedOrdersCount += 1;
       activePipelineRevenue += orderTotal;
+    } else if (order.status === 'Packed') {
+      packedOrdersCount += 1;
+      activePipelineRevenue += orderTotal;
+    } else if (order.status === 'Shipped') {
+      shippedOrdersCount += 1;
+      activePipelineRevenue += orderTotal;
     } else if (order.status === 'Dispatched') {
       dispatchedOrdersCount += 1;
       activePipelineRevenue += orderTotal;
     } else if (order.status === 'Delivered') {
       deliveredOrdersCount += 1;
       deliveredRevenue += orderTotal;
+    } else if (order.status === 'Cancelled') {
+      cancelledOrdersCount += 1;
+    } else if (order.status === 'Returned') {
+      returnedOrdersCount += 1;
     }
 
     const orderDate = parseOrderDate(order);
-    if (orderDate && isSameCalendarDay(orderDate, referenceDate)) {
+    if (orderDate && isSameCalendarDay(orderDate, referenceDate) && !isExcluded) {
       todaySales += orderTotal;
       todayOrderCount += 1;
     }
   }
 
   const totalOrders = orders.length;
-  const averageOrderValue = totalOrders > 0 ? Math.round(netRevenue / totalOrders) : 0;
+  const averageOrderValue =
+    billableOrdersCount > 0 ? Math.round(netRevenue / billableOrdersCount) : 0;
 
   const lowStockProducts = products
     .filter((product) => !product.inStock || product.stockCount <= lowStockThreshold)
@@ -233,8 +275,12 @@ export function computeDashboardMetrics(
     totalOrders,
     pendingOrdersCount,
     confirmedOrdersCount,
+    packedOrdersCount,
+    shippedOrdersCount,
     dispatchedOrdersCount,
     deliveredOrdersCount,
+    cancelledOrdersCount,
+    returnedOrdersCount,
     lowStockProducts,
     lowStockThreshold,
     revenueSummary: {

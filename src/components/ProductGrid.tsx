@@ -13,26 +13,45 @@ import {
   Package,
   Leaf,
   MapPin,
+  Pencil,
+  Trash2,
+  Plus,
+  Crown,
+  TrendingUp,
 } from 'lucide-react';
-import { CategoryId, Product, CartItem } from '../types';
+import { Category, CategoryId, Product, CartItem } from '../types';
 import { PRODUCTS, CATEGORIES } from '../data/products';
 
 interface ProductGridProps {
+  products?: Product[];
+  categories?: Category[];
   selectedCategory: CategoryId;
   onSelectCategory: (cat: CategoryId) => void;
   searchQuery: string;
   onAddToCart: (product: Product, quantity?: number, selectedOption?: string) => void;
   onQuickView: (product: Product) => void;
   cartItems: CartItem[];
+  isAdminEditMode?: boolean;
+  onAdminAddProduct?: () => void;
+  onAdminEditProduct?: (product: Product) => void;
+  onAdminDeleteProduct?: (product: Product) => void;
+  onOpenAdminCenter?: () => void;
 }
 
 export const ProductGrid: React.FC<ProductGridProps> = ({
+  products = PRODUCTS,
+  categories = CATEGORIES,
   selectedCategory,
   onSelectCategory,
   searchQuery,
   onAddToCart,
   onQuickView,
   cartItems,
+  isAdminEditMode = false,
+  onAdminAddProduct,
+  onAdminEditProduct,
+  onAdminDeleteProduct,
+  onOpenAdminCenter,
 }) => {
   const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc' | 'rating'>('featured');
   const [filterVacuumOnly, setFilterVacuumOnly] = useState(false);
@@ -41,7 +60,7 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
 
   // Filter & sort logic
   const filteredProducts = useMemo(() => {
-    let list = [...PRODUCTS];
+    let list = [...products];
 
     // Category filter
     if (selectedCategory !== 'all') {
@@ -95,7 +114,7 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
     }
 
     return list;
-  }, [selectedCategory, searchQuery, filterVacuumOnly, filterDealsOnly, sortBy]);
+  }, [products, selectedCategory, searchQuery, filterVacuumOnly, filterDealsOnly, sortBy]);
 
   const handleAddWithFeedback = (product: Product, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -115,7 +134,7 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
   const currentCategoryName =
     selectedCategory === 'all'
       ? 'Southern Frontier Organic Catalog'
-      : CATEGORIES.find((c) => c.id === selectedCategory)?.name || 'Products';
+      : categories.find((c) => c.id === selectedCategory)?.name || 'Products';
 
   return (
     <section id="products-section" className="py-12 bg-white">
@@ -143,6 +162,31 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
 
           {/* Filters & Sorting */}
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            {/* Storefront Admin Edit Mode Bar Controls (strictly hidden for normal visitors) */}
+            {isAdminEditMode && onAdminAddProduct && (
+              <button
+                id="storefront-admin-add-product-btn"
+                type="button"
+                onClick={onAdminAddProduct}
+                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 border border-amber-500 shadow-xs transition-all cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+                <span>Add Product</span>
+              </button>
+            )}
+
+            {isAdminEditMode && onOpenAdminCenter && (
+              <button
+                id="storefront-admin-center-btn"
+                type="button"
+                onClick={onOpenAdminCenter}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-slate-900 hover:bg-slate-800 text-amber-300 border border-slate-700 shadow-xs transition-all cursor-pointer"
+              >
+                <Crown className="w-3.5 h-3.5" />
+                <span>Command Center</span>
+              </button>
+            )}
+
             {/* Vacuum Pack Quick Toggle */}
             <button
               id="filter-vacuum-toggle"
@@ -235,7 +279,7 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
                     />
 
                     {/* Top Left Badges Overlay */}
-                    <div className="absolute top-2.5 left-2.5 flex flex-col gap-1.5 items-start max-w-[85%]">
+                    <div className="absolute top-2.5 left-2.5 flex flex-col gap-1.5 items-start max-w-[75%]">
                       {product.isFeatured && (
                         <span className="px-2 py-0.5 rounded-md bg-emerald-800 text-white text-[10px] font-extrabold flex items-center gap-1 shadow-sm">
                           <Leaf className="w-3 h-3 text-emerald-300" />
@@ -247,14 +291,57 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
                           Best Seller
                         </span>
                       )}
+                      {product.isTrending && (
+                        <span className="px-2 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-extrabold flex items-center gap-1 shadow-sm">
+                          <TrendingUp className="w-3 h-3" />
+                          Trending
+                        </span>
+                      )}
                     </div>
 
-                    {/* Top Right Discount Badge */}
-                    {discountPercent > 0 && (
-                      <div className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-black shadow-xs">
-                        -{discountPercent}%
-                      </div>
-                    )}
+                    {/* Top Right: Admin Edit/Delete Icons (Admin Only) + Discount Badge */}
+                    <div className="absolute top-2.5 right-2.5 z-20 flex flex-col items-end gap-1.5">
+                      {isAdminEditMode && (
+                        <div className="flex items-center gap-1">
+                          {onAdminEditProduct && (
+                            <button
+                              id={`storefront-edit-product-${product.id}`}
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onAdminEditProduct(product);
+                              }}
+                              className="w-7 h-7 rounded-lg bg-slate-950/90 hover:bg-emerald-700 text-white flex items-center justify-center shadow-md border border-white/20 transition-colors cursor-pointer"
+                              title={`Edit ${product.title}`}
+                              aria-label={`Edit ${product.title}`}
+                            >
+                              <Pencil className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                          {onAdminDeleteProduct && (
+                            <button
+                              id={`storefront-delete-product-${product.id}`}
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onAdminDeleteProduct(product);
+                              }}
+                              className="w-7 h-7 rounded-lg bg-rose-600/95 hover:bg-rose-700 text-white flex items-center justify-center shadow-md border border-white/20 transition-colors cursor-pointer"
+                              title={`Delete ${product.title}`}
+                              aria-label={`Delete ${product.title}`}
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      )}
+
+                      {discountPercent > 0 && (
+                        <div className="px-2 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-black shadow-xs">
+                          -{discountPercent}%
+                        </div>
+                      )}
+                    </div>
 
                     {/* Feature Badge Ribbon (Bottom overlay on image) */}
                     {product.featureBadge && (

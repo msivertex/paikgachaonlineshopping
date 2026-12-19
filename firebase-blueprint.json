@@ -69,7 +69,16 @@
         },
         "status": {
           "type": "string",
-          "enum": ["Pending", "Confirmed", "Dispatched", "Delivered"],
+          "enum": [
+            "Pending",
+            "Confirmed",
+            "Packed",
+            "Shipped",
+            "Delivered",
+            "Cancelled",
+            "Returned",
+            "Dispatched"
+          ],
           "description": "Current fulfillment status of the order."
         },
         "createdAtIso": {
@@ -113,7 +122,7 @@
     },
     "ProductInventory": {
       "title": "ProductInventory",
-      "description": "Optional Firestore stock and pricing overrides for catalog products.",
+      "description": "Firestore catalog product additions, edits, stock overrides, and soft-deletes managed by authorized admins.",
       "type": "object",
       "properties": {
         "productId": {
@@ -123,6 +132,18 @@
         "title": {
           "type": "string",
           "description": "Product title."
+        },
+        "banglaTitle": {
+          "type": "string",
+          "description": "Optional Bangla subtitle for the product."
+        },
+        "category": {
+          "type": "string",
+          "description": "Category ID slug."
+        },
+        "categoryName": {
+          "type": "string",
+          "description": "Display name of the category."
         },
         "stockCount": {
           "type": "integer",
@@ -136,13 +157,102 @@
           "type": "number",
           "description": "Unit price in BDT."
         },
+        "originalPrice": {
+          "type": "number",
+          "description": "Optional strikethrough original price in BDT."
+        },
+        "unit": {
+          "type": "string",
+          "description": "Pack size or unit description."
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed product description."
+        },
+        "image": {
+          "type": "string",
+          "description": "Product image path or URL."
+        },
+        "origin": {
+          "type": "string",
+          "description": "Sourcing origin region."
+        },
+        "shelfLife": {
+          "type": "string",
+          "description": "Product shelf life label."
+        },
+        "isFeatured": {
+          "type": "boolean",
+          "description": "Featured badge flag."
+        },
+        "isBestSeller": {
+          "type": "boolean",
+          "description": "Best seller badge flag."
+        },
+        "isTrending": {
+          "type": "boolean",
+          "description": "Trending badge flag."
+        },
+        "deleted": {
+          "type": "boolean",
+          "description": "Soft-delete flag to hide removed built-in products from storefront."
+        },
         "updatedAt": {
           "type": "string",
           "format": "date-time",
-          "description": "Firestore server timestamp of last stock update."
+          "description": "Firestore server timestamp of last update."
         }
       },
       "required": ["productId", "title", "stockCount", "inStock", "price", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Storefront product category definitions and admin overrides.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique category slug matching document ID."
+        },
+        "name": {
+          "type": "string",
+          "description": "English display name of the category."
+        },
+        "banglaName": {
+          "type": "string",
+          "description": "Bangla display name of the category."
+        },
+        "description": {
+          "type": "string",
+          "description": "Short category description."
+        },
+        "iconName": {
+          "type": "string",
+          "description": "Icon identifier for UI rendering."
+        },
+        "image": {
+          "type": "string",
+          "description": "Category cover image path or URL."
+        },
+        "featuredTag": {
+          "type": "string",
+          "description": "Optional featured tag label."
+        },
+        "color": {
+          "type": "string",
+          "description": "Accent color token."
+        },
+        "itemCount": {
+          "type": "integer",
+          "description": "Optional cached item count."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore server timestamp of last update."
+        }
+      },
+      "required": ["id", "name", "banglaName", "description", "iconName", "image", "color", "updatedAt"]
     },
     "AdminAccount": {
       "title": "AdminAccount",
@@ -183,7 +293,13 @@
       "schema": {
         "$ref": "#/entities/ProductInventory"
       },
-      "description": "Product inventory overrides readable publicly and writable only by authorized admins."
+      "description": "Product catalog additions, edits, stock overrides, and deletions readable publicly and writable only by authorized admins."
+    },
+    "/categories/{categoryId}": {
+      "schema": {
+        "$ref": "#/entities/Category"
+      },
+      "description": "Category additions and edits readable publicly and writable only by authorized admins."
     },
     "/admins/{uid}": {
       "schema": {

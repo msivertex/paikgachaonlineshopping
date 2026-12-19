@@ -1,4 +1,4 @@
-export type CategoryId =
+export type BuiltinCategoryId =
   | 'all'
   | 'sundarbans-honey'
   | 'dublar-char-shutki'
@@ -15,6 +15,8 @@ export type CategoryId =
   | 'organic-veggies-greens'
   | 'coastal-beverages'
   | 'artisan-sea-salts';
+
+export type CategoryId = BuiltinCategoryId | (string & {});
 
 export interface Category {
   id: CategoryId;
@@ -64,6 +66,16 @@ export interface CartItem {
   unitPrice?: number;
 }
 
+export type OrderStatus =
+  | 'Pending'
+  | 'Confirmed'
+  | 'Packed'
+  | 'Shipped'
+  | 'Delivered'
+  | 'Cancelled'
+  | 'Returned'
+  | 'Dispatched';
+
 export interface OrderDetails {
   orderId: string;
   customerName: string;
@@ -79,7 +91,7 @@ export interface OrderDetails {
   deliveryFee: number;
   discount: number;
   total: number;
-  status: 'Pending' | 'Confirmed' | 'Dispatched' | 'Delivered';
+  status: OrderStatus;
   createdAt: string;
   createdAtIso?: string;
 }

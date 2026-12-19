@@ -25,12 +25,12 @@ import {
   CupSoda,
   Gem,
 } from 'lucide-react';
-import { CategoryId, Product, UserProfile } from '../types';
+import { Category, CategoryId, Product, UserProfile } from '../types';
 import { CATEGORIES, PRODUCTS, PAIKGACHA_UNIONS } from '../data/products';
 import { BrandLogo } from './BrandLogo';
 
-// Detailed sub-category tags for the 5 Southern Frontier Organic categories
-const CATEGORY_SUBCATEGORIES: Record<CategoryId, { name: string; query: string }[]> = {
+// Detailed sub-category tags for Coastal categories
+const CATEGORY_SUBCATEGORIES: Record<string, { name: string; query: string }[]> = {
   all: [],
   'sundarbans-honey': [
     { name: 'Khulisha Flower Honey', query: 'khulisha' },
@@ -113,6 +113,8 @@ const CATEGORY_SUBCATEGORIES: Record<CategoryId, { name: string; query: string }
 };
 
 interface SidebarMenuProps {
+  products?: Product[];
+  categories?: Category[];
   isOpen: boolean;
   onClose: () => void;
   selectedCategory: CategoryId;
@@ -127,6 +129,8 @@ interface SidebarMenuProps {
 }
 
 export const SidebarMenu: React.FC<SidebarMenuProps> = ({
+  products = PRODUCTS,
+  categories = CATEGORIES,
   isOpen,
   onClose,
   selectedCategory,
@@ -323,7 +327,7 @@ export const SidebarMenu: React.FC<SidebarMenuProps> = ({
                   Coastal Categories (১৫টি উপকূলীয় ক্যাটেগরি)
                 </span>
                 <span className="text-[11px] font-semibold text-emerald-800">
-                  {CATEGORIES.length} Categories
+                  {categories.length} Categories
                 </span>
               </div>
 
@@ -353,12 +357,12 @@ export const SidebarMenu: React.FC<SidebarMenuProps> = ({
                   <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${
                     selectedCategory === 'all' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
                   }`}>
-                    {PRODUCTS.length}
+                    {products.length}
                   </span>
                 </button>
 
-                {/* 5 Categories with Sub-category accordion toggle */}
-                {CATEGORIES.map((cat) => {
+                {/* Categories with Sub-category accordion toggle */}
+                {categories.map((cat) => {
                   const isSelected = selectedCategory === cat.id;
                   const isExpanded = expandedCategory === cat.id;
                   const subcats = CATEGORY_SUBCATEGORIES[cat.id] || [];

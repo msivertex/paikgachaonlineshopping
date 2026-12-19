@@ -16,15 +16,19 @@ import {
   Droplets,
   Package,
 } from 'lucide-react';
-import { CategoryId } from '../types';
+import { Category, CategoryId, Product } from '../types';
 import { CATEGORIES, PRODUCTS } from '../data/products';
 
 interface CategoriesSectionProps {
+  products?: Product[];
+  categories?: Category[];
   selectedCategory: CategoryId;
   onSelectCategory: (id: CategoryId) => void;
 }
 
 export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
+  products = PRODUCTS,
+  categories = CATEGORIES,
   selectedCategory,
   onSelectCategory,
 }) => {
@@ -71,10 +75,10 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
               <span>Southern Frontier Coastal Origin</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-              {CATEGORIES.length} Coastal &amp; Sundarbans Categories
+              {categories.length} Coastal &amp; Sundarbans Categories
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-2xl">
-              Explore {PRODUCTS.length} authentic coastal specialties sustainably sourced from Paikgacha, Koyra, Sundarbans &amp; Dublar Char.
+              Explore {products.length} authentic coastal specialties sustainably sourced from Paikgacha, Koyra, Sundarbans &amp; Dublar Char.
             </p>
           </div>
 
@@ -91,14 +95,14 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
                   : 'bg-white text-slate-700 border-slate-200 hover:border-emerald-300 hover:text-emerald-800'
               }`}
             >
-              All Specialties ({PRODUCTS.length})
+              All Specialties ({products.length})
             </button>
           </div>
         </div>
 
-        {/* Categories Interactive Grid (15 categories) */}
+        {/* Categories Interactive Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5">
-          {CATEGORIES.map((category) => {
+          {categories.map((category) => {
             const isSelected = selectedCategory === category.id;
             return (
               <div

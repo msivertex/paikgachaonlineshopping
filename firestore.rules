@@ -102,20 +102,51 @@ service cloud.firestore {
         data.deliveryFee is number && data.deliveryFee >= 0 && data.deliveryFee <= 50000 &&
         data.discount is number && data.discount >= 0 && data.discount <= 10000000 &&
         data.total is number && data.total >= 0 && data.total <= 10000000 &&
-        data.status in ['Pending', 'Confirmed', 'Dispatched', 'Delivered'] &&
+        data.status in [
+          'Pending',
+          'Confirmed',
+          'Packed',
+          'Shipped',
+          'Delivered',
+          'Cancelled',
+          'Returned',
+          'Dispatched'
+        ] &&
         isNonEmptyString(data.createdAtIso, 40) &&
         isNonEmptyString(data.createdAtDisplay, 80) &&
         data.createdAt is timestamp &&
         (!('updatedAt' in data) || data.updatedAt is timestamp);
     }
 
+    function isOptionalBool(data, field) {
+      return !(field in data) || data[field] is bool;
+    }
+
+    function isOptionalNumber(data, field, minVal, maxVal) {
+      return !(field in data) ||
+        (data[field] is number && data[field] >= minVal && data[field] <= maxVal);
+    }
+
     function isValidProductInventory(data) {
       return data.keys().hasOnly([
           'productId',
           'title',
+          'banglaTitle',
+          'category',
+          'categoryName',
           'stockCount',
           'inStock',
           'price',
+          'originalPrice',
+          'unit',
+          'description',
+          'image',
+          'origin',
+          'shelfLife',
+          'isFeatured',
+          'isBestSeller',
+          'isTrending',
+          'deleted',
           'updatedAt'
         ]) &&
         data.keys().hasAll([
@@ -128,9 +159,57 @@ service cloud.firestore {
         ]) &&
         isValidId(data.productId) &&
         isNonEmptyString(data.title, 200) &&
+        isOptionalString(data, 'banglaTitle', 200) &&
+        isOptionalString(data, 'category', 128) &&
+        isOptionalString(data, 'categoryName', 160) &&
         data.stockCount is int && data.stockCount >= 0 && data.stockCount <= 100000 &&
         data.inStock is bool &&
         data.price is number && data.price >= 0 && data.price <= 1000000 &&
+        isOptionalNumber(data, 'originalPrice', 0, 1000000) &&
+        isOptionalString(data, 'unit', 120) &&
+        isOptionalString(data, 'description', 2000) &&
+        isOptionalString(data, 'image', 1000) &&
+        isOptionalString(data, 'origin', 200) &&
+        isOptionalString(data, 'shelfLife', 160) &&
+        isOptionalBool(data, 'isFeatured') &&
+        isOptionalBool(data, 'isBestSeller') &&
+        isOptionalBool(data, 'isTrending') &&
+        isOptionalBool(data, 'deleted') &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCategory(data) {
+      return data.keys().hasOnly([
+          'id',
+          'name',
+          'banglaName',
+          'description',
+          'iconName',
+          'image',
+          'featuredTag',
+          'color',
+          'itemCount',
+          'updatedAt'
+        ]) &&
+        data.keys().hasAll([
+          'id',
+          'name',
+          'banglaName',
+          'description',
+          'iconName',
+          'image',
+          'color',
+          'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isNonEmptyString(data.name, 160) &&
+        isNonEmptyString(data.banglaName, 160) &&
+        isNonEmptyString(data.description, 500) &&
+        isNonEmptyString(data.iconName, 60) &&
+        isNonEmptyString(data.image, 1000) &&
+        isOptionalString(data, 'featuredTag', 80) &&
+        isNonEmptyString(data.color, 60) &&
+        (!('itemCount' in data) || (data.itemCount is int && data.itemCount >= 0 && data.itemCount <= 100000)) &&
         data.updatedAt is timestamp;
     }
 
@@ -186,11 +265,11 @@ service cloud.firestore {
         request.resource.data.createdAt == resource.data.createdAt &&
         request.resource.data.updatedAt == request.time;
 
-      allow delete: if isAdmin();
+      allow delete: if isAdmin() && isValidId(orderId);
     }
 
     match /products/{productId} {
-      // Non-PII catalog stock overrides readable publicly; writable only by verified admins
+      // Non-PII catalog products & overrides readable publicly; writable only by verified admins
       allow get, list: if true;
 
       allow create: if isAdmin() &&
@@ -204,15 +283,58 @@ service cloud.firestore {
         isValidProductInventory(request.resource.data) &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'title',
+          'banglaTitle',
+          'category',
+          'categoryName',
           'stockCount',
           'inStock',
           'price',
+          'originalPrice',
+          'unit',
+          'description',
+          'image',
+          'origin',
+          'shelfLife',
+          'isFeatured',
+          'isBestSeller',
+          'isTrending',
+          'deleted',
           'updatedAt'
         ]) &&
         request.resource.data.productId == resource.data.productId &&
         request.resource.data.updatedAt == request.time;
 
-      allow delete: if isAdmin();
+      allow delete: if isAdmin() && isValidId(productId);
+    }
+
+    match /categories/{categoryId} {
+      // Non-PII category catalog readable publicly; writable only by verified admins
+      allow get, list: if true;
+
+      allow create: if isAdmin() &&
+        isValidId(categoryId) &&
+        isValidCategory(request.resource.data) &&
+        request.resource.data.id == categoryId &&
+        request.resource.data.updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidId(categoryId) &&
+        isValidCategory(request.resource.data) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'name',
+          'banglaName',
+          'description',
+          'iconName',
+          'image',
+          'featuredTag',
+          'color',
+          'itemCount',
+          'updatedAt'
+        ]) &&
+        request.resource.data.id == resource.data.id &&
+        request.resource.data.updatedAt == request.time;
+
+      allow delete: if isAdmin() && isValidId(categoryId);
     }
 
     match /admins/{uid} {

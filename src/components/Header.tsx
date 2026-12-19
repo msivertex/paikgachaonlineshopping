@@ -19,12 +19,14 @@ import {
   CupSoda,
   Gem,
 } from 'lucide-react';
-import { CategoryId, Product, UserProfile } from '../types';
+import { Category, CategoryId, Product, UserProfile } from '../types';
 import { CATEGORIES, PRODUCTS } from '../data/products';
 import { SidebarMenu } from './SidebarMenu';
 import { BrandLogo } from './BrandLogo';
 
 interface HeaderProps {
+  products?: Product[];
+  categories?: Category[];
   selectedCategory: CategoryId;
   onSelectCategory: (category: CategoryId) => void;
   searchQuery: string;
@@ -39,6 +41,8 @@ interface HeaderProps {
 }
 
 export const Header: React.FC<HeaderProps> = ({
+  products = PRODUCTS,
+  categories = CATEGORIES,
   selectedCategory,
   onSelectCategory,
   searchQuery,
@@ -69,7 +73,7 @@ export const Header: React.FC<HeaderProps> = ({
   }, []);
 
   const liveSearchResults = searchQuery.trim()
-    ? PRODUCTS.filter(
+    ? products.filter(
         (p) =>
           p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
           p.banglaTitle.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -299,9 +303,9 @@ export const Header: React.FC<HeaderProps> = ({
                 : 'bg-white text-slate-600 hover:text-emerald-800 hover:bg-slate-100 border border-slate-200'
             }`}
           >
-            All Products ({PRODUCTS.length})
+            All Products ({products.length})
           </button>
-          {CATEGORIES.map((cat) => (
+          {categories.map((cat) => (
             <button
               id={`category-pill-${cat.id}`}
               key={cat.id}
@@ -321,6 +325,8 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Slide-over Sidebar Menu */}
       <SidebarMenu
+        products={products}
+        categories={categories}
         isOpen={isMobileMenuOpen}
         onClose={() => setIsMobileMenuOpen(false)}
         selectedCategory={selectedCategory}

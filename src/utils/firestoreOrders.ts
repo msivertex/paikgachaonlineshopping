@@ -207,8 +207,12 @@ export async function fetchAdminOrders(
         status:
           data.status === 'Pending' ||
           data.status === 'Confirmed' ||
-          data.status === 'Dispatched' ||
-          data.status === 'Delivered'
+          data.status === 'Packed' ||
+          data.status === 'Shipped' ||
+          data.status === 'Delivered' ||
+          data.status === 'Cancelled' ||
+          data.status === 'Returned' ||
+          data.status === 'Dispatched'
             ? data.status
             : 'Pending',
         createdAt: String(data.createdAtDisplay || data.createdAtIso || ''),
@@ -217,6 +221,32 @@ export async function fetchAdminOrders(
     });
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function updateAdminOrderStatus(
+  user: User,
+  order: OrderDetails,
+  nextStatus: OrderDetails['status']
+): Promise<'cloud_updated' | 'local_only'> {
+  if (!isAuthorizedAdminUser(user)) {
+    throw new Error('Unauthorized administrator action.');
+  }
+
+  const path = `orders/${order.orderId}`;
+  try {
+    const orderRef = doc(db, 'orders', order.orderId);
+    const existing = await getDoc(orderRef);
+    if (existing.exists()) {
+      await updateDoc(orderRef, {
+        status: nextStatus,
+        updatedAt: serverTimestamp(),
+      });
+      return 'cloud_updated';
+    }
+    return 'local_only';
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
   }
 }
 

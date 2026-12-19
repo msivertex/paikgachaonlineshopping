@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { Loader2, ShieldCheck } from 'lucide-react';
 import { auth, isAuthorizedAdminUser } from '../firebase';
-import { OrderDetails, UserProfile } from '../types';
+import { Category, OrderDetails, OrderStatus, Product, UserProfile } from '../types';
 import { AdminLoginPage } from './AdminLoginPage';
 import { AdminDashboard } from './AdminDashboard';
 
@@ -12,6 +12,13 @@ interface AdminPortalProps {
   subRoute: AdminSubRoute;
   localOrders: OrderDetails[];
   localUser: UserProfile | null;
+  catalogProducts: Product[];
+  catalogCategories: Category[];
+  onRefreshCatalog: () => Promise<void>;
+  onProductSaved: (product: Product) => void;
+  onProductDeleted: (productId: string) => void;
+  onCategorySaved: (category: Category) => void;
+  onUpdateLocalOrderStatus: (orderId: string, nextStatus: OrderStatus) => void;
   onNavigateAdminRoute: (nextRoute: AdminSubRoute) => void;
   onExitAdmin: () => void;
 }
@@ -20,6 +27,13 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   subRoute,
   localOrders,
   localUser,
+  catalogProducts,
+  catalogCategories,
+  onRefreshCatalog,
+  onProductSaved,
+  onProductDeleted,
+  onCategorySaved,
+  onUpdateLocalOrderStatus,
   onNavigateAdminRoute,
   onExitAdmin,
 }) => {
@@ -82,6 +96,13 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
       firebaseUser={firebaseUser}
       localOrders={localOrders}
       localUser={localUser}
+      catalogProducts={catalogProducts}
+      catalogCategories={catalogCategories}
+      onRefreshCatalog={onRefreshCatalog}
+      onProductSaved={onProductSaved}
+      onProductDeleted={onProductDeleted}
+      onCategorySaved={onCategorySaved}
+      onUpdateLocalOrderStatus={onUpdateLocalOrderStatus}
       onExitAdmin={onExitAdmin}
     />
   );

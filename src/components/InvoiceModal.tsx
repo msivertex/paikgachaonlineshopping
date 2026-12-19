@@ -56,17 +56,17 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
     }
   };
 
-  const handleDownloadPdf = () => {
+  const handleDownloadPdf = async () => {
     if (!order || isGeneratingPdf) return;
     setIsGeneratingPdf(true);
     try {
-      downloadInvoicePdf(order);
+      await downloadInvoicePdf(order);
     } catch (err) {
       console.error('Failed to download PDF:', err);
     } finally {
       setTimeout(() => {
         setIsGeneratingPdf(false);
-      }, 500);
+      }, 300);
     }
   };
 
@@ -179,11 +179,12 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
                 <BrandLogo variant="invoice" imgClassName="h-12 sm:h-14 w-auto object-contain" />
               </div>
               <p className="text-[11px] text-slate-600 pt-1 leading-relaxed max-w-sm">
-                Paikgacha Bazar Main Road, Paikgacha, Khulna-9280, Bangladesh
+                Paikgacha Zero Point, Paikgacha, Khulna-9280, Bangladesh
                 <br />
                 <strong>Direct Hotline / WhatsApp:</strong> +880 1614-261129
                 <br />
-                <strong>Email:</strong> support@paikgacha.com | <strong>Web:</strong> paikgacha-shopping.bd
+                <strong>Email:</strong> paikgachaonlineshopping@gmail.com | <strong>Web:</strong>{' '}
+                paikgachaonlineshopping.vercel.app
               </p>
             </div>
 

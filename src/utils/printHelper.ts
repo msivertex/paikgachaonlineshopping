@@ -1,6 +1,30 @@
 import { OrderDetails } from '../types';
 import { getCartItemUnitPrice } from './pricing';
 
+function escapeHtml(value: string | undefined | null): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function formatPaymentMethod(method: OrderDetails['paymentMethod']): string {
+  switch (method) {
+    case 'cod':
+      return 'Cash on Delivery (COD)';
+    case 'bkash':
+      return 'bKash Mobile Banking';
+    case 'nagad':
+      return 'Nagad Mobile Banking';
+    case 'rocket':
+      return 'Rocket Mobile Banking';
+    default:
+      return String(method).toUpperCase();
+  }
+}
+
 /**
  * Builds a clean, standalone, high-resolution HTML document for printing
  */
@@ -13,9 +37,9 @@ export function buildInvoiceHtml(order: OrderDetails): string {
       <tr style="border-bottom: 1px solid #e2e8f0; ${idx % 2 === 1 ? 'background-color: #f8fafc;' : ''}">
         <td style="padding: 8px 10px; text-align: center; color: #64748b; font-size: 12px;">${idx + 1}</td>
         <td style="padding: 8px 10px; font-weight: 600; color: #0f172a; font-size: 13px;">
-          ${item.product.title}
+          ${escapeHtml(item.product.title)}
           <div style="font-size: 11px; color: #64748b; font-weight: normal;">
-            Unit: ${item.selectedOption || item.product.unit || 'Standard'} | SKU: #${item.product.id}
+            Variant/Unit: ${escapeHtml(item.selectedOption || item.product.unit || 'Standard')} | SKU: #${escapeHtml(item.product.id)}
           </div>
         </td>
         <td style="padding: 8px 10px; text-align: right; color: #334155; font-size: 13px;">
@@ -41,7 +65,7 @@ export function buildInvoiceHtml(order: OrderDetails): string {
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Invoice - ${order.orderId} - Paikgacha Online Shopping</title>
+  <title>Invoice - ${escapeHtml(order.orderId)} - Paikgacha Online Shopping</title>
   <style>
     @page {
       size: A4 portrait;
@@ -211,42 +235,44 @@ export function buildInvoiceHtml(order: OrderDetails): string {
         <img src="${posLogoUrl}" alt="POS Logo" style="height: 42px; width: auto; object-fit: contain; background: #ffffff; border-radius: 8px; padding: 2px; margin-right: 12px;" />
         <div>
           <h1 class="header-title">PAIKGACHA ONLINE SHOPPING</h1>
-          <div class="header-sub">পাইকগাছা অনলাইন শপিং • Official Customer Tax Invoice</div>
+          <div class="header-sub">পাইকগাছা অনলাইন শপিং • Official Customer Invoice</div>
         </div>
       </div>
       <div class="header-meta">
-        <div class="badge">${order.status.toUpperCase()}</div>
-        <div style="font-size: 11px; margin-top: 4px; font-weight: bold;">Order: ${order.orderId}</div>
+        <div class="badge">${escapeHtml(order.status.toUpperCase())}</div>
+        <div style="font-size: 11px; margin-top: 4px; font-weight: bold;">Order: ${escapeHtml(order.orderId)}</div>
       </div>
     </div>
 
     <div class="content-body">
       <div class="grid-2">
         <div class="info-box">
-          <div class="info-title">Delivery Hub & Store Office</div>
-          <div style="font-weight: bold; color: #0f172a; font-size: 13px;">Paikgacha Central Hub</div>
+          <div class="info-title">Main Hub &amp; Shop Contact</div>
+          <div style="font-weight: bold; color: #0f172a; font-size: 13px;">Paikgacha Online Shopping</div>
           <div style="color: #475569; font-size: 12px; margin-top: 2px;">
-            Paikgacha Bazar Main Road, Paikgacha, Khulna-9280<br>
+            Paikgacha Zero Point, Paikgacha, Khulna-9280, Bangladesh<br>
             <strong>Hotline/WhatsApp:</strong> +880 1614-261129<br>
-            <strong>Email:</strong> support@paikgacha.com
+            <strong>Email:</strong> paikgachaonlineshopping@gmail.com<br>
+            <strong>Web:</strong> https://paikgachaonlineshopping.vercel.app/
           </div>
         </div>
 
         <div class="info-box">
-          <div class="info-title">Customer & Delivery Details</div>
-          <div style="font-weight: bold; color: #0f172a; font-size: 13px;">${order.customerName}</div>
+          <div class="info-title">Customer &amp; Delivery Details</div>
+          <div style="font-weight: bold; color: #0f172a; font-size: 13px;">${escapeHtml(order.customerName)}</div>
           <div style="color: #475569; font-size: 12px; margin-top: 2px;">
-            <strong>Phone:</strong> ${order.phone} ${order.email ? ` | ${order.email}` : ''}<br>
-            <strong>Location:</strong> ${order.unionArea}, Paikgacha, Khulna<br>
-            <strong>Address:</strong> ${order.address}<br>
-            <strong>Courier:</strong> ${order.courierService || 'POS Express Home Rider'}
+            <strong>Mobile:</strong> ${escapeHtml(order.phone)}${order.email ? ` | ${escapeHtml(order.email)}` : ''}<br>
+            <strong>Area / Union:</strong> ${escapeHtml(order.unionArea)}<br>
+            <strong>Address:</strong> ${escapeHtml(order.address)}<br>
+            <strong>Courier:</strong> ${escapeHtml(order.courierService || 'POS Express Local Rider')}
+            ${order.deliveryNote ? `<br><strong>Note:</strong> ${escapeHtml(order.deliveryNote)}` : ''}
           </div>
         </div>
       </div>
 
       <div style="display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 12px; color: #475569;">
-        <div><strong>Order Date:</strong> ${order.createdAt}</div>
-        <div><strong>Payment Method:</strong> ${order.paymentMethod === 'cod' ? 'Cash on Delivery (COD)' : 'Mobile Banking (bKash/Nagad)'}</div>
+        <div><strong>Order Date:</strong> ${escapeHtml(order.createdAt)}</div>
+        <div><strong>Payment Method:</strong> ${escapeHtml(formatPaymentMethod(order.paymentMethod))}</div>
       </div>
 
       <div class="table-container">
@@ -268,8 +294,8 @@ export function buildInvoiceHtml(order: OrderDetails): string {
 
       <div class="summary-grid">
         <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 12px; font-size: 11px; color: #166534;">
-          <div style="font-weight: bold; margin-bottom: 4px; font-size: 12px;">Paikgacha Fast Local Guarantee</div>
-          <div>• 100% authentic Sundarbans honey, Dublar Char shutki, spices &amp; eco crafts sourced directly.</div>
+          <div style="font-weight: bold; margin-bottom: 4px; font-size: 12px;">Paikgacha Online Shopping Guarantee</div>
+          <div>• 100% authentic Sundarbans honey, Dublar Char shutki, spices &amp; coastal goods sourced directly.</div>
           <div>• 7-day easy replacement policy for damaged or defective items.</div>
           <div style="margin-top: 6px; font-weight: bold;">Support Hotline: +880 1614-261129</div>
         </div>
@@ -290,7 +316,7 @@ export function buildInvoiceHtml(order: OrderDetails): string {
               : ''
           }
           <div class="total-row">
-            <span>Delivery Fee (${order.unionArea}):</span>
+            <span>Delivery Charge (${escapeHtml(order.unionArea)}):</span>
             <span>৳${order.deliveryFee.toLocaleString('en-BD')}</span>
           </div>
           <div class="grand-total-row">
@@ -308,12 +334,12 @@ export function buildInvoiceHtml(order: OrderDetails): string {
         <div style="text-align: center; max-width: 340px; font-size: 10px; line-height: 1.4;">
           <img src="${msiLogoUrl}" alt="MSI VERTEX" style="height: 28px; width: auto; object-fit: contain; margin: 0 auto 4px; display: block;" />
           Thank you for shopping with <strong>Paikgacha Online Shopping</strong>!<br>
-          Computerized official invoice issued at Paikgacha Bazar Hub.<br>
-          <div style="font-weight: bold; color: #0f172a; margin-top: 3px; font-size: 9.5px;">Managed & Operated by MSI VERTEX (Identity • Vision • Victory)</div>
+          Computerized official invoice issued at Paikgacha Zero Point Hub.<br>
+          <div style="font-weight: bold; color: #0f172a; margin-top: 3px; font-size: 9.5px;">Managed &amp; Operated by MSI VERTEX (Identity • Vision • Victory)</div>
         </div>
         <div class="sign-col">
           <div class="sign-line"></div>
-          <div>Authorized Signature & Seal</div>
+          <div>Authorized Signature &amp; Seal</div>
         </div>
       </div>
     </div>

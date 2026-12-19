@@ -13,19 +13,21 @@ import {
   Building2,
   ArrowRight,
 } from 'lucide-react';
-import { CategoryId } from '../types';
+import { Category, CategoryId } from '../types';
 import { CATEGORIES } from '../data/products';
 import { BrandLogo } from './BrandLogo';
 
 const MSI_VERTEX_LOGO = '/assets/aistudio/msi-vertex-logo_1b281246.png';
 
 interface FooterProps {
+  categories?: Category[];
   onSelectCategory: (cat: CategoryId) => void;
   onOpenAboutUs?: () => void;
   onOpenAdmin?: () => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({
+  categories = CATEGORIES,
   onSelectCategory,
   onOpenAboutUs,
   onOpenAdmin,
@@ -122,7 +124,7 @@ export const Footer: React.FC<FooterProps> = ({
               id="footer-product-categories-list"
               className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-xs"
             >
-              {CATEGORIES.map((cat) => (
+              {categories.map((cat) => (
                 <li key={cat.id}>
                   <button
                     type="button"

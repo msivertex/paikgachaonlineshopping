@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
-import { CategoryId, Product, CartItem, OrderDetails, UserProfile } from './types';
-import { PRODUCTS } from './data/products';
+import React, { useState, useEffect, useCallback } from 'react';
+import { onAuthStateChanged, type User as FirebaseAuthUser } from 'firebase/auth';
+import { Category, CategoryId, Product, CartItem, OrderDetails, OrderStatus, UserProfile } from './types';
+import { CATEGORIES, PRODUCTS } from './data/products';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { CategoriesSection } from './components/CategoriesSection';
@@ -12,12 +13,19 @@ import { AuthModal } from './components/AuthModal';
 import { LocalSeafoodPromise } from './components/LocalSeafoodPromise';
 import { Footer } from './components/Footer';
 import { AboutUsModal } from './components/AboutUsModal';
-import { MessageSquare, Phone, ArrowUp } from 'lucide-react';
+import { MessageSquare, ArrowUp } from 'lucide-react';
 import { getOptionPrice } from './utils/pricing';
 import { loadCartItems, saveCartItems } from './utils/cartStorage';
 import { syncOrderToFirestore } from './utils/firestoreOrders';
+import {
+  attachLiveCategoryCounts,
+  fetchLiveCatalog,
+} from './utils/firestoreCatalog';
+import { auth, isAuthorizedAdminUser } from './firebase';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { AdminPortal, type AdminSubRoute } from './components/AdminPortal';
+import { AdminProductFormModal } from './components/AdminProductFormModal';
+import { AdminDeleteConfirmModal } from './components/AdminDeleteConfirmModal';
 
 function resolveAdminRoute(): AdminSubRoute | null {
   if (typeof window === 'undefined') return null;
@@ -68,6 +76,23 @@ export default function App() {
     }
   });
 
+  // Live Catalog state (default 75 products + 15 categories merged with Firestore edits/additions)
+  const [catalogProducts, setCatalogProducts] = useState<Product[]>(PRODUCTS);
+  const [catalogCategories, setCatalogCategories] = useState<Category[]>(() =>
+    attachLiveCategoryCounts(CATEGORIES, PRODUCTS)
+  );
+
+  // Authorized Admin session detection for Storefront Admin Edit Mode (strictly hidden for normal visitors)
+  const [firebaseAuthUser, setFirebaseAuthUser] = useState<FirebaseAuthUser | null>(
+    auth.currentUser
+  );
+  const signedInAdmin = isAuthorizedAdminUser(firebaseAuthUser) ? firebaseAuthUser : null;
+
+  // Storefront Admin Edit Mode modal states (only rendered when signedInAdmin is present)
+  const [isStorefrontProductModalOpen, setIsStorefrontProductModalOpen] = useState(false);
+  const [storefrontEditingProduct, setStorefrontEditingProduct] = useState<Product | null>(null);
+  const [storefrontDeletingProduct, setStorefrontDeletingProduct] = useState<Product | null>(null);
+
   // Modals & Drawers state
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -77,6 +102,66 @@ export default function App() {
   const [appliedDiscount, setAppliedDiscount] = useState(0);
   const [deliveryFee, setDeliveryFee] = useState(40);
   const [showScrollTop, setShowScrollTop] = useState(false);
+
+  const refreshCatalog = useCallback(async () => {
+    const live = await fetchLiveCatalog();
+    setCatalogProducts(live.products);
+    setCatalogCategories(live.categories);
+  }, []);
+
+  useEffect(() => {
+    void refreshCatalog();
+  }, [refreshCatalog]);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (nextUser) => {
+      setFirebaseAuthUser(nextUser);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  const handleProductSaved = useCallback((savedProduct: Product) => {
+    setCatalogProducts((prevProducts) => {
+      const exists = prevProducts.some((p) => p.id === savedProduct.id);
+      const nextProducts = exists
+        ? prevProducts.map((p) => (p.id === savedProduct.id ? savedProduct : p))
+        : [savedProduct, ...prevProducts];
+      setCatalogCategories((prevCats) => attachLiveCategoryCounts(prevCats, nextProducts));
+      return nextProducts;
+    });
+    setQuickViewProduct((current) =>
+      current && current.id === savedProduct.id ? savedProduct : current
+    );
+  }, []);
+
+  const handleProductDeleted = useCallback((deletedProductId: string) => {
+    setCatalogProducts((prevProducts) => {
+      const nextProducts = prevProducts.filter((p) => p.id !== deletedProductId);
+      setCatalogCategories((prevCats) => attachLiveCategoryCounts(prevCats, nextProducts));
+      return nextProducts;
+    });
+    setQuickViewProduct((current) =>
+      current && current.id === deletedProductId ? null : current
+    );
+  }, []);
+
+  const handleCategorySaved = useCallback((savedCategory: Category) => {
+    setCatalogCategories((prevCats) => {
+      const exists = prevCats.some((c) => c.id === savedCategory.id);
+      const nextCats = exists
+        ? prevCats.map((c) =>
+            c.id === savedCategory.id ? { ...savedCategory, itemCount: c.itemCount } : c
+          )
+        : [...prevCats, savedCategory];
+      setCatalogProducts((prevProds) => {
+        const updatedProds = prevProds.map((p) =>
+          p.category === savedCategory.id ? { ...p, categoryName: savedCategory.name } : p
+        );
+        return updatedProds;
+      });
+      return nextCats;
+    });
+  }, []);
 
   // Sync cart to persistent storage
   useEffect(() => {
@@ -274,6 +359,14 @@ export default function App() {
     void syncOrderToFirestore(newOrder);
   };
 
+  const handleUpdateLocalOrderStatus = (orderId: string, nextStatus: OrderStatus) => {
+    setOrders((prev) =>
+      prev.map((order) =>
+        order.orderId === orderId ? { ...order, status: nextStatus } : order
+      )
+    );
+  };
+
   const handleCategorySelect = (categoryId: CategoryId) => {
     setSelectedCategory(categoryId);
     setSearchQuery('');
@@ -292,6 +385,13 @@ export default function App() {
           subRoute={adminRoute}
           localOrders={orders}
           localUser={user}
+          catalogProducts={catalogProducts}
+          catalogCategories={catalogCategories}
+          onRefreshCatalog={refreshCatalog}
+          onProductSaved={handleProductSaved}
+          onProductDeleted={handleProductDeleted}
+          onCategorySaved={handleCategorySaved}
+          onUpdateLocalOrderStatus={handleUpdateLocalOrderStatus}
           onNavigateAdminRoute={handleNavigateAdminRoute}
           onExitAdmin={handleExitAdmin}
         />
@@ -304,6 +404,8 @@ export default function App() {
     <div className="min-h-screen bg-white text-slate-900 flex flex-col selection:bg-emerald-200 selection:text-emerald-950 font-sans">
       {/* 1. Header with Brand, Search, Category Dropdown, Cart badge, User Auth */}
       <Header
+        products={catalogProducts}
+        categories={catalogCategories}
         selectedCategory={selectedCategory}
         onSelectCategory={handleCategorySelect}
         searchQuery={searchQuery}
@@ -335,8 +437,10 @@ export default function App() {
           }}
         />
 
-        {/* 3. Categories Section: Interactive Grid for the 5 Southern Frontier Organic categories */}
+        {/* 3. Categories Section: Interactive Grid for Coastal & Sundarbans Categories */}
         <CategoriesSection
+          products={catalogProducts}
+          categories={catalogCategories}
           selectedCategory={selectedCategory}
           onSelectCategory={handleCategorySelect}
         />
@@ -349,23 +453,65 @@ export default function App() {
           }}
         />
 
-        {/* 5. Product Grid with BDT (৳) prices, filters, Quick View, and Add to Cart */}
+        {/* 5. Product Grid with BDT (৳) prices, filters, Quick View, Add to Cart & Admin Edit Mode */}
         <ProductGrid
+          products={catalogProducts}
+          categories={catalogCategories}
           selectedCategory={selectedCategory}
           onSelectCategory={handleCategorySelect}
           searchQuery={searchQuery}
           onAddToCart={handleAddToCart}
           onQuickView={(prod) => setQuickViewProduct(prod)}
           cartItems={cartItems}
+          isAdminEditMode={Boolean(signedInAdmin)}
+          onAdminAddProduct={() => {
+            if (!signedInAdmin) return;
+            setStorefrontEditingProduct(null);
+            setIsStorefrontProductModalOpen(true);
+          }}
+          onAdminEditProduct={(prod) => {
+            if (!signedInAdmin) return;
+            setStorefrontEditingProduct(prod);
+            setIsStorefrontProductModalOpen(true);
+          }}
+          onAdminDeleteProduct={(prod) => {
+            if (!signedInAdmin) return;
+            setStorefrontDeletingProduct(prod);
+          }}
+          onOpenAdminCenter={handleOpenAdmin}
         />
       </main>
 
       {/* 6. Footer with Phone, Email, Address, Socials & Coverage */}
       <Footer
+        categories={catalogCategories}
         onSelectCategory={handleCategorySelect}
         onOpenAboutUs={() => setIsAboutUsOpen(true)}
         onOpenAdmin={handleOpenAdmin}
       />
+
+      {/* Storefront Admin Edit Mode Modals (rendered strictly when authorized admin is signed in) */}
+      {signedInAdmin && (
+        <>
+          <AdminProductFormModal
+            isOpen={isStorefrontProductModalOpen}
+            firebaseUser={signedInAdmin}
+            categories={catalogCategories}
+            editingProduct={storefrontEditingProduct}
+            onClose={() => {
+              setIsStorefrontProductModalOpen(false);
+              setStorefrontEditingProduct(null);
+            }}
+            onSaved={handleProductSaved}
+          />
+          <AdminDeleteConfirmModal
+            product={storefrontDeletingProduct}
+            firebaseUser={signedInAdmin}
+            onClose={() => setStorefrontDeletingProduct(null)}
+            onDeleted={handleProductDeleted}
+          />
+        </>
+      )}
 
       {/* Modals & Slide-outs */}
       
