@@ -1,14 +1,51 @@
 import { Product } from '../types';
 import sundarbansHoneyImg from '../assets/images/sundarbans_wild_honey_1797535499576.jpg';
+import keoraBlossomHoneyImg from '../assets/images/keora_blossom_honey_1797761746147.jpg';
 import dublarShutkiImg from '../assets/images/dublar_char_shutki_1797535500010.jpg';
+import chhuriRibbonShutkiImg from '../assets/images/chhuri_ribbon_shutki_1797762001237.jpg';
 import coastalSpicesImg from '../assets/images/coastal_chui_spices_1797535498936.jpg';
+import gachaChuiRootImg from '../assets/images/gacha_chui_root_1797762853785.jpg';
+import chuiCurryMasalaImg from '../assets/images/chui_curry_masala_1797762853531.jpg';
+import chuiInfusedOilImg from '../assets/images/chui_infused_oil_1797762853180.jpg';
+import chuiDriedSlicesImg from '../assets/images/chui_dried_slices_1797762854890.jpg';
+import panchphoronGaramDuoImg from '../assets/images/panchphoron_garam_duo_1797762856588.jpg';
 import mustardOilImg from '../assets/images/mustard_oil_bottle_1797535502958.jpg';
+import kalojiraBlackseedOilImg from '../assets/images/kalojira_blackseed_oil_1797762223897.jpg';
 import golpataJaggeryImg from '../assets/images/golpata_palm_jaggery_1797535502811.jpg';
+import golpataGurSandeshImg from '../assets/images/golpata_gur_sandesh_1797762409025.jpg';
+import talerPataliJaggeryImg from '../assets/images/taler_patali_jaggery_1797762411082.jpg';
 import ecoCraftsImg from '../assets/images/coastal_eco_crafts_1797535502390.jpg';
+import hoglaReedBasketsImg from '../assets/images/hogla_reed_baskets_1797762676732.jpg';
+import shimulCottonPillowsImg from '../assets/images/shimul_cotton_pillows_1797762676106.jpg';
 import organicRiceImg from '../assets/images/organic_coastal_rice_1797542493130.jpg';
+import coastalRedRiceImg from '../assets/images/coastal_red_rice_1797763046327.jpg';
+import kalijiraPolaoRiceImg from '../assets/images/kalijira_polao_rice_1797763047812.jpg';
+import heritageBalamRiceImg from '../assets/images/heritage_balam_rice_1797763049440.jpg';
+import organicLalChiraImg from '../assets/images/organic_lal_chira_1797763049664.jpg';
+import deshiMoshurMoongDalImg from '../assets/images/deshi_moshur_moong_dal_1797763049331.jpg';
 import freshCrabFishImg from '../assets/images/fresh_coastal_crab_fish_1797542497028.jpg';
+import sundarbansMudCrabImg from '../assets/images/sundarbans_mud_crab_1797763248838.jpg';
+import bagdaTigerPrawnImg from '../assets/images/bagda_tiger_prawn_1797763249233.jpg';
+import estuaryBhetkiKoralImg from '../assets/images/estuary_bhetki_koral_1797763252148.jpg';
+import coastalParsheFishImg from '../assets/images/coastal_parshe_fish_1797763251989.jpg';
+import freshSilverRupchandaImg from '../assets/images/fresh_silver_rupchanda_1797763253262.jpg';
+import moringaLeafPowderImg from '../assets/images/moringa_leaf_powder_1797763441109.jpg';
+import tulsiGingerInfusionImg from '../assets/images/tulsi_ginger_infusion_1797763440711.jpg';
+import triphalaAyurvedicJarImg from '../assets/images/triphala_ayurvedic_jar_1797763442079.jpg';
+import neemTurmericPackImg from '../assets/images/neem_turmeric_pack_1797763442091.jpg';
+import arjunBarkPowderImg from '../assets/images/arjun_bark_powder_1797763442656.jpg';
 import sundarbansGheeImg from '../assets/images/sundarbans_ghee_dairy_1797542497824.jpg';
+import deshiCowGheeImg from '../assets/images/deshi_cow_ghee_1797763646207.jpg';
+import buffaloWhiteGheeImg from '../assets/images/buffalo_white_ghee_1797763647643.jpg';
+import matirHariMishtiDoiImg from '../assets/images/matir_hari_mishti_doi_1797763648920.jpg';
+import buffaloTokDoiImg from '../assets/images/buffalo_tok_doi_1797763649123.jpg';
+import farmhousePaneerBlockImg from '../assets/images/farmhouse_paneer_block_1797763650837.jpg';
 import sundarbansPicklesImg from '../assets/images/sundarbans_pickles_jars_1797542498167.jpg';
+import coastalMangoAcharImg from '../assets/images/coastal_mango_achar_1797763851394.jpg';
+import jolpaiOliveAcharImg from '../assets/images/jolpai_olive_achar_1797763851886.jpg';
+import garlicChuiAcharImg from '../assets/images/garlic_chui_achar_1797763852543.jpg';
+import keoraFruitAcharImg from '../assets/images/keora_fruit_achar_1797763853927.jpg';
+import tetulNagaAcharImg from '../assets/images/tetul_naga_achar_1797763853764.jpg';
 import naturalClayImg from '../assets/images/natural_clay_earthenware_1797542498259.jpg';
 import artisanSeaSaltImg from '../assets/images/artisan_coastal_sea_salt_1797542498673.jpg';
 
@@ -44,7 +81,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 1050,
     rating: 4.9,
     reviewsCount: 61,
-    image: sundarbansHoneyImg,
+    image: keoraBlossomHoneyImg,
     unit: '500g Dark Glass Jar',
     inStock: true,
     stockCount: 42,
@@ -73,7 +110,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 880,
     rating: 4.9,
     reviewsCount: 79,
-    image: dublarShutkiImg,
+    image: chhuriRibbonShutkiImg,
     unit: '500g Vacuum Pack',
     inStock: true,
     stockCount: 54,
@@ -103,7 +140,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 650,
     rating: 4.9,
     reviewsCount: 64,
-    image: mustardOilImg,
+    image: kalojiraBlackseedOilImg,
     unit: '250ml Amber Glass Bottle',
     inStock: true,
     stockCount: 48,
@@ -132,7 +169,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 740,
     rating: 4.8,
     reviewsCount: 53,
-    image: golpataJaggeryImg,
+    image: golpataGurSandeshImg,
     unit: '500g Airtight Sweet Box',
     inStock: true,
     stockCount: 38,
@@ -161,7 +198,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 700,
     rating: 4.8,
     reviewsCount: 47,
-    image: golpataJaggeryImg,
+    image: talerPataliJaggeryImg,
     unit: '1 kg Sealed Pack',
     inStock: true,
     stockCount: 44,
@@ -190,7 +227,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 1080,
     rating: 4.9,
     reviewsCount: 51,
-    image: ecoCraftsImg,
+    image: hoglaReedBasketsImg,
     unit: 'Set of 3 Nested Baskets',
     inStock: true,
     stockCount: 28,
@@ -220,7 +257,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 1200,
     rating: 4.9,
     reviewsCount: 44,
-    image: ecoCraftsImg,
+    image: shimulCottonPillowsImg,
     unit: '2 Standard Pillows (Vacuum Pack)',
     inStock: true,
     stockCount: 33,
@@ -253,7 +290,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 1100,
     rating: 5.0,
     reviewsCount: 162,
-    image: coastalSpicesImg,
+    image: gachaChuiRootImg,
     unit: '500g Thick Mature Root',
     inStock: true,
     stockCount: 52,
@@ -284,7 +321,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 420,
     rating: 4.9,
     reviewsCount: 118,
-    image: coastalSpicesImg,
+    image: chuiCurryMasalaImg,
     unit: '250g Airtight Jar',
     inStock: true,
     stockCount: 74,
@@ -314,7 +351,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 580,
     rating: 4.8,
     reviewsCount: 67,
-    image: mustardOilImg,
+    image: chuiInfusedOilImg,
     unit: '500ml Glass Bottle',
     inStock: true,
     stockCount: 46,
@@ -343,7 +380,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 560,
     rating: 4.8,
     reviewsCount: 59,
-    image: coastalSpicesImg,
+    image: chuiDriedSlicesImg,
     unit: '200g Resealable Vacuum Pouch',
     inStock: true,
     stockCount: 62,
@@ -372,7 +409,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 470,
     rating: 4.9,
     reviewsCount: 83,
-    image: coastalSpicesImg,
+    image: panchphoronGaramDuoImg,
     unit: '400g Twin Jar Pack',
     inStock: true,
     stockCount: 70,
@@ -405,7 +442,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 350,
     rating: 4.9,
     reviewsCount: 134,
-    image: organicRiceImg,
+    image: coastalRedRiceImg,
     unit: '2 kg Jute-Lined Pack',
     inStock: true,
     stockCount: 90,
@@ -436,7 +473,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 410,
     rating: 5.0,
     reviewsCount: 152,
-    image: organicRiceImg,
+    image: kalijiraPolaoRiceImg,
     unit: '2 kg Sealed Pouch',
     inStock: true,
     stockCount: 85,
@@ -466,7 +503,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 320,
     rating: 4.8,
     reviewsCount: 74,
-    image: organicRiceImg,
+    image: heritageBalamRiceImg,
     unit: '2 kg Pack',
     inStock: true,
     stockCount: 68,
@@ -495,7 +532,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 260,
     rating: 4.9,
     reviewsCount: 63,
-    image: organicRiceImg,
+    image: organicLalChiraImg,
     unit: '1 kg Airtight Pouch',
     inStock: true,
     stockCount: 72,
@@ -524,7 +561,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 460,
     rating: 4.8,
     reviewsCount: 58,
-    image: organicRiceImg,
+    image: deshiMoshurMoongDalImg,
     unit: '2 kg Combo (1kg + 1kg)',
     inStock: true,
     stockCount: 64,
@@ -557,7 +594,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 1350,
     rating: 5.0,
     reviewsCount: 148,
-    image: freshCrabFishImg,
+    image: sundarbansMudCrabImg,
     unit: '1 kg (3-4 Large Crabs)',
     inStock: true,
     stockCount: 28,
@@ -588,7 +625,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 1280,
     rating: 4.9,
     reviewsCount: 173,
-    image: freshCrabFishImg,
+    image: bagdaTigerPrawnImg,
     unit: '1 kg (18-22 Jumbo Pieces)',
     inStock: true,
     stockCount: 36,
@@ -619,7 +656,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 1150,
     rating: 4.9,
     reviewsCount: 89,
-    image: freshCrabFishImg,
+    image: estuaryBhetkiKoralImg,
     unit: '1 kg Fresh Cut / Whole',
     inStock: true,
     stockCount: 30,
@@ -648,7 +685,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 800,
     rating: 4.9,
     reviewsCount: 96,
-    image: freshCrabFishImg,
+    image: coastalParsheFishImg,
     unit: '1 kg (10-14 Medium Fish)',
     inStock: true,
     stockCount: 44,
@@ -677,7 +714,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 1550,
     rating: 5.0,
     reviewsCount: 104,
-    image: freshCrabFishImg,
+    image: freshSilverRupchandaImg,
     unit: '1 kg (4-5 Prime Pieces)',
     inStock: true,
     stockCount: 24,
@@ -710,7 +747,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 440,
     rating: 4.9,
     reviewsCount: 92,
-    image: '/products/sundarbans-herbal-wellness.svg',
+    image: moringaLeafPowderImg,
     unit: '200g UV Glass Jar',
     inStock: true,
     stockCount: 58,
@@ -741,7 +778,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 390,
     rating: 4.8,
     reviewsCount: 64,
-    image: '/products/sundarbans-herbal-wellness.svg',
+    image: tulsiGingerInfusionImg,
     unit: '150g Tin / Glass Caddy',
     inStock: true,
     stockCount: 50,
@@ -770,7 +807,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 360,
     rating: 4.9,
     reviewsCount: 77,
-    image: '/products/sundarbans-herbal-wellness.svg',
+    image: triphalaAyurvedicJarImg,
     unit: '250g Airtight Jar',
     inStock: true,
     stockCount: 65,
@@ -799,7 +836,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 320,
     rating: 4.8,
     reviewsCount: 49,
-    image: '/products/sundarbans-herbal-wellness.svg',
+    image: neemTurmericPackImg,
     unit: '200g Sealed Jar',
     inStock: true,
     stockCount: 55,
@@ -828,7 +865,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 380,
     rating: 4.9,
     reviewsCount: 54,
-    image: '/products/sundarbans-herbal-wellness.svg',
+    image: arjunBarkPowderImg,
     unit: '250g Sealed Jar',
     inStock: true,
     stockCount: 46,
@@ -861,7 +898,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 1080,
     rating: 5.0,
     reviewsCount: 168,
-    image: sundarbansGheeImg,
+    image: deshiCowGheeImg,
     unit: '500g Glass Jar',
     inStock: true,
     stockCount: 38,
@@ -892,7 +929,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 1020,
     rating: 4.9,
     reviewsCount: 74,
-    image: sundarbansGheeImg,
+    image: buffaloWhiteGheeImg,
     unit: '500g Glass Jar',
     inStock: true,
     stockCount: 32,
@@ -921,7 +958,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 490,
     rating: 4.9,
     reviewsCount: 112,
-    image: sundarbansGheeImg,
+    image: matirHariMishtiDoiImg,
     unit: '1 kg Clay Pot (Matir Hari)',
     inStock: true,
     stockCount: 26,
@@ -951,7 +988,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 450,
     rating: 4.9,
     reviewsCount: 84,
-    image: sundarbansGheeImg,
+    image: buffaloTokDoiImg,
     unit: '1 kg Clay Pot',
     inStock: true,
     stockCount: 30,
@@ -980,7 +1017,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 520,
     rating: 4.8,
     reviewsCount: 52,
-    image: sundarbansGheeImg,
+    image: farmhousePaneerBlockImg,
     unit: '500g Vacuum Chilled Block',
     inStock: true,
     stockCount: 34,
@@ -1013,7 +1050,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 410,
     rating: 5.0,
     reviewsCount: 144,
-    image: sundarbansPicklesImg,
+    image: coastalMangoAcharImg,
     unit: '400g Glass Jar',
     inStock: true,
     stockCount: 68,
@@ -1044,7 +1081,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 390,
     rating: 4.9,
     reviewsCount: 109,
-    image: sundarbansPicklesImg,
+    image: jolpaiOliveAcharImg,
     unit: '400g Glass Jar',
     inStock: true,
     stockCount: 62,
@@ -1074,7 +1111,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 460,
     rating: 4.9,
     reviewsCount: 87,
-    image: sundarbansPicklesImg,
+    image: garlicChuiAcharImg,
     unit: '400g Glass Jar',
     inStock: true,
     stockCount: 54,
@@ -1103,7 +1140,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 450,
     rating: 5.0,
     reviewsCount: 76,
-    image: sundarbansPicklesImg,
+    image: keoraFruitAcharImg,
     unit: '400g Glass Jar',
     inStock: true,
     stockCount: 34,
@@ -1133,7 +1170,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 400,
     rating: 4.8,
     reviewsCount: 93,
-    image: sundarbansPicklesImg,
+    image: tetulNagaAcharImg,
     unit: '400g Glass Jar',
     inStock: true,
     stockCount: 59,

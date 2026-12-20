@@ -1,10 +1,28 @@
 import { Category, CategoryId, Product } from '../types';
 import sundarbansHoneyImg from '../assets/images/sundarbans_wild_honey_1797535499576.jpg';
+import khulishaHoneyImg from '../assets/images/khulisha_honey_jar_1797761741186.jpg';
+import goranForestHoneyImg from '../assets/images/goran_forest_honey_1797761743524.jpg';
+import rawHoneycombJarImg from '../assets/images/raw_honeycomb_jar_1797761744349.jpg';
+import organicBeeswaxBlockImg from '../assets/images/organic_beeswax_block_1797761744791.jpg';
 import dublarShutkiImg from '../assets/images/dublar_char_shutki_1797535500010.jpg';
+import loittaShutkiImg from '../assets/images/loitta_shutki_pack_1797762000532.jpg';
+import rupchandaShutkiImg from '../assets/images/rupchanda_shutki_pack_1797761999860.jpg';
+import chingriShutkiComboImg from '../assets/images/chingri_shutki_combo_1797762000799.jpg';
+import molaKholishaShutkiImg from '../assets/images/mola_kholisha_shutki_1797762004074.jpg';
 import coastalSpicesImg from '../assets/images/coastal_chui_spices_1797535498936.jpg';
+import chuiJhalStemsImg from '../assets/images/chui_jhal_stems_1797762219865.jpg';
+import chuiJhalPowderImg from '../assets/images/chui_jhal_powder_1797762221676.jpg';
+import coastalRedChilliesImg from '../assets/images/coastal_red_chillies_1797762225411.jpg';
 import mustardOilImg from '../assets/images/mustard_oil_bottle_1797535502958.jpg';
+import coastalMustardOilImg from '../assets/images/coastal_mustard_oil_1797762223846.jpg';
 import golpataJaggeryImg from '../assets/images/golpata_palm_jaggery_1797535502811.jpg';
+import golpataNalenSyrupImg from '../assets/images/golpata_nalen_syrup_1797762405911.jpg';
+import golpataPataliBlockImg from '../assets/images/golpata_patali_block_1797762406830.jpg';
+import khejurNolenGurTubImg from '../assets/images/khejur_nolen_gur_tub_1797762408855.jpg';
 import ecoCraftsImg from '../assets/images/coastal_eco_crafts_1797535502390.jpg';
+import hoglaPatiMatRollImg from '../assets/images/hogla_pati_mat_roll_1797762674786.jpg';
+import shimulKarpasCottonImg from '../assets/images/shimul_karpas_cotton_1797762676477.jpg';
+import coconutWoodCutleryImg from '../assets/images/coconut_wood_cutlery_1797762675919.jpg';
 import { CATEGORY_IMAGES, EXTENDED_PRODUCTS } from './extendedCatalog';
 
 export const PAIKGACHA_UNIONS = [
@@ -202,7 +220,7 @@ const BASE_PRODUCTS: Product[] = [
     originalPrice: 1150,
     rating: 5.0,
     reviewsCount: 128,
-    image: sundarbansHoneyImg,
+    image: khulishaHoneyImg,
     unit: '500g Dark Glass Jar',
     inStock: true,
     stockCount: 45,
@@ -235,7 +253,7 @@ const BASE_PRODUCTS: Product[] = [
     originalPrice: 1900,
     rating: 4.9,
     reviewsCount: 94,
-    image: sundarbansHoneyImg,
+    image: goranForestHoneyImg,
     unit: '1 kg Glass Jar',
     inStock: true,
     stockCount: 30,
@@ -266,7 +284,7 @@ const BASE_PRODUCTS: Product[] = [
     originalPrice: 600,
     rating: 4.8,
     reviewsCount: 42,
-    image: sundarbansHoneyImg,
+    image: organicBeeswaxBlockImg,
     unit: '500g Solid Block',
     inStock: true,
     stockCount: 60,
@@ -295,7 +313,7 @@ const BASE_PRODUCTS: Product[] = [
     originalPrice: 1450,
     rating: 4.9,
     reviewsCount: 56,
-    image: sundarbansHoneyImg,
+    image: rawHoneycombJarImg,
     unit: '450g Jar with Comb Chunk',
     inStock: true,
     stockCount: 22,
@@ -327,7 +345,7 @@ const BASE_PRODUCTS: Product[] = [
     originalPrice: 820,
     rating: 4.9,
     reviewsCount: 165,
-    image: dublarShutkiImg,
+    image: loittaShutkiImg,
     unit: '500g Vacuum Pack',
     inStock: true,
     stockCount: 75,
@@ -360,7 +378,7 @@ const BASE_PRODUCTS: Product[] = [
     originalPrice: 1350,
     rating: 5.0,
     reviewsCount: 88,
-    image: dublarShutkiImg,
+    image: rupchandaShutkiImg,
     unit: '400g Vacuum Sealed Pack',
     inStock: true,
     stockCount: 40,
@@ -391,7 +409,7 @@ const BASE_PRODUCTS: Product[] = [
     originalPrice: 620,
     rating: 4.8,
     reviewsCount: 112,
-    image: dublarShutkiImg,
+    image: chingriShutkiComboImg,
     unit: '250g Zipper Vacuum Pouch',
     inStock: true,
     stockCount: 80,
@@ -420,7 +438,7 @@ const BASE_PRODUCTS: Product[] = [
     originalPrice: 550,
     rating: 4.7,
     reviewsCount: 65,
-    image: dublarShutkiImg,
+    image: molaKholishaShutkiImg,
     unit: '300g Pouch',
     inStock: true,
     stockCount: 50,
@@ -450,7 +468,7 @@ const BASE_PRODUCTS: Product[] = [
     originalPrice: 900,
     rating: 5.0,
     reviewsCount: 240,
-    image: coastalSpicesImg,
+    image: chuiJhalStemsImg,
     unit: '500g Selected Thick Stems',
     inStock: true,
     stockCount: 85,
@@ -483,7 +501,7 @@ const BASE_PRODUCTS: Product[] = [
     originalPrice: 480,
     rating: 4.9,
     reviewsCount: 145,
-    image: coastalSpicesImg,
+    image: chuiJhalPowderImg,
     unit: '200g Food-Grade Spice Jar',
     inStock: true,
     stockCount: 95,
@@ -513,7 +531,7 @@ const BASE_PRODUCTS: Product[] = [
     originalPrice: 420,
     rating: 4.9,
     reviewsCount: 178,
-    image: mustardOilImg,
+    image: coastalMustardOilImg,
     unit: '1 Litre Dark Bottle',
     inStock: true,
     stockCount: 110,
@@ -543,7 +561,7 @@ const BASE_PRODUCTS: Product[] = [
     originalPrice: 380,
     rating: 4.8,
     reviewsCount: 52,
-    image: coastalSpicesImg,
+    image: coastalRedChilliesImg,
     unit: '500g Airtight Bag',
     inStock: true,
     stockCount: 65,
@@ -573,7 +591,7 @@ const BASE_PRODUCTS: Product[] = [
     originalPrice: 780,
     rating: 5.0,
     reviewsCount: 110,
-    image: golpataJaggeryImg,
+    image: golpataNalenSyrupImg,
     unit: '500ml Dark Glass Bottle',
     inStock: true,
     stockCount: 40,
@@ -606,7 +624,7 @@ const BASE_PRODUCTS: Product[] = [
     originalPrice: 920,
     rating: 4.9,
     reviewsCount: 86,
-    image: golpataJaggeryImg,
+    image: golpataPataliBlockImg,
     unit: '1 kg Eco Palm-Leaf Box',
     inStock: true,
     stockCount: 35,
@@ -636,7 +654,7 @@ const BASE_PRODUCTS: Product[] = [
     originalPrice: 850,
     rating: 4.9,
     reviewsCount: 95,
-    image: golpataJaggeryImg,
+    image: khejurNolenGurTubImg,
     unit: '1 Litre Airtight Tub',
     inStock: true,
     stockCount: 50,
@@ -666,7 +684,7 @@ const BASE_PRODUCTS: Product[] = [
     originalPrice: 800,
     rating: 5.0,
     reviewsCount: 92,
-    image: ecoCraftsImg,
+    image: hoglaPatiMatRollImg,
     unit: '6 ft x 4 ft Full Size Roll',
     inStock: true,
     stockCount: 45,
@@ -698,7 +716,7 @@ const BASE_PRODUCTS: Product[] = [
     originalPrice: 700,
     rating: 4.9,
     reviewsCount: 68,
-    image: ecoCraftsImg,
+    image: shimulKarpasCottonImg,
     unit: '1 kg Vacuum Compressed Pack',
     inStock: true,
     stockCount: 55,
@@ -729,7 +747,7 @@ const BASE_PRODUCTS: Product[] = [
     originalPrice: 520,
     rating: 4.8,
     reviewsCount: 38,
-    image: ecoCraftsImg,
+    image: coconutWoodCutleryImg,
     unit: 'Set of 4 Handcrafted Items',
     inStock: true,
     stockCount: 35,

@@ -3,15 +3,70 @@ import { CATEGORIES, PRODUCTS } from '../data/products';
 import { Product } from '../types';
 
 import sundarbansHoneyImg from '../assets/images/sundarbans_wild_honey_1797535499576.jpg';
+import khulishaHoneyImg from '../assets/images/khulisha_honey_jar_1797761741186.jpg';
+import goranForestHoneyImg from '../assets/images/goran_forest_honey_1797761743524.jpg';
+import rawHoneycombJarImg from '../assets/images/raw_honeycomb_jar_1797761744349.jpg';
+import organicBeeswaxBlockImg from '../assets/images/organic_beeswax_block_1797761744791.jpg';
+import keoraBlossomHoneyImg from '../assets/images/keora_blossom_honey_1797761746147.jpg';
 import dublarShutkiImg from '../assets/images/dublar_char_shutki_1797535500010.jpg';
+import loittaShutkiImg from '../assets/images/loitta_shutki_pack_1797762000532.jpg';
+import rupchandaShutkiImg from '../assets/images/rupchanda_shutki_pack_1797761999860.jpg';
+import chingriShutkiComboImg from '../assets/images/chingri_shutki_combo_1797762000799.jpg';
+import molaKholishaShutkiImg from '../assets/images/mola_kholisha_shutki_1797762004074.jpg';
+import chhuriRibbonShutkiImg from '../assets/images/chhuri_ribbon_shutki_1797762001237.jpg';
 import coastalSpicesImg from '../assets/images/coastal_chui_spices_1797535498936.jpg';
+import chuiJhalStemsImg from '../assets/images/chui_jhal_stems_1797762219865.jpg';
+import chuiJhalPowderImg from '../assets/images/chui_jhal_powder_1797762221676.jpg';
+import coastalRedChilliesImg from '../assets/images/coastal_red_chillies_1797762225411.jpg';
+import gachaChuiRootImg from '../assets/images/gacha_chui_root_1797762853785.jpg';
+import chuiCurryMasalaImg from '../assets/images/chui_curry_masala_1797762853531.jpg';
+import chuiInfusedOilImg from '../assets/images/chui_infused_oil_1797762853180.jpg';
+import chuiDriedSlicesImg from '../assets/images/chui_dried_slices_1797762854890.jpg';
+import panchphoronGaramDuoImg from '../assets/images/panchphoron_garam_duo_1797762856588.jpg';
 import mustardOilImg from '../assets/images/mustard_oil_bottle_1797535502958.jpg';
+import coastalMustardOilImg from '../assets/images/coastal_mustard_oil_1797762223846.jpg';
+import kalojiraBlackseedOilImg from '../assets/images/kalojira_blackseed_oil_1797762223897.jpg';
 import golpataJaggeryImg from '../assets/images/golpata_palm_jaggery_1797535502811.jpg';
+import golpataNalenSyrupImg from '../assets/images/golpata_nalen_syrup_1797762405911.jpg';
+import golpataPataliBlockImg from '../assets/images/golpata_patali_block_1797762406830.jpg';
+import khejurNolenGurTubImg from '../assets/images/khejur_nolen_gur_tub_1797762408855.jpg';
+import golpataGurSandeshImg from '../assets/images/golpata_gur_sandesh_1797762409025.jpg';
+import talerPataliJaggeryImg from '../assets/images/taler_patali_jaggery_1797762411082.jpg';
 import ecoCraftsImg from '../assets/images/coastal_eco_crafts_1797535502390.jpg';
+import hoglaPatiMatRollImg from '../assets/images/hogla_pati_mat_roll_1797762674786.jpg';
+import shimulKarpasCottonImg from '../assets/images/shimul_karpas_cotton_1797762676477.jpg';
+import coconutWoodCutleryImg from '../assets/images/coconut_wood_cutlery_1797762675919.jpg';
+import hoglaReedBasketsImg from '../assets/images/hogla_reed_baskets_1797762676732.jpg';
+import shimulCottonPillowsImg from '../assets/images/shimul_cotton_pillows_1797762676106.jpg';
 import organicRiceImg from '../assets/images/organic_coastal_rice_1797542493130.jpg';
+import coastalRedRiceImg from '../assets/images/coastal_red_rice_1797763046327.jpg';
+import kalijiraPolaoRiceImg from '../assets/images/kalijira_polao_rice_1797763047812.jpg';
+import heritageBalamRiceImg from '../assets/images/heritage_balam_rice_1797763049440.jpg';
+import organicLalChiraImg from '../assets/images/organic_lal_chira_1797763049664.jpg';
+import deshiMoshurMoongDalImg from '../assets/images/deshi_moshur_moong_dal_1797763049331.jpg';
 import freshCrabFishImg from '../assets/images/fresh_coastal_crab_fish_1797542497028.jpg';
+import sundarbansMudCrabImg from '../assets/images/sundarbans_mud_crab_1797763248838.jpg';
+import bagdaTigerPrawnImg from '../assets/images/bagda_tiger_prawn_1797763249233.jpg';
+import estuaryBhetkiKoralImg from '../assets/images/estuary_bhetki_koral_1797763252148.jpg';
+import coastalParsheFishImg from '../assets/images/coastal_parshe_fish_1797763251989.jpg';
+import freshSilverRupchandaImg from '../assets/images/fresh_silver_rupchanda_1797763253262.jpg';
+import moringaLeafPowderImg from '../assets/images/moringa_leaf_powder_1797763441109.jpg';
+import tulsiGingerInfusionImg from '../assets/images/tulsi_ginger_infusion_1797763440711.jpg';
+import triphalaAyurvedicJarImg from '../assets/images/triphala_ayurvedic_jar_1797763442079.jpg';
+import neemTurmericPackImg from '../assets/images/neem_turmeric_pack_1797763442091.jpg';
+import arjunBarkPowderImg from '../assets/images/arjun_bark_powder_1797763442656.jpg';
 import sundarbansGheeImg from '../assets/images/sundarbans_ghee_dairy_1797542497824.jpg';
+import deshiCowGheeImg from '../assets/images/deshi_cow_ghee_1797763646207.jpg';
+import buffaloWhiteGheeImg from '../assets/images/buffalo_white_ghee_1797763647643.jpg';
+import matirHariMishtiDoiImg from '../assets/images/matir_hari_mishti_doi_1797763648920.jpg';
+import buffaloTokDoiImg from '../assets/images/buffalo_tok_doi_1797763649123.jpg';
+import farmhousePaneerBlockImg from '../assets/images/farmhouse_paneer_block_1797763650837.jpg';
 import sundarbansPicklesImg from '../assets/images/sundarbans_pickles_jars_1797542498167.jpg';
+import coastalMangoAcharImg from '../assets/images/coastal_mango_achar_1797763851394.jpg';
+import jolpaiOliveAcharImg from '../assets/images/jolpai_olive_achar_1797763851886.jpg';
+import garlicChuiAcharImg from '../assets/images/garlic_chui_achar_1797763852543.jpg';
+import keoraFruitAcharImg from '../assets/images/keora_fruit_achar_1797763853927.jpg';
+import tetulNagaAcharImg from '../assets/images/tetul_naga_achar_1797763853764.jpg';
 import naturalClayImg from '../assets/images/natural_clay_earthenware_1797542498259.jpg';
 import artisanSeaSaltImg from '../assets/images/artisan_coastal_sea_salt_1797542498673.jpg';
 
@@ -23,14 +78,114 @@ interface KnownCatalogAsset {
 
 const KNOWN_CATALOG_ASSETS: KnownCatalogAsset[] = [
   {
+    publicPath: '/products/honey-khulisha-raw-500g.jpg',
+    bundledUrl: khulishaHoneyImg,
+    stem: 'khulisha_honey_jar_1797761741186',
+  },
+  {
+    publicPath: '/products/honey-goran-wild-1kg.jpg',
+    bundledUrl: goranForestHoneyImg,
+    stem: 'goran_forest_honey_1797761743524',
+  },
+  {
+    publicPath: '/products/sundarbans-wild-honey-comb.jpg',
+    bundledUrl: rawHoneycombJarImg,
+    stem: 'raw_honeycomb_jar_1797761744349',
+  },
+  {
+    publicPath: '/products/forest-pure-beeswax-500g.jpg',
+    bundledUrl: organicBeeswaxBlockImg,
+    stem: 'organic_beeswax_block_1797761744791',
+  },
+  {
+    publicPath: '/products/honey-keora-blossom-500g.jpg',
+    bundledUrl: keoraBlossomHoneyImg,
+    stem: 'keora_blossom_honey_1797761746147',
+  },
+  {
     publicPath: '/products/sundarbans_wild_honey_1797535499576.jpg',
     bundledUrl: sundarbansHoneyImg,
     stem: 'sundarbans_wild_honey_1797535499576',
   },
   {
+    publicPath: '/products/shutki-loitta-vacuum-500g.jpg',
+    bundledUrl: loittaShutkiImg,
+    stem: 'loitta_shutki_pack_1797762000532',
+  },
+  {
+    publicPath: '/products/shutki-rupchanda-vacuum-400g.jpg',
+    bundledUrl: rupchandaShutkiImg,
+    stem: 'rupchanda_shutki_pack_1797761999860',
+  },
+  {
+    publicPath: '/products/shutki-chingri-sun-dried-250g.jpg',
+    bundledUrl: chingriShutkiComboImg,
+    stem: 'chingri_shutki_combo_1797762000799',
+  },
+  {
+    publicPath: '/products/shutki-chepa-traditional-300g.jpg',
+    bundledUrl: molaKholishaShutkiImg,
+    stem: 'mola_kholisha_shutki_1797762004074',
+  },
+  {
+    publicPath: '/products/shutki-chhuri-ribbon-500g.jpg',
+    bundledUrl: chhuriRibbonShutkiImg,
+    stem: 'chhuri_ribbon_shutki_1797762001237',
+  },
+  {
     publicPath: '/products/dublar_char_shutki_1797535500010.jpg',
     bundledUrl: dublarShutkiImg,
     stem: 'dublar_char_shutki_1797535500010',
+  },
+  {
+    publicPath: '/products/spice-chui-jhal-fresh-stems-500g.jpg',
+    bundledUrl: chuiJhalStemsImg,
+    stem: 'chui_jhal_stems_1797762219865',
+  },
+  {
+    publicPath: '/products/spice-chui-jhal-powder-200g.jpg',
+    bundledUrl: chuiJhalPowderImg,
+    stem: 'chui_jhal_powder_1797762221676',
+  },
+  {
+    publicPath: '/products/oil-mustard-ghani-cold-pressed-1l.jpg',
+    bundledUrl: coastalMustardOilImg,
+    stem: 'coastal_mustard_oil_1797762223846',
+  },
+  {
+    publicPath: '/products/coastal-dry-red-chilli-500g.jpg',
+    bundledUrl: coastalRedChilliesImg,
+    stem: 'coastal_red_chillies_1797762225411',
+  },
+  {
+    publicPath: '/products/oil-blackseed-kalojira-250ml.jpg',
+    bundledUrl: kalojiraBlackseedOilImg,
+    stem: 'kalojira_blackseed_oil_1797762223897',
+  },
+  {
+    publicPath: '/products/chui-root-premium-gacha-500g.jpg',
+    bundledUrl: gachaChuiRootImg,
+    stem: 'gacha_chui_root_1797762853785',
+  },
+  {
+    publicPath: '/products/chui-jhal-curry-masala-250g.jpg',
+    bundledUrl: chuiCurryMasalaImg,
+    stem: 'chui_curry_masala_1797762853531',
+  },
+  {
+    publicPath: '/products/chui-jhal-infused-mustard-oil-500ml.jpg',
+    bundledUrl: chuiInfusedOilImg,
+    stem: 'chui_infused_oil_1797762853180',
+  },
+  {
+    publicPath: '/products/chui-jhal-dried-slices-200g.jpg',
+    bundledUrl: chuiDriedSlicesImg,
+    stem: 'chui_dried_slices_1797762854890',
+  },
+  {
+    publicPath: '/products/coastal-panchphoron-garam-combo-400g.jpg',
+    bundledUrl: panchphoronGaramDuoImg,
+    stem: 'panchphoron_garam_duo_1797762856588',
   },
   {
     publicPath: '/products/coastal_chui_spices_1797535498936.jpg',
@@ -43,9 +198,59 @@ const KNOWN_CATALOG_ASSETS: KnownCatalogAsset[] = [
     stem: 'mustard_oil_bottle_1797535502958',
   },
   {
+    publicPath: '/products/sweets-golpata-nalen-syrup-500g.jpg',
+    bundledUrl: golpataNalenSyrupImg,
+    stem: 'golpata_nalen_syrup_1797762405911',
+  },
+  {
+    publicPath: '/products/sweets-golpata-patali-gur-1kg.jpg',
+    bundledUrl: golpataPataliBlockImg,
+    stem: 'golpata_patali_block_1797762406830',
+  },
+  {
+    publicPath: '/products/sweets-khejur-nolen-gur-liquid-1l.jpg',
+    bundledUrl: khejurNolenGurTubImg,
+    stem: 'khejur_nolen_gur_tub_1797762408855',
+  },
+  {
+    publicPath: '/products/sweets-golpata-sandesh-500g.jpg',
+    bundledUrl: golpataGurSandeshImg,
+    stem: 'golpata_gur_sandesh_1797762409025',
+  },
+  {
+    publicPath: '/products/sweets-tal-patali-jaggery-1kg.jpg',
+    bundledUrl: talerPataliJaggeryImg,
+    stem: 'taler_patali_jaggery_1797762411082',
+  },
+  {
     publicPath: '/products/golpata_palm_jaggery_1797535502811.jpg',
     bundledUrl: golpataJaggeryImg,
     stem: 'golpata_palm_jaggery_1797535502811',
+  },
+  {
+    publicPath: '/products/craft-hogla-golpata-mat-large.jpg',
+    bundledUrl: hoglaPatiMatRollImg,
+    stem: 'hogla_pati_mat_roll_1797762674786',
+  },
+  {
+    publicPath: '/products/craft-pure-shimul-karpas-cotton-1kg.jpg',
+    bundledUrl: shimulKarpasCottonImg,
+    stem: 'shimul_karpas_cotton_1797762676477',
+  },
+  {
+    publicPath: '/products/craft-sundarbans-wood-cutlery-set.jpg',
+    bundledUrl: coconutWoodCutleryImg,
+    stem: 'coconut_wood_cutlery_1797762675919',
+  },
+  {
+    publicPath: '/products/craft-hogla-storage-baskets-set.jpg',
+    bundledUrl: hoglaReedBasketsImg,
+    stem: 'hogla_reed_baskets_1797762676732',
+  },
+  {
+    publicPath: '/products/craft-karpas-cotton-pillow-pair.jpg',
+    bundledUrl: shimulCottonPillowsImg,
+    stem: 'shimul_cotton_pillows_1797762676106',
   },
   {
     publicPath: '/products/coastal_eco_crafts_1797535502390.jpg',
@@ -53,9 +258,59 @@ const KNOWN_CATALOG_ASSETS: KnownCatalogAsset[] = [
     stem: 'coastal_eco_crafts_1797535502390',
   },
   {
+    publicPath: '/products/rice-coastal-red-dheki-2kg.jpg',
+    bundledUrl: coastalRedRiceImg,
+    stem: 'coastal_red_rice_1797763046327',
+  },
+  {
+    publicPath: '/products/rice-kalijira-aromatic-2kg.jpg',
+    bundledUrl: kalijiraPolaoRiceImg,
+    stem: 'kalijira_polao_rice_1797763047812',
+  },
+  {
+    publicPath: '/products/rice-balam-native-khulna-2kg.jpg',
+    bundledUrl: heritageBalamRiceImg,
+    stem: 'heritage_balam_rice_1797763049440',
+  },
+  {
+    publicPath: '/products/grain-lal-chira-flattened-1kg.jpg',
+    bundledUrl: organicLalChiraImg,
+    stem: 'organic_lal_chira_1797763049664',
+  },
+  {
+    publicPath: '/products/grain-deshi-moshur-moong-combo-2kg.jpg',
+    bundledUrl: deshiMoshurMoongDalImg,
+    stem: 'deshi_moshur_moong_dal_1797763049331',
+  },
+  {
     publicPath: '/products/organic_coastal_rice_1797542493130.jpg',
     bundledUrl: organicRiceImg,
     stem: 'organic_coastal_rice_1797542493130',
+  },
+  {
+    publicPath: '/products/seafood-sundarbans-mud-crab-1kg.jpg',
+    bundledUrl: sundarbansMudCrabImg,
+    stem: 'sundarbans_mud_crab_1797763248838',
+  },
+  {
+    publicPath: '/products/seafood-bagda-tiger-prawn-1kg.jpg',
+    bundledUrl: bagdaTigerPrawnImg,
+    stem: 'bagda_tiger_prawn_1797763249233',
+  },
+  {
+    publicPath: '/products/seafood-estuary-bhetki-koral-1kg.jpg',
+    bundledUrl: estuaryBhetkiKoralImg,
+    stem: 'estuary_bhetki_koral_1797763252148',
+  },
+  {
+    publicPath: '/products/seafood-coastal-parshe-fish-1kg.jpg',
+    bundledUrl: coastalParsheFishImg,
+    stem: 'coastal_parshe_fish_1797763251989',
+  },
+  {
+    publicPath: '/products/seafood-rupchanda-sea-pomfret-1kg.jpg',
+    bundledUrl: freshSilverRupchandaImg,
+    stem: 'fresh_silver_rupchanda_1797763253262',
   },
   {
     publicPath: '/products/fresh_coastal_crab_fish_1797542497028.jpg',
@@ -63,9 +318,59 @@ const KNOWN_CATALOG_ASSETS: KnownCatalogAsset[] = [
     stem: 'fresh_coastal_crab_fish_1797542497028',
   },
   {
+    publicPath: '/products/dairy-deshi-cow-ghee-500g.jpg',
+    bundledUrl: deshiCowGheeImg,
+    stem: 'deshi_cow_ghee_1797763646207',
+  },
+  {
+    publicPath: '/products/dairy-buffalo-ghee-500g.jpg',
+    bundledUrl: buffaloWhiteGheeImg,
+    stem: 'buffalo_white_ghee_1797763647643',
+  },
+  {
+    publicPath: '/products/dairy-matir-hari-mishti-doi-1kg.jpg',
+    bundledUrl: matirHariMishtiDoiImg,
+    stem: 'matir_hari_mishti_doi_1797763648920',
+  },
+  {
+    publicPath: '/products/dairy-buffalo-tok-doi-1kg.jpg',
+    bundledUrl: buffaloTokDoiImg,
+    stem: 'buffalo_tok_doi_1797763649123',
+  },
+  {
+    publicPath: '/products/dairy-fresh-farmhouse-chhana-paneer-500g.jpg',
+    bundledUrl: farmhousePaneerBlockImg,
+    stem: 'farmhouse_paneer_block_1797763650837',
+  },
+  {
     publicPath: '/products/sundarbans_ghee_dairy_1797542497824.jpg',
     bundledUrl: sundarbansGheeImg,
     stem: 'sundarbans_ghee_dairy_1797542497824',
+  },
+  {
+    publicPath: '/products/pickle-tok-jhal-mango-achar-400g.jpg',
+    bundledUrl: coastalMangoAcharImg,
+    stem: 'coastal_mango_achar_1797763851394',
+  },
+  {
+    publicPath: '/products/pickle-jolpai-olive-mustard-400g.jpg',
+    bundledUrl: jolpaiOliveAcharImg,
+    stem: 'jolpai_olive_achar_1797763851886',
+  },
+  {
+    publicPath: '/products/pickle-deshi-garlic-chui-400g.jpg',
+    bundledUrl: garlicChuiAcharImg,
+    stem: 'garlic_chui_achar_1797763852543',
+  },
+  {
+    publicPath: '/products/pickle-keora-sundarbans-tangy-400g.jpg',
+    bundledUrl: keoraFruitAcharImg,
+    stem: 'keora_fruit_achar_1797763853927',
+  },
+  {
+    publicPath: '/products/pickle-tetul-naga-chilli-400g.jpg',
+    bundledUrl: tetulNagaAcharImg,
+    stem: 'tetul_naga_achar_1797763853764',
   },
   {
     publicPath: '/products/sundarbans_pickles_jars_1797542498167.jpg',
@@ -81,6 +386,31 @@ const KNOWN_CATALOG_ASSETS: KnownCatalogAsset[] = [
     publicPath: '/products/artisan_coastal_sea_salt_1797542498673.jpg',
     bundledUrl: artisanSeaSaltImg,
     stem: 'artisan_coastal_sea_salt_1797542498673',
+  },
+  {
+    publicPath: '/products/herbal-moringa-sajna-leaf-200g.jpg',
+    bundledUrl: moringaLeafPowderImg,
+    stem: 'moringa_leaf_powder_1797763441109',
+  },
+  {
+    publicPath: '/products/herbal-sundarbans-tulsi-ginger-tea-150g.jpg',
+    bundledUrl: tulsiGingerInfusionImg,
+    stem: 'tulsi_ginger_infusion_1797763440711',
+  },
+  {
+    publicPath: '/products/herbal-triphala-ayurvedic-250g.jpg',
+    bundledUrl: triphalaAyurvedicJarImg,
+    stem: 'triphala_ayurvedic_jar_1797763442079',
+  },
+  {
+    publicPath: '/products/herbal-neem-leaf-skin-powder-200g.jpg',
+    bundledUrl: neemTurmericPackImg,
+    stem: 'neem_turmeric_pack_1797763442091',
+  },
+  {
+    publicPath: '/products/herbal-arjun-bark-wellness-250g.jpg',
+    bundledUrl: arjunBarkPowderImg,
+    stem: 'arjun_bark_powder_1797763442656',
   },
   {
     publicPath: '/products/sundarbans-herbal-wellness.svg',
