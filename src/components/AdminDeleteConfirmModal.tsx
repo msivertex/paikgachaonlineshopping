@@ -31,7 +31,7 @@ export const AdminDeleteConfirmModal: React.FC<AdminDeleteConfirmModalProps> = (
       onClose();
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : 'Failed to delete product from Firestore.'
+        err instanceof Error ? err.message : 'Failed to delete product from Supabase.'
       );
     } finally {
       setIsDeleting(false);

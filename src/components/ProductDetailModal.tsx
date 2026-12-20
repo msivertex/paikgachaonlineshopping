@@ -32,17 +32,24 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
 }) => {
   const [quantity, setQuantity] = useState(1);
   const [selectedOption, setSelectedOption] = useState<string>('');
+  const [activeImage, setActiveImage] = useState<string>('');
   const [isAdded, setIsAdded] = useState(false);
 
   React.useEffect(() => {
     if (product) {
       setQuantity(1);
       setSelectedOption(product.weightOrSizeOptions?.[0] || '');
+      setActiveImage(product.image);
       setIsAdded(false);
     }
   }, [product]);
 
   if (!product) return null;
+
+  const galleryImages = Array.from(
+    new Set([product.image, ...(product.gallery || [])].filter(Boolean))
+  );
+  const displayImage = activeImage || product.image;
 
   const activeOption = selectedOption || product.weightOrSizeOptions?.[0] || '';
   const activePrice = getOptionPrice(product, activeOption);
@@ -76,7 +83,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
           <div className="relative bg-slate-100 h-64 sm:h-72 md:h-auto md:min-h-[460px] overflow-hidden">
             <img
               id="product-detail-main-image"
-              src={product.image}
+              src={displayImage}
               alt={product.title}
               referrerPolicy="no-referrer"
               loading="eager"
@@ -94,13 +101,40 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               </span>
             </div>
 
-            {/* Bottom ribbon badge on image */}
-            {product.featureBadge && (
-              <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-slate-950 via-slate-950/80 to-transparent p-4 text-emerald-300 text-xs font-bold flex items-center gap-1.5">
-                <Sparkles className="w-4 h-4 text-amber-400 flex-shrink-0" />
-                <span>{product.featureBadge}</span>
-              </div>
-            )}
+            {/* Bottom ribbon & optional Cloudinary gallery thumbnail strip */}
+            <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-slate-950 via-slate-950/80 to-transparent p-3.5 space-y-2">
+              {galleryImages.length > 1 && (
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                  {galleryImages.map((imgUrl, idx) => (
+                    <button
+                      key={`${imgUrl}-${idx}`}
+                      type="button"
+                      onClick={() => setActiveImage(imgUrl)}
+                      className={`w-11 h-11 rounded-lg overflow-hidden border-2 flex-shrink-0 transition-all cursor-pointer ${
+                        displayImage === imgUrl
+                          ? 'border-amber-400 scale-105'
+                          : 'border-white/40 opacity-80 hover:opacity-100'
+                      }`}
+                      aria-label={`View image ${idx + 1}`}
+                    >
+                      <img
+                        src={imgUrl}
+                        alt={`${product.title} view ${idx + 1}`}
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover"
+                      />
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {product.featureBadge && (
+                <div className="text-emerald-300 text-xs font-bold flex items-center gap-1.5">
+                  <Sparkles className="w-4 h-4 text-amber-400 flex-shrink-0" />
+                  <span>{product.featureBadge}</span>
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Product Details Section */}

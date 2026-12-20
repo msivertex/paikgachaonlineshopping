@@ -25,6 +25,10 @@ import { PAIKGACHA_UNIONS } from '../data/products';
 import { InvoiceModal } from './InvoiceModal';
 import { downloadInvoicePdf } from '../utils/pdfGenerator';
 import { getCartItemUnitPrice } from '../utils/pricing';
+import {
+  isValidEmailAddress,
+  sendOrderConfirmationEmail,
+} from '../utils/emailjsService';
 
 interface CheckoutModalProps {
   isOpen: boolean;
@@ -60,6 +64,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const [trxId, setTrxId] = useState('');
   
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [emailStatus, setEmailStatus] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
   const [completedOrder, setCompletedOrder] = useState<OrderDetails | null>(null);
   const [isInvoiceOpen, setIsInvoiceOpen] = useState(false);
 
@@ -100,8 +106,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
   const handleSubmitOrder = (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError(null);
     if (!customerName.trim() || !phone.trim() || !address.trim()) {
-      alert('Please fill in your Name, Mobile Phone number, and Delivery Address.');
+      setFormError('Please fill in your Name, Mobile Phone number, and Delivery Address.');
       return;
     }
 
@@ -139,6 +146,25 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
       setIsSubmitting(false);
       setCompletedOrder(newOrder);
       onOrderPlaced(newOrder);
+
+      if (newOrder.email && isValidEmailAddress(newOrder.email)) {
+        setEmailStatus('sending');
+        void sendOrderConfirmationEmail({
+          email: newOrder.email,
+          customerName: newOrder.customerName,
+          orderId: newOrder.orderId,
+          orderTotal: newOrder.total,
+          deliveryAddress: newOrder.address,
+        })
+          .then((sent) => {
+            setEmailStatus(sent ? 'sent' : 'idle');
+          })
+          .catch(() => {
+            setEmailStatus('failed');
+          });
+      } else {
+        setEmailStatus('idle');
+      }
     }, 700);
   };
 
@@ -186,6 +212,28 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 <p className="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">
                   We have received your order. Our Paikgacha delivery hub will contact you shortly at <span className="font-semibold text-slate-800">{completedOrder.phone}</span>.
                 </p>
+
+                {completedOrder.email && emailStatus !== 'idle' && (
+                  <p
+                    id="order-email-confirmation-status"
+                    className={`text-[11px] font-semibold inline-flex items-center gap-1.5 px-3 py-1 rounded-full border ${
+                      emailStatus === 'sent'
+                        ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                        : emailStatus === 'sending'
+                        ? 'bg-slate-50 border-slate-200 text-slate-600'
+                        : 'bg-amber-50 border-amber-200 text-amber-800'
+                    }`}
+                  >
+                    <Mail className="w-3 h-3" />
+                    <span>
+                      {emailStatus === 'sent'
+                        ? `Order confirmation email sent to ${completedOrder.email}`
+                        : emailStatus === 'sending'
+                        ? `Sending confirmation email to ${completedOrder.email}...`
+                        : 'Order saved! Email receipt could not be delivered right now.'}
+                    </span>
+                  </p>
+                )}
               </div>
 
               {/* Order Confirmation Card */}
@@ -370,7 +418,12 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               </div>
 
               <form onSubmit={handleSubmitOrder} className="p-5 sm:p-6 space-y-4 max-h-[80vh] overflow-y-auto">
-                
+                {formError && (
+                  <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+                    {formError}
+                  </div>
+                )}
+
                 {/* Form Grid */}
                 <div className="space-y-3">
                   

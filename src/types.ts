@@ -42,6 +42,7 @@ export interface Product {
   reviewsCount: number;
   image: string;
   gallery?: string[];
+  videoUrl?: string;
   unit: string;
   inStock: boolean;
   stockCount: number;

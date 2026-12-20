@@ -17,6 +17,12 @@ import {
 } from '../firebase';
 import { Category, CategoryId, Product } from '../types';
 import { CATEGORIES, PRODUCTS } from '../data/products';
+import {
+  deleteProductFromSupabase,
+  fetchProductsFromSupabase,
+  isSafeAssetUrl,
+  upsertProductToSupabase,
+} from './supabaseProducts';
 
 const BUILTIN_PRODUCT_IDS = new Set(PRODUCTS.map((p) => p.id));
 
@@ -32,6 +38,8 @@ export interface ProductSaveInput {
   stockCount: number;
   description: string;
   image: string;
+  gallery?: string[];
+  videoUrl?: string;
   origin: string;
   shelfLife: string;
   isFeatured: boolean;
@@ -130,7 +138,20 @@ export async function fetchLiveCatalog(): Promise<{
 
   const categoryNameById = new Map(mergedCategories.map((c) => [c.id, c.name]));
 
-  // 2. Load Product overrides, custom products, and soft-deletes
+  // 2. Primary Product Store: Supabase public.products (seeds 75 products if table is empty)
+  const supabaseResult = await fetchProductsFromSupabase(mergedCategories, PRODUCTS);
+  if (supabaseResult && supabaseResult.products.length > 0) {
+    const liveProducts = supabaseResult.products.map((p) => ({
+      ...p,
+      categoryName: categoryNameById.get(p.category) || p.categoryName,
+    }));
+    return {
+      products: liveProducts,
+      categories: attachLiveCategoryCounts(mergedCategories, liveProducts),
+    };
+  }
+
+  // 3. Fallback when Supabase is unavailable/empty: Local 75 catalog + any Firestore overrides
   let mergedProducts: Product[] = [...PRODUCTS];
   try {
     const prodSnap = await getDocs(query(collection(db, 'products'), limit(300)));
@@ -315,16 +336,72 @@ export async function saveCatalogProduct(
   const safeDescription = (
     input.description.trim() || 'Authentic coastal specialty from Paikgacha, Khulna.'
   ).slice(0, 2000);
-  const safeImage = (input.image.trim() || existingProduct?.image || PRODUCTS[0].image).slice(
+  const safeImageRaw = (input.image.trim() || existingProduct?.image || PRODUCTS[0].image).slice(
     0,
     1000
   );
+  const safeImage = isSafeAssetUrl(safeImageRaw) ? safeImageRaw : PRODUCTS[0].image;
+
+  const rawGallery = Array.isArray(input.gallery) ? input.gallery : existingProduct?.gallery || [];
+  const cleanGallery: string[] = [];
+  for (const url of rawGallery) {
+    if (isSafeAssetUrl(url)) {
+      const normalized = url.trim().slice(0, 1000);
+      if (!cleanGallery.includes(normalized)) {
+        cleanGallery.push(normalized);
+      }
+    }
+  }
+  if (safeImage && !cleanGallery.includes(safeImage)) {
+    cleanGallery.unshift(safeImage);
+  }
+
+  const rawVideoUrl = input.videoUrl?.trim().slice(0, 1000);
+  const safeVideoUrl = rawVideoUrl && isSafeAssetUrl(rawVideoUrl) ? rawVideoUrl : undefined;
+
   const safeOrigin = (input.origin.trim() || 'Paikgacha, Khulna').slice(0, 200);
   const safeShelfLife = (input.shelfLife.trim() || '6 Months').slice(0, 160);
   const safeCategory = sanitizeSlugId(input.category || 'sundarbans-honey') || 'sundarbans-honey';
   const safeCategoryName = (input.categoryName.trim() || safeCategory).slice(0, 160);
 
-  const payload = {
+  const savedProduct: Product = {
+    ...(existingProduct || {
+      rating: 5.0,
+      reviewsCount: 0,
+      features: ['100% Authentic Coastal Origin', 'Direct Paikgacha Hub Dispatch'],
+      packaging: 'Sealed Food-Grade Pack',
+      shippingSpecs: 'Paikgacha ৳40 • Khulna Regional ৳80',
+    }),
+    id: sanitizedId,
+    title: sanitizedTitle,
+    banglaTitle: safeBangla,
+    category: safeCategory,
+    categoryName: safeCategoryName,
+    price: safePrice,
+    originalPrice: safeOriginalPrice > 0 ? safeOriginalPrice : undefined,
+    unit: safeUnit,
+    stockCount: safeStock,
+    inStock: safeStock > 0,
+    description: safeDescription,
+    image: safeImage,
+    gallery: cleanGallery,
+    videoUrl: safeVideoUrl,
+    origin: safeOrigin,
+    shelfLife: safeShelfLife,
+    isFeatured: Boolean(input.isFeatured),
+    isBestSeller: Boolean(input.isBestSeller),
+    isTrending: Boolean(input.isTrending),
+    weightOrSizeOptions:
+      existingProduct?.weightOrSizeOptions && existingProduct.weightOrSizeOptions.length > 0
+        ? existingProduct.weightOrSizeOptions
+        : [`${safeUnit} (৳${safePrice})`],
+  };
+
+  // Primary write: Supabase public.products
+  await upsertProductToSupabase(savedProduct);
+
+  // Secondary non-blocking mirror to Firestore for fallback resilience
+  const firestorePayload = {
     productId: sanitizedId,
     title: sanitizedTitle,
     banglaTitle: safeBangla,
@@ -346,55 +423,27 @@ export async function saveCatalogProduct(
     updatedAt: serverTimestamp(),
   };
 
-  const path = `products/${sanitizedId}`;
   try {
-    await setDoc(doc(db, 'products', sanitizedId), payload);
-  } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, path);
+    await setDoc(doc(db, 'products', sanitizedId), firestorePayload);
+  } catch {
+    // Supabase write already succeeded as primary product store
   }
 
-  return {
-    ...(existingProduct || {
-      rating: 5.0,
-      reviewsCount: 0,
-      features: ['100% Authentic Coastal Origin', 'Direct Paikgacha Hub Dispatch'],
-      packaging: 'Sealed Food-Grade Pack',
-      shippingSpecs: 'Paikgacha ৳40 • Khulna Regional ৳80',
-    }),
-    id: sanitizedId,
-    title: sanitizedTitle,
-    banglaTitle: safeBangla,
-    category: safeCategory,
-    categoryName: safeCategoryName,
-    price: safePrice,
-    originalPrice: safeOriginalPrice > 0 ? safeOriginalPrice : undefined,
-    unit: safeUnit,
-    stockCount: safeStock,
-    inStock: safeStock > 0,
-    description: safeDescription,
-    image: safeImage,
-    origin: safeOrigin,
-    shelfLife: safeShelfLife,
-    isFeatured: Boolean(input.isFeatured),
-    isBestSeller: Boolean(input.isBestSeller),
-    isTrending: Boolean(input.isTrending),
-    weightOrSizeOptions:
-      existingProduct?.weightOrSizeOptions && existingProduct.weightOrSizeOptions.length > 0
-        ? existingProduct.weightOrSizeOptions
-        : [`${safeUnit} (৳${safePrice})`],
-  };
+  return savedProduct;
 }
 
 /**
- * Deletes a product: soft-deletes built-in products (so they stay hidden on reload),
- * or hard-deletes custom admin-created products from Firestore.
+ * Deletes a product directly from Supabase public.products and mirrors cleanup in Firestore.
  */
 export async function deleteCatalogProduct(user: User, product: Product): Promise<void> {
   if (!isAuthorizedAdminUser(user)) {
     throw new Error('Unauthorized administrator action.');
   }
 
-  const path = `products/${product.id}`;
+  // Primary delete: Supabase public.products
+  await deleteProductFromSupabase(product.id);
+
+  // Secondary non-blocking cleanup in Firestore fallback
   try {
     if (BUILTIN_PRODUCT_IDS.has(product.id)) {
       await setDoc(doc(db, 'products', product.id), {
@@ -409,8 +458,8 @@ export async function deleteCatalogProduct(user: User, product: Product): Promis
     } else {
       await deleteDoc(doc(db, 'products', product.id));
     }
-  } catch (error) {
-    handleFirestoreError(error, OperationType.DELETE, path);
+  } catch {
+    // Supabase delete already succeeded as primary product store
   }
 }
 

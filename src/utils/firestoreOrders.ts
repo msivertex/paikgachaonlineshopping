@@ -22,6 +22,7 @@ import {
   OperationType,
 } from '../firebase';
 import { OrderDetails, Product } from '../types';
+import { checkSupabaseProductsHealth } from './supabaseProducts';
 
 export interface CloudDiagnosticCheck {
   id: string;
@@ -429,18 +430,14 @@ export async function runLiveCloudDiagnostics(
     });
   }
 
-  // 5. Supabase Environment Check (Honest — never fabricate a Supabase connection)
-  const supabaseUrl = (import.meta.env as Record<string, string | undefined>).VITE_SUPABASE_URL;
-  const supabaseAnonKey = (import.meta.env as Record<string, string | undefined>)
-    .VITE_SUPABASE_ANON_KEY;
-  const hasSupabase = Boolean(supabaseUrl && supabaseAnonKey);
+  // 5. Supabase POS Live Products Table Check
+  const supabaseHealth = await checkSupabaseProductsHealth();
   checks.push({
     id: 'supabase-status',
-    label: 'Supabase Database Connector',
-    status: hasSupabase ? 'connected' : 'not_configured',
-    detail: hasSupabase
-      ? `Supabase client env configured (${supabaseUrl})`
-      : 'Not configured in this environment — primary cloud persistence is actively handled by Firebase Auth & Cloud Firestore.',
+    label: 'Supabase POS — public.products',
+    status: supabaseHealth.connected ? 'connected' : 'warning',
+    latencyMs: supabaseHealth.latencyMs,
+    detail: supabaseHealth.detail,
   });
 
   // 6. Browser Local Storage Check
