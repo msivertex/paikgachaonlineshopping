@@ -34,6 +34,8 @@ interface HeaderProps {
   cartCount: number;
   onOpenCart: () => void;
   onOpenAuth: () => void;
+  onOpenMyOrders?: () => void;
+  customerOrderCount?: number;
   user: UserProfile | null;
   onQuickViewProduct: (product: Product) => void;
   onOpenAboutUs?: () => void;
@@ -50,6 +52,8 @@ export const Header: React.FC<HeaderProps> = ({
   cartCount,
   onOpenCart,
   onOpenAuth,
+  onOpenMyOrders,
+  customerOrderCount = 0,
   user,
   onQuickViewProduct,
   onOpenAboutUs,
@@ -351,6 +355,8 @@ export const Header: React.FC<HeaderProps> = ({
         onSearchChange={onSearchChange}
         user={user}
         onOpenAuth={onOpenAuth}
+        onOpenMyOrders={onOpenMyOrders}
+        customerOrderCount={customerOrderCount}
         onQuickViewProduct={onQuickViewProduct}
         onOpenAboutUs={onOpenAboutUs}
         onOpenAdmin={onOpenAdmin}

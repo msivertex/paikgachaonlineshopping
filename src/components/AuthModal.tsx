@@ -25,6 +25,8 @@ import {
 import { UserProfile, OrderDetails } from '../types';
 import { PAIKGACHA_UNIONS } from '../data/products';
 import { InvoiceModal } from './InvoiceModal';
+import { CustomerOrdersPanel } from './CustomerOrdersPanel';
+import { CustomerOrderDetailModal } from './CustomerOrderDetailModal';
 import {
   isValidEmailAddress,
   sendForgotPasswordOtp,
@@ -70,6 +72,8 @@ interface AuthModalProps {
   onUpdateProfile: (profile: UserProfile) => void;
   onLogout: () => Promise<void> | void;
   orders: OrderDetails[];
+  ordersSyncState?: 'connecting' | 'live' | 'local' | 'error';
+  initialSection?: 'orders' | 'profile';
 }
 
 export const AuthModal: React.FC<AuthModalProps> = ({
@@ -81,8 +85,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   onUpdateProfile,
   onLogout,
   orders,
+  ordersSyncState = 'local',
+  initialSection = 'orders',
 }) => {
   const [activeTab, setActiveTab] = useState<'login' | 'signup' | 'forgot'>('login');
+  const [signedInSection, setSignedInSection] = useState<'orders' | 'profile'>(initialSection);
 
   // Login / Signup fields
   const [name, setName] = useState('');
@@ -94,7 +101,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [address, setAddress] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
-  const [selectedOrderToPrint, setSelectedOrderToPrint] = useState<OrderDetails | null>(null);
+  const [selectedDetailOrderId, setSelectedDetailOrderId] = useState<string | null>(null);
+  const [selectedInvoiceOrderId, setSelectedInvoiceOrderId] = useState<string | null>(null);
   const [isGoogleSigningIn, setIsGoogleSigningIn] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [avatarLoadError, setAvatarLoadError] = useState(false);
@@ -161,9 +169,30 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     return () => window.clearInterval(timer);
   }, [otpExpiresAt, otpStep]);
 
+  useEffect(() => {
+    if (isOpen) {
+      setSignedInSection(initialSection);
+    } else {
+      setSelectedDetailOrderId(null);
+      setSelectedInvoiceOrderId(null);
+    }
+  }, [isOpen, initialSection]);
+
+  // Clear open order detail/invoice modals cleanly whenever active customer switches or logs out
+  useEffect(() => {
+    setSelectedDetailOrderId(null);
+    setSelectedInvoiceOrderId(null);
+  }, [user?.accountKey, user?.uid]);
+
   if (!isOpen) return null;
 
   const accountOrders = filterOrdersForCustomer(orders, user);
+  const selectedDetailOrder = selectedDetailOrderId
+    ? accountOrders.find((o) => o.orderId === selectedDetailOrderId) || null
+    : null;
+  const selectedInvoiceOrder = selectedInvoiceOrderId
+    ? accountOrders.find((o) => o.orderId === selectedInvoiceOrderId) || null
+    : null;
 
   const formatCountdown = (totalSeconds: number) => {
     const mins = Math.floor(totalSeconds / 60);
@@ -415,7 +444,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
       <div
         id="customer-auth-modal"
-        className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 border border-slate-100"
+        className={`relative w-full ${
+          user ? 'max-w-xl' : 'max-w-md'
+        } bg-white rounded-3xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 border border-slate-100`}
       >
         {/* Header */}
         <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-emerald-50 via-teal-50 to-slate-50">
@@ -461,305 +492,296 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         {/* User Logged In View */}
         {user ? (
           <div className="p-5 sm:p-6 space-y-4 max-h-[82vh] overflow-y-auto">
-            {/* Profile Info Card */}
-            <div className="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200/80 space-y-3">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0">
-                  {user.photoUrl && !avatarLoadError ? (
-                    <img
-                      src={user.photoUrl}
-                      alt={user.name}
-                      referrerPolicy="no-referrer"
-                      onError={() => setAvatarLoadError(true)}
-                      className="w-12 h-12 rounded-full object-cover border-2 border-white shadow-sm flex-shrink-0"
-                    />
-                  ) : (
-                    <div className="w-12 h-12 rounded-full bg-emerald-700 text-white font-extrabold text-lg flex items-center justify-center border-2 border-white shadow-sm flex-shrink-0">
-                      {user.name.charAt(0).toUpperCase()}
-                    </div>
-                  )}
-                  <div className="min-w-0">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full inline-block">
-                      {user.authProvider === 'google' ? 'Google Account' : 'Customer Account'}
-                    </span>
-                    <h3 className="font-extrabold text-emerald-950 text-base mt-0.5 truncate">
-                      {user.name}
-                    </h3>
-                    {user.email && (
-                      <p className="text-[11px] text-slate-600 truncate">{user.email}</p>
-                    )}
+            {/* Compact Account Strip + Sign Out */}
+            <div className="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200/80 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                {user.photoUrl && !avatarLoadError ? (
+                  <img
+                    src={user.photoUrl}
+                    alt={user.name}
+                    referrerPolicy="no-referrer"
+                    onError={() => setAvatarLoadError(true)}
+                    className="w-11 h-11 rounded-full object-cover border-2 border-white shadow-sm flex-shrink-0"
+                  />
+                ) : (
+                  <div className="w-11 h-11 rounded-full bg-emerald-700 text-white font-extrabold text-base flex items-center justify-center border-2 border-white shadow-sm flex-shrink-0">
+                    {user.name.charAt(0).toUpperCase()}
                   </div>
+                )}
+                <div className="min-w-0">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full inline-block">
+                    {user.authProvider === 'google' ? 'Google Account' : 'Customer Account'}
+                  </span>
+                  <h3 className="font-extrabold text-emerald-950 text-sm sm:text-base mt-0.5 truncate">
+                    {user.name}
+                  </h3>
+                  {user.email && (
+                    <p className="text-[11px] text-slate-600 truncate">{user.email}</p>
+                  )}
                 </div>
-
-                <button
-                  id="customer-logout-btn"
-                  type="button"
-                  disabled={isLoggingOut}
-                  onClick={() => void handleLogoutClick()}
-                  className="px-3 py-1.5 rounded-xl bg-white text-rose-600 border border-rose-200 hover:bg-rose-50 text-xs font-bold flex items-center gap-1 transition-colors shadow-2xs cursor-pointer flex-shrink-0 disabled:opacity-50"
-                >
-                  <LogOut className="w-3.5 h-3.5" />
-                  <span>{isLoggingOut ? '...' : 'Logout'}</span>
-                </button>
               </div>
 
-              {profileFeedback && (
-                <div className="p-2.5 rounded-xl bg-white border border-emerald-200 text-emerald-800 text-[11px] font-semibold flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
-                  <span>{profileFeedback}</span>
-                </div>
-              )}
+              <button
+                id="customer-logout-btn"
+                type="button"
+                disabled={isLoggingOut}
+                onClick={() => void handleLogoutClick()}
+                className="px-3 py-1.5 rounded-xl bg-white text-rose-600 border border-rose-200 hover:bg-rose-50 text-xs font-bold flex items-center gap-1 transition-colors shadow-2xs cursor-pointer flex-shrink-0 disabled:opacity-50"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>{isLoggingOut ? '...' : 'Logout'}</span>
+              </button>
+            </div>
 
-              {profileError && (
-                <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-semibold">
-                  {profileError}
-                </div>
-              )}
+            {/* Signed-in Navigation Tabs: My Orders & Tracking vs Profile & Address */}
+            <div className="grid grid-cols-2 p-1 bg-slate-100 rounded-2xl">
+              <button
+                id="account-tab-my-orders"
+                type="button"
+                onClick={() => setSignedInSection('orders')}
+                className={`py-2 px-3 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                  signedInSection === 'orders'
+                    ? 'bg-white text-emerald-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <Package className="w-3.5 h-3.5 text-emerald-600" />
+                <span>My Orders</span>
+                <span className="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800">
+                  {accountOrders.length}
+                </span>
+              </button>
 
-              {/* Saved Profile & Address View / Edit Form */}
-              {isEditingProfile ? (
-                <form
-                  id="customer-profile-edit-form"
-                  onSubmit={(e) => void handleSaveProfileAndAddress(e)}
-                  className="pt-3 border-t border-emerald-200/70 space-y-2.5"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-900">
-                      Edit Saved Profile &amp; Delivery Address
-                    </span>
-                    {(user.phone || user.address) && (
+              <button
+                id="account-tab-profile"
+                type="button"
+                onClick={() => setSignedInSection('profile')}
+                className={`py-2 px-3 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                  signedInSection === 'profile'
+                    ? 'bg-white text-emerald-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <User className="w-3.5 h-3.5 text-emerald-600" />
+                <span>Profile &amp; Address</span>
+              </button>
+            </div>
+
+            {signedInSection === 'orders' ? (
+              <CustomerOrdersPanel
+                orders={accountOrders}
+                user={user}
+                syncState={ordersSyncState}
+                onSelectOrder={(orderId) => setSelectedDetailOrderId(orderId)}
+                onViewInvoice={(order) => setSelectedInvoiceOrderId(order.orderId)}
+                onContinueShopping={onClose}
+              />
+            ) : (
+              /* Profile & Saved Delivery Address Tab */
+              <div className="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 space-y-3">
+                {profileFeedback && (
+                  <div className="p-2.5 rounded-xl bg-white border border-emerald-200 text-emerald-800 text-[11px] font-semibold flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
+                    <span>{profileFeedback}</span>
+                  </div>
+                )}
+
+                {profileError && (
+                  <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-semibold">
+                    {profileError}
+                  </div>
+                )}
+
+                {isEditingProfile ? (
+                  <form
+                    id="customer-profile-edit-form"
+                    onSubmit={(e) => void handleSaveProfileAndAddress(e)}
+                    className="space-y-2.5"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-900">
+                        Edit Saved Profile &amp; Delivery Address
+                      </span>
+                      {(user.phone || user.address) && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsEditingProfile(false);
+                            setEditName(user.name || '');
+                            setEditPhone(user.phone || '');
+                            setEditDistrict(user.districtThana || CUSTOMER_DISTRICTS[0]);
+                            setEditUnion(user.unionArea || PAIKGACHA_UNIONS[0]);
+                            setEditAddress(user.address || '');
+                          }}
+                          className="text-[11px] font-bold text-slate-500 hover:text-slate-700 cursor-pointer"
+                        >
+                          Cancel
+                        </button>
+                      )}
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="profile-edit-name"
+                        className="block text-[11px] font-bold text-slate-700 mb-1"
+                      >
+                        Full Name (আপনার নাম) <span className="text-rose-500">*</span>
+                      </label>
+                      <input
+                        id="profile-edit-name"
+                        type="text"
+                        required
+                        maxLength={120}
+                        value={editName}
+                        onChange={(e) => setEditName(e.target.value)}
+                        className="w-full px-3 py-2 bg-white border border-emerald-200 rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:border-emerald-600"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="profile-edit-phone"
+                        className="block text-[11px] font-bold text-slate-700 mb-1"
+                      >
+                        Mobile Number (মোবাইল নম্বর)
+                      </label>
+                      <input
+                        id="profile-edit-phone"
+                        type="tel"
+                        maxLength={40}
+                        value={editPhone}
+                        onChange={(e) => setEditPhone(e.target.value)}
+                        placeholder="e.g. 017XX-XXXXXX"
+                        className="w-full px-3 py-2 bg-white border border-emerald-200 rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:border-emerald-600"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div>
+                        <label
+                          htmlFor="profile-edit-district"
+                          className="block text-[11px] font-bold text-slate-700 mb-1"
+                        >
+                          District &amp; Thana (জেলা / থানা)
+                        </label>
+                        <select
+                          id="profile-edit-district"
+                          value={editDistrict}
+                          onChange={(e) => setEditDistrict(e.target.value)}
+                          className="w-full px-2.5 py-2 bg-white border border-emerald-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:border-emerald-600 cursor-pointer"
+                        >
+                          {CUSTOMER_DISTRICTS.map((dist) => (
+                            <option key={dist} value={dist}>
+                              {dist}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="profile-edit-union"
+                          className="block text-[11px] font-bold text-slate-700 mb-1"
+                        >
+                          Union / Area (ইউনিয়ন / এলাকা)
+                        </label>
+                        <select
+                          id="profile-edit-union"
+                          value={editUnion}
+                          onChange={(e) => setEditUnion(e.target.value)}
+                          className="w-full px-2.5 py-2 bg-white border border-emerald-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:border-emerald-600 cursor-pointer"
+                        >
+                          {PAIKGACHA_UNIONS.map((u) => (
+                            <option key={u} value={u}>
+                              {u}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="profile-edit-address"
+                        className="block text-[11px] font-bold text-slate-700 mb-1"
+                      >
+                        Delivery Address (গ্রাম / রোড / বাড়ি / ল্যান্ডমার্ক)
+                      </label>
+                      <textarea
+                        id="profile-edit-address"
+                        rows={2}
+                        maxLength={500}
+                        value={editAddress}
+                        onChange={(e) => setEditAddress(e.target.value)}
+                        placeholder="House, road, village or landmark for faster checkout..."
+                        className="w-full px-3 py-2 bg-white border border-emerald-200 rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:border-emerald-600"
+                      />
+                    </div>
+
+                    <button
+                      id="customer-save-profile-btn"
+                      type="submit"
+                      disabled={isSavingProfile}
+                      className="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors disabled:opacity-60 cursor-pointer"
+                    >
+                      {isSavingProfile ? (
+                        <>
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          <span>Saving to Your Account...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Save className="w-3.5 h-3.5" />
+                          <span>Save Profile &amp; Address</span>
+                        </>
+                      )}
+                    </button>
+                  </form>
+                ) : (
+                  <div className="text-xs text-slate-700 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800">
+                        Private Saved Delivery Profile
+                      </span>
                       <button
+                        id="customer-edit-profile-btn"
                         type="button"
                         onClick={() => {
-                          setIsEditingProfile(false);
-                          setEditName(user.name || '');
-                          setEditPhone(user.phone || '');
-                          setEditDistrict(user.districtThana || CUSTOMER_DISTRICTS[0]);
-                          setEditUnion(user.unionArea || PAIKGACHA_UNIONS[0]);
-                          setEditAddress(user.address || '');
+                          setProfileFeedback(null);
+                          setProfileError(null);
+                          setIsEditingProfile(true);
                         }}
-                        className="text-[11px] font-bold text-slate-500 hover:text-slate-700 cursor-pointer"
+                        className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 hover:text-emerald-950 bg-white border border-emerald-200 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
                       >
-                        Cancel
+                        <Pencil className="w-3 h-3" />
+                        <span>Edit Profile / Address</span>
                       </button>
-                    )}
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="profile-edit-name"
-                      className="block text-[11px] font-bold text-slate-700 mb-1"
-                    >
-                      Full Name (আপনার নাম) <span className="text-rose-500">*</span>
-                    </label>
-                    <input
-                      id="profile-edit-name"
-                      type="text"
-                      required
-                      maxLength={120}
-                      value={editName}
-                      onChange={(e) => setEditName(e.target.value)}
-                      className="w-full px-3 py-2 bg-white border border-emerald-200 rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:border-emerald-600"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="profile-edit-phone"
-                      className="block text-[11px] font-bold text-slate-700 mb-1"
-                    >
-                      Mobile Number (মোবাইল নম্বর)
-                    </label>
-                    <input
-                      id="profile-edit-phone"
-                      type="tel"
-                      maxLength={40}
-                      value={editPhone}
-                      onChange={(e) => setEditPhone(e.target.value)}
-                      placeholder="e.g. 017XX-XXXXXX"
-                      className="w-full px-3 py-2 bg-white border border-emerald-200 rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:border-emerald-600"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <div>
-                      <label
-                        htmlFor="profile-edit-district"
-                        className="block text-[11px] font-bold text-slate-700 mb-1"
-                      >
-                        District &amp; Thana (জেলা / থানা)
-                      </label>
-                      <select
-                        id="profile-edit-district"
-                        value={editDistrict}
-                        onChange={(e) => setEditDistrict(e.target.value)}
-                        className="w-full px-2.5 py-2 bg-white border border-emerald-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:border-emerald-600 cursor-pointer"
-                      >
-                        {CUSTOMER_DISTRICTS.map((dist) => (
-                          <option key={dist} value={dist}>
-                            {dist}
-                          </option>
-                        ))}
-                      </select>
                     </div>
 
-                    <div>
-                      <label
-                        htmlFor="profile-edit-union"
-                        className="block text-[11px] font-bold text-slate-700 mb-1"
-                      >
-                        Union / Area (ইউনিয়ন / এলাকা)
-                      </label>
-                      <select
-                        id="profile-edit-union"
-                        value={editUnion}
-                        onChange={(e) => setEditUnion(e.target.value)}
-                        className="w-full px-2.5 py-2 bg-white border border-emerald-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:border-emerald-600 cursor-pointer"
-                      >
-                        {PAIKGACHA_UNIONS.map((u) => (
-                          <option key={u} value={u}>
-                            {u}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="profile-edit-address"
-                      className="block text-[11px] font-bold text-slate-700 mb-1"
-                    >
-                      Delivery Address (গ্রাম / রোড / বাড়ি / ল্যান্ডমার্ক)
-                    </label>
-                    <textarea
-                      id="profile-edit-address"
-                      rows={2}
-                      maxLength={500}
-                      value={editAddress}
-                      onChange={(e) => setEditAddress(e.target.value)}
-                      placeholder="House, road, village or landmark for faster checkout..."
-                      className="w-full px-3 py-2 bg-white border border-emerald-200 rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:border-emerald-600"
-                    />
-                  </div>
-
-                  <button
-                    id="customer-save-profile-btn"
-                    type="submit"
-                    disabled={isSavingProfile}
-                    className="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors disabled:opacity-60 cursor-pointer"
-                  >
-                    {isSavingProfile ? (
-                      <>
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        <span>Saving to Your Account...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Save className="w-3.5 h-3.5" />
-                        <span>Save Profile &amp; Address</span>
-                      </>
-                    )}
-                  </button>
-                </form>
-              ) : (
-                <div className="pt-2.5 border-t border-emerald-200/60 text-xs text-slate-700 space-y-1.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800">
-                      Private Saved Delivery Profile
-                    </span>
-                    <button
-                      id="customer-edit-profile-btn"
-                      type="button"
-                      onClick={() => {
-                        setProfileFeedback(null);
-                        setProfileError(null);
-                        setIsEditingProfile(true);
-                      }}
-                      className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 hover:text-emerald-950 bg-white border border-emerald-200 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
-                    >
-                      <Pencil className="w-3 h-3" />
-                      <span>Edit Profile / Address</span>
-                    </button>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <Phone className="w-3.5 h-3.5 text-emerald-700 flex-shrink-0" />
-                    <span>{user.phone || 'No mobile number saved yet'}</span>
-                  </div>
-                  {user.email && (
                     <div className="flex items-center gap-2">
-                      <Mail className="w-3.5 h-3.5 text-emerald-700 flex-shrink-0" />
-                      <span className="truncate">{user.email}</span>
+                      <Phone className="w-3.5 h-3.5 text-emerald-700 flex-shrink-0" />
+                      <span>{user.phone || 'No mobile number saved yet'}</span>
                     </div>
-                  )}
-                  <div className="flex items-start gap-2">
-                    <MapPin className="w-3.5 h-3.5 text-emerald-700 mt-0.5 flex-shrink-0" />
-                    <span>
-                      {user.address
-                        ? `${user.address}, ${user.unionArea}${
-                            user.districtThana ? `, ${user.districtThana}` : ''
-                          }`
-                        : 'No delivery address saved yet — click Edit to save for faster checkout.'}
-                    </span>
+                    {user.email && (
+                      <div className="flex items-center gap-2">
+                        <Mail className="w-3.5 h-3.5 text-emerald-700 flex-shrink-0" />
+                        <span className="truncate">{user.email}</span>
+                      </div>
+                    )}
+                    <div className="flex items-start gap-2">
+                      <MapPin className="w-3.5 h-3.5 text-emerald-700 mt-0.5 flex-shrink-0" />
+                      <span>
+                        {user.address
+                          ? `${user.address}, ${user.unionArea}${
+                              user.districtThana ? `, ${user.districtThana}` : ''
+                            }`
+                          : 'No delivery address saved yet — click Edit to save for faster checkout.'}
+                      </span>
+                    </div>
                   </div>
-                </div>
-              )}
-            </div>
-
-            {/* Per-Account Order History */}
-            <div>
-              <div className="flex items-center justify-between mb-2.5">
-                <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-                  <Package className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>Your Orders ({accountOrders.length})</span>
-                </h4>
-                {accountOrders.length > 0 && (
-                  <span className="text-[11px] font-semibold text-emerald-700">Account Only</span>
                 )}
               </div>
-
-              {accountOrders.length === 0 ? (
-                <div className="text-center py-5 px-4 bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-xs text-slate-500">
-                  <Package className="w-6 h-6 text-slate-300 mx-auto mb-1" />
-                  <span>No orders placed under this account yet.</span>
-                </div>
-              ) : (
-                <div className="space-y-2.5 max-h-52 overflow-y-auto pr-1">
-                  {accountOrders.map((o) => (
-                    <div
-                      key={o.orderId}
-                      className="p-3 bg-slate-50 hover:bg-slate-100/80 rounded-2xl border border-slate-200 text-xs space-y-1.5 transition-colors"
-                    >
-                      <div className="flex justify-between items-center font-bold text-slate-900">
-                        <span className="font-mono text-emerald-800">{o.orderId}</span>
-                        <span className="text-emerald-700 font-extrabold text-sm">৳{o.total}</span>
-                      </div>
-                      <div className="flex justify-between items-center text-slate-500 text-[11px]">
-                        <span>{o.createdAt}</span>
-                        <div className="flex items-center gap-1.5">
-                          <span className="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold text-[10px]">
-                            {o.status}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => setSelectedOrderToPrint(o)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 rounded-lg text-[10px] font-bold transition-colors cursor-pointer"
-                            title="Print or Download PDF Invoice"
-                          >
-                            <FileText className="w-3 h-3 text-emerald-700" />
-                            <span>PDF / Print</span>
-                          </button>
-                        </div>
-                      </div>
-                      <div className="text-[11px] text-slate-600 truncate pt-1 border-t border-slate-200/60">
-                        {o.items.map((it) => `${it.product.title} (${it.quantity}x)`).join(', ')}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
+            )}
 
             <button
               onClick={onClose}
@@ -1237,13 +1259,23 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         )}
       </div>
 
-      {/* Invoice Modal for reprinting past orders */}
-      {selectedOrderToPrint && (
+      {/* Live Order Detail & Tracking Modal */}
+      {selectedDetailOrder && (
+        <CustomerOrderDetailModal
+          order={selectedDetailOrder}
+          isLiveTracking={user?.authProvider === 'google' && ordersSyncState === 'live'}
+          onClose={() => setSelectedDetailOrderId(null)}
+          onViewInvoice={(order) => setSelectedInvoiceOrderId(order.orderId)}
+        />
+      )}
+
+      {/* Official Invoice View / Print / PDF Modal */}
+      {selectedInvoiceOrder && (
         <InvoiceModal
-          isOpen={Boolean(selectedOrderToPrint)}
-          onClose={() => setSelectedOrderToPrint(null)}
-          order={selectedOrderToPrint}
-          autoPrint={true}
+          isOpen={Boolean(selectedInvoiceOrder)}
+          onClose={() => setSelectedInvoiceOrderId(null)}
+          order={selectedInvoiceOrder}
+          autoPrint={false}
         />
       )}
     </div>

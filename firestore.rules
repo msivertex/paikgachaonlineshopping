@@ -272,14 +272,16 @@ service cloud.firestore {
     // ===============================================================
 
     match /orders/{orderId} {
-      // Customer PII is readable strictly by authorized admins (or owning creator on single get)
+      // Authorized admins can read/list all orders; signed-in customers can read/list strictly their own orders
       allow get: if isAdmin() ||
         (isAuthenticated() && resource.data.createdByUid == request.auth.uid);
-      allow list: if isAdmin();
+      allow list: if isAdmin() ||
+        (isAuthenticated() && resource.data.createdByUid == request.auth.uid);
 
-      // Authenticated users (including admins) may persist their own placed order
+      // Authenticated users (including admins) may persist their own placed POS- order
       allow create: if isAuthenticated() &&
         isValidId(orderId) &&
+        orderId.matches('^POS-[A-Za-z0-9_-]+$') &&
         isValidOrder(request.resource.data) &&
         request.resource.data.orderId == orderId &&
         request.resource.data.createdByUid == request.auth.uid &&

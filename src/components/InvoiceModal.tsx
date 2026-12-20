@@ -94,7 +94,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
   return (
     <div
       id="invoice-modal-overlay"
-      className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 print:p-0 print:bg-white print:static print:overflow-visible"
+      className="fixed inset-0 z-[70] overflow-y-auto bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 print:p-0 print:bg-white print:static print:overflow-visible"
       role="dialog"
       aria-modal="true"
     >

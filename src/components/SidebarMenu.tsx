@@ -123,6 +123,8 @@ interface SidebarMenuProps {
   onSearchChange: (query: string) => void;
   user: UserProfile | null;
   onOpenAuth: () => void;
+  onOpenMyOrders?: () => void;
+  customerOrderCount?: number;
   onQuickViewProduct: (product: Product) => void;
   onOpenAboutUs?: () => void;
   onOpenAdmin?: () => void;
@@ -139,6 +141,8 @@ export const SidebarMenu: React.FC<SidebarMenuProps> = ({
   onSearchChange,
   user,
   onOpenAuth,
+  onOpenMyOrders,
+  customerOrderCount = 0,
   onQuickViewProduct,
   onOpenAboutUs,
   onOpenAdmin,
@@ -518,6 +522,41 @@ export const SidebarMenu: React.FC<SidebarMenuProps> = ({
                     </p>
                   </div>
                 </div>
+              </button>
+            )}
+
+            {/* Customer My Orders & Live Tracking Entry */}
+            {onOpenMyOrders && (
+              <button
+                id="sidebar-my-orders-btn"
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenMyOrders();
+                }}
+                className="w-full p-3 rounded-2xl bg-emerald-50/80 hover:bg-emerald-100/80 text-emerald-950 border border-emerald-200 hover:border-emerald-400 transition-colors flex items-center justify-between cursor-pointer"
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-8 h-8 rounded-xl bg-emerald-700 text-white flex items-center justify-center flex-shrink-0">
+                    <Package className="w-4 h-4" />
+                  </div>
+                  <div className="text-left min-w-0">
+                    <p className="text-xs font-bold flex items-center gap-1.5">
+                      <span>My Orders &amp; Tracking</span>
+                      {user && (
+                        <span className="px-1.5 py-0.2 rounded-full bg-emerald-700 text-white text-[10px] font-extrabold">
+                          {customerOrderCount}
+                        </span>
+                      )}
+                    </p>
+                    <p className="text-[10px] text-emerald-800/80 truncate">
+                      {user
+                        ? 'Live POS- order status & PDF invoice'
+                        : 'Sign in to view & track your own orders'}
+                    </p>
+                  </div>
+                </div>
+                <ArrowRight className="w-3.5 h-3.5 text-emerald-700 flex-shrink-0" />
               </button>
             )}
 

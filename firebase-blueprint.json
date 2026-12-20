@@ -347,7 +347,7 @@
       "schema": {
         "$ref": "#/entities/Order"
       },
-      "description": "Customer order documents readable and manageable strictly by authorized admins."
+      "description": "Customer order documents with POS- order IDs; manageable by authorized admins and readable/listable strictly by the owning signed-in customer (createdByUid == request.auth.uid) for real-time order tracking."
     },
     "/products/{productId}": {
       "schema": {

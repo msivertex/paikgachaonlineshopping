@@ -315,24 +315,52 @@ export function filterOrdersForCustomer(
 ): OrderDetails[] {
   if (!user) return [];
   const userKey = user.accountKey || (user.uid ? buildGoogleAccountKey(user.uid) : '');
-  const userEmail = user.email.trim().toLowerCase();
-  const userPhoneDigits = user.phone.replace(/\D/g, '');
 
   return orders.filter((order) => {
+    if (user.uid) {
+      if (order.customerUid) {
+        return order.customerUid === user.uid;
+      }
+      if (order.customerAccountKey) {
+        return order.customerAccountKey === buildGoogleAccountKey(user.uid);
+      }
+      return false;
+    }
+
     if (userKey && order.customerAccountKey) {
       return order.customerAccountKey === userKey;
     }
-    if (user.uid && order.customerUid) {
-      return order.customerUid === user.uid;
-    }
-    const orderEmail = (order.email || '').trim().toLowerCase();
-    if (userEmail && orderEmail && userEmail === orderEmail) {
-      return true;
-    }
-    const orderPhoneDigits = (order.phone || '').replace(/\D/g, '');
-    if (userPhoneDigits.length >= 8 && orderPhoneDigits && userPhoneDigits === orderPhoneDigits) {
-      return true;
-    }
+
     return false;
+  });
+}
+
+/**
+ * Merges real-time cloud orders (from Firestore) with same-device local orders strictly for
+ * the signed-in customer. Cloud order records always take precedence so live admin status
+ * updates reflect immediately.
+ */
+export function mergeCustomerOrders(
+  cloudOrders: OrderDetails[],
+  localOrders: OrderDetails[],
+  user: UserProfile | null
+): OrderDetails[] {
+  if (!user) return [];
+
+  const ownLocal = filterOrdersForCustomer(localOrders, user);
+  const ownCloud = filterOrdersForCustomer(cloudOrders, user);
+
+  const byOrderId = new Map<string, OrderDetails>();
+  for (const localOrder of ownLocal) {
+    byOrderId.set(localOrder.orderId, localOrder);
+  }
+  for (const cloudOrder of ownCloud) {
+    byOrderId.set(cloudOrder.orderId, cloudOrder);
+  }
+
+  return Array.from(byOrderId.values()).sort((a, b) => {
+    const timeA = a.createdAtIso ? Date.parse(a.createdAtIso) : 0;
+    const timeB = b.createdAtIso ? Date.parse(b.createdAtIso) : 0;
+    return timeB - timeA;
   });
 }

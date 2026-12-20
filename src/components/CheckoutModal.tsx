@@ -29,6 +29,7 @@ import {
   isValidEmailAddress,
   sendOrderConfirmationEmail,
 } from '../utils/emailjsService';
+import { generatePosOrderId } from '../utils/firestoreOrders';
 
 interface CheckoutModalProps {
   isOpen: boolean;
@@ -38,6 +39,7 @@ interface CheckoutModalProps {
   deliveryFee: number;
   user?: UserProfile | null;
   onOpenAuth?: () => void;
+  onOpenMyOrders?: () => void;
   onOrderPlaced: (order: OrderDetails) => void;
 }
 
@@ -49,6 +51,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   deliveryFee,
   user,
   onOpenAuth,
+  onOpenMyOrders,
   onOrderPlaced,
 }) => {
   const [customerName, setCustomerName] = useState(user?.name || '');
@@ -138,7 +141,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     const fullAddress = `${address.trim()}, ${unionArea}, ${districtThana}${deliveryNote.trim() ? ` [Note: ${deliveryNote.trim()}]` : ''}`;
 
     const newOrder: OrderDetails = {
-      orderId: `POS-${Math.floor(100000 + Math.random() * 900000)}`,
+      orderId: generatePosOrderId(),
       customerName: customerName.trim(),
       phone: phone.trim(),
       email: email.trim() || undefined,
@@ -401,6 +404,21 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   <Printer className="w-3.5 h-3.5 text-slate-700" />
                   <span>Print</span>
                 </button>
+
+                {user && onOpenMyOrders && (
+                  <button
+                    id="order-summary-track-my-orders-btn"
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onOpenMyOrders();
+                    }}
+                    className="py-3 px-3.5 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors shadow-xs active:scale-98 cursor-pointer"
+                  >
+                    <Truck className="w-3.5 h-3.5" />
+                    <span>Track in My Orders</span>
+                  </button>
+                )}
 
                 <button
                   type="button"

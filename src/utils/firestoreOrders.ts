@@ -5,11 +5,13 @@ import {
   getDocFromServer,
   getDocs,
   limit,
+  onSnapshot,
   orderBy,
   query,
   serverTimestamp,
   setDoc,
   updateDoc,
+  where,
 } from 'firebase/firestore';
 import type { User } from 'firebase/auth';
 import firebaseConfig from '../../firebase-applet-config.json';
@@ -97,6 +99,20 @@ export async function recordAdminLogin(user: User): Promise<void> {
   }
 }
 
+export function generatePosOrderId(): string {
+  const randomSix = Math.floor(100000 + Math.random() * 900000);
+  return `POS-${randomSix}`;
+}
+
+export function ensurePosOrderId(rawOrderId: string): string {
+  const trimmed = rawOrderId.trim();
+  if (/^POS-[A-Za-z0-9_-]+$/.test(trimmed)) {
+    return trimmed;
+  }
+  const cleaned = trimmed.replace(/^POS-/i, '').replace(/[^A-Za-z0-9_-]/g, '');
+  return cleaned ? `POS-${cleaned}` : generatePosOrderId();
+}
+
 export async function syncOrderToFirestore(order: OrderDetails): Promise<void> {
   const currentUser = auth.currentUser;
   if (!currentUser) {
@@ -104,11 +120,12 @@ export async function syncOrderToFirestore(order: OrderDetails): Promise<void> {
     return;
   }
 
-  const path = `orders/${order.orderId}`;
+  const posOrderId = ensurePosOrderId(order.orderId);
+  const path = `orders/${posOrderId}`;
   try {
-    const orderRef = doc(db, 'orders', order.orderId);
+    const orderRef = doc(db, 'orders', posOrderId);
     const payload: Record<string, unknown> = {
-      orderId: order.orderId,
+      orderId: posOrderId,
       createdByUid: currentUser.uid,
       customerName: order.customerName.slice(0, 120),
       phone: order.phone.slice(0, 40),
@@ -155,6 +172,85 @@ export async function syncOrderToFirestore(order: OrderDetails): Promise<void> {
   }
 }
 
+function mapFirestoreDocToOrderDetails(
+  docId: string,
+  data: Record<string, unknown>,
+  productById: Map<string, Product>
+): OrderDetails {
+  const rawItems = Array.isArray(data.items) ? data.items : [];
+  const mappedItems = rawItems.map((raw: Record<string, unknown>) => {
+    const matchedProduct =
+      typeof raw.productId === 'string' ? productById.get(raw.productId) : undefined;
+    return {
+      product: matchedProduct || {
+        id: String(raw.productId || 'unknown'),
+        title: String(raw.title || 'Product'),
+        banglaTitle: String(raw.title || 'Product'),
+        category: 'sundarbans-honey' as const,
+        categoryName: String(raw.category || 'Catalog'),
+        price: Number(raw.unitPrice) || 0,
+        rating: 5,
+        reviewsCount: 0,
+        image: String(raw.image || ''),
+        unit: String(raw.unit || 'Standard'),
+        inStock: true,
+        stockCount: 0,
+        description: '',
+        features: [],
+        origin: 'Paikgacha, Khulna',
+        shelfLife: '',
+        packaging: '',
+        shippingSpecs: '',
+      },
+      quantity: Number(raw.quantity) || 1,
+      selectedOption: typeof raw.selectedOption === 'string' ? raw.selectedOption : undefined,
+      unitPrice: Number(raw.unitPrice) || matchedProduct?.price || 0,
+    };
+  });
+
+  const ownerUid = typeof data.createdByUid === 'string' && data.createdByUid.trim()
+    ? data.createdByUid.trim()
+    : undefined;
+
+  return {
+    orderId: String(data.orderId || docId),
+    customerName: String(data.customerName || ''),
+    phone: String(data.phone || ''),
+    email: typeof data.email === 'string' ? data.email : undefined,
+    unionArea: String(data.unionArea || ''),
+    address: String(data.address || ''),
+    paymentMethod:
+      data.paymentMethod === 'bkash' ||
+      data.paymentMethod === 'nagad' ||
+      data.paymentMethod === 'rocket'
+        ? data.paymentMethod
+        : 'cod',
+    courierService:
+      typeof data.courierService === 'string' ? data.courierService : undefined,
+    deliveryNote: typeof data.deliveryNote === 'string' ? data.deliveryNote : undefined,
+    items: mappedItems,
+    subtotal: Number(data.subtotal) || 0,
+    deliveryFee: Number(data.deliveryFee) || 0,
+    discount: Number(data.discount) || 0,
+    total: Number(data.total) || 0,
+    status:
+      data.status === 'Pending' ||
+      data.status === 'Confirmed' ||
+      data.status === 'Packed' ||
+      data.status === 'Shipped' ||
+      data.status === 'Delivered' ||
+      data.status === 'Cancelled' ||
+      data.status === 'Returned' ||
+      data.status === 'Dispatched'
+        ? data.status
+        : 'Pending',
+    createdAt: String(data.createdAtDisplay || data.createdAtIso || ''),
+    createdAtIso: typeof data.createdAtIso === 'string' ? data.createdAtIso : undefined,
+    customerUid: ownerUid,
+    customerAccountKey: ownerUid ? `uid:${ownerUid}` : undefined,
+  };
+}
+
 export async function fetchAdminOrders(
   user: User,
   catalogProducts: Product[]
@@ -173,78 +269,67 @@ export async function fetchAdminOrders(
     const snapshot = await getDocs(ordersQuery);
     const productById = new Map(catalogProducts.map((p) => [p.id, p]));
 
-    return snapshot.docs.map((docSnap) => {
-      const data = docSnap.data();
-      const rawItems = Array.isArray(data.items) ? data.items : [];
-      const mappedItems = rawItems.map((raw: Record<string, unknown>) => {
-        const matchedProduct =
-          typeof raw.productId === 'string' ? productById.get(raw.productId) : undefined;
-        return {
-          product: matchedProduct || {
-            id: String(raw.productId || 'unknown'),
-            title: String(raw.title || 'Product'),
-            banglaTitle: String(raw.title || 'Product'),
-            category: 'sundarbans-honey' as const,
-            categoryName: String(raw.category || 'Catalog'),
-            price: Number(raw.unitPrice) || 0,
-            rating: 5,
-            reviewsCount: 0,
-            image: String(raw.image || ''),
-            unit: String(raw.unit || 'Standard'),
-            inStock: true,
-            stockCount: 0,
-            description: '',
-            features: [],
-            origin: 'Paikgacha, Khulna',
-            shelfLife: '',
-            packaging: '',
-            shippingSpecs: '',
-          },
-          quantity: Number(raw.quantity) || 1,
-          selectedOption: typeof raw.selectedOption === 'string' ? raw.selectedOption : undefined,
-          unitPrice: Number(raw.unitPrice) || matchedProduct?.price || 0,
-        };
-      });
-
-      return {
-        orderId: String(data.orderId || docSnap.id),
-        customerName: String(data.customerName || ''),
-        phone: String(data.phone || ''),
-        email: typeof data.email === 'string' ? data.email : undefined,
-        unionArea: String(data.unionArea || ''),
-        address: String(data.address || ''),
-        paymentMethod:
-          data.paymentMethod === 'bkash' ||
-          data.paymentMethod === 'nagad' ||
-          data.paymentMethod === 'rocket'
-            ? data.paymentMethod
-            : 'cod',
-        courierService:
-          typeof data.courierService === 'string' ? data.courierService : undefined,
-        deliveryNote: typeof data.deliveryNote === 'string' ? data.deliveryNote : undefined,
-        items: mappedItems,
-        subtotal: Number(data.subtotal) || 0,
-        deliveryFee: Number(data.deliveryFee) || 0,
-        discount: Number(data.discount) || 0,
-        total: Number(data.total) || 0,
-        status:
-          data.status === 'Pending' ||
-          data.status === 'Confirmed' ||
-          data.status === 'Packed' ||
-          data.status === 'Shipped' ||
-          data.status === 'Delivered' ||
-          data.status === 'Cancelled' ||
-          data.status === 'Returned' ||
-          data.status === 'Dispatched'
-            ? data.status
-            : 'Pending',
-        createdAt: String(data.createdAtDisplay || data.createdAtIso || ''),
-        createdAtIso: typeof data.createdAtIso === 'string' ? data.createdAtIso : undefined,
-      };
-    });
+    return snapshot.docs.map((docSnap) =>
+      mapFirestoreDocToOrderDetails(docSnap.id, docSnap.data() as Record<string, unknown>, productById)
+    );
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, path);
   }
+}
+
+/**
+ * Real-time Firestore listener scoped strictly to the signed-in customer's own UID.
+ * Admin status changes in Firestore propagate immediately to the customer's My Orders UI.
+ */
+export function subscribeToCustomerOrders(
+  firebaseUser: User,
+  getCatalogProducts: () => Product[],
+  onOrders: (orders: OrderDetails[]) => void,
+  onSyncState?: (state: 'live' | 'error') => void
+): () => void {
+  if (!firebaseUser?.uid) {
+    onOrders([]);
+    return () => {};
+  }
+
+  const customerUid = firebaseUser.uid;
+  const customerOrdersQuery = query(
+    collection(db, 'orders'),
+    where('createdByUid', '==', customerUid),
+    limit(50)
+  );
+
+  return onSnapshot(
+    customerOrdersQuery,
+    (snapshot) => {
+      const productById = new Map(getCatalogProducts().map((p) => [p.id, p]));
+      const mapped = snapshot.docs
+        .map((docSnap) =>
+          mapFirestoreDocToOrderDetails(
+            docSnap.id,
+            docSnap.data() as Record<string, unknown>,
+            productById
+          )
+        )
+        .filter((order) => order.customerUid === customerUid)
+        .sort((a, b) => {
+          const timeA = a.createdAtIso ? Date.parse(a.createdAtIso) : 0;
+          const timeB = b.createdAtIso ? Date.parse(b.createdAtIso) : 0;
+          return timeB - timeA;
+        });
+
+      onOrders(mapped);
+      onSyncState?.('live');
+    },
+    (error) => {
+      onSyncState?.('error');
+      try {
+        handleFirestoreError(error, OperationType.LIST, `orders?createdByUid=${customerUid}`);
+      } catch {
+        // Logged via structured Firestore error handler; keep UI responsive
+      }
+    }
+  );
 }
 
 export async function updateAdminOrderStatus(

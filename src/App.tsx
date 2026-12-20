@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { onAuthStateChanged, type User as FirebaseAuthUser } from 'firebase/auth';
 import { Category, CategoryId, Product, CartItem, OrderDetails, OrderStatus, UserProfile } from './types';
 import { CATEGORIES, PRODUCTS } from './data/products';
@@ -17,7 +17,10 @@ import { TrustPolicyPage, type TrustPageId } from './components/TrustPolicyPage'
 import { MessageSquare, ArrowUp } from 'lucide-react';
 import { getOptionPrice } from './utils/pricing';
 import { loadCartItems, saveCartItems } from './utils/cartStorage';
-import { syncOrderToFirestore } from './utils/firestoreOrders';
+import {
+  subscribeToCustomerOrders,
+  syncOrderToFirestore,
+} from './utils/firestoreOrders';
 import {
   attachLiveCategoryCounts,
   fetchLiveCatalog,
@@ -28,6 +31,7 @@ import {
 } from './utils/supabaseProducts';
 import {
   loadGoogleCustomerProfile,
+  mergeCustomerOrders,
   restoreActiveCustomerProfile,
   signOutCustomerSession,
 } from './utils/customerAccounts';
@@ -113,16 +117,27 @@ export default function App() {
   );
   const [realtimeSyncMode, setRealtimeSyncMode] = useState<RealtimeSyncMode>('connecting');
   const catalogCategoriesRef = useRef<Category[]>(catalogCategories);
+  const catalogProductsRef = useRef<Product[]>(catalogProducts);
 
   useEffect(() => {
     catalogCategoriesRef.current = catalogCategories;
   }, [catalogCategories]);
+
+  useEffect(() => {
+    catalogProductsRef.current = catalogProducts;
+  }, [catalogProducts]);
 
   // Authorized Admin session detection for Storefront Admin Edit Mode (strictly hidden for normal visitors)
   const [firebaseAuthUser, setFirebaseAuthUser] = useState<FirebaseAuthUser | null>(
     auth.currentUser
   );
   const signedInAdmin = isAuthorizedAdminUser(firebaseAuthUser) ? firebaseAuthUser : null;
+
+  // Real-time cloud orders strictly for the signed-in customer (zero cross-account leakage)
+  const [customerCloudOrders, setCustomerCloudOrders] = useState<OrderDetails[]>([]);
+  const [customerOrdersSyncState, setCustomerOrdersSyncState] = useState<
+    'connecting' | 'live' | 'local' | 'error'
+  >('local');
 
   // Storefront Admin Edit Mode modal states (only rendered when signedInAdmin is present)
   const [isStorefrontProductModalOpen, setIsStorefrontProductModalOpen] = useState(false);
@@ -134,6 +149,7 @@ export default function App() {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const [authInitialSection, setAuthInitialSection] = useState<'orders' | 'profile'>('orders');
   const [isAboutUsOpen, setIsAboutUsOpen] = useState(false);
   const [appliedDiscount, setAppliedDiscount] = useState(0);
   const [deliveryFee, setDeliveryFee] = useState(40);
@@ -166,11 +182,43 @@ export default function App() {
           });
       } else {
         // If previous customer session was Google-backed, clear it cleanly on sign-out
+        setCustomerCloudOrders([]);
         setUser((prev) => (prev?.authProvider === 'google' ? null : prev));
       }
     });
     return () => unsubscribe();
   }, []);
+
+  // Real-time Firestore My Orders listener: strictly scoped to the signed-in Google customer's UID
+  useEffect(() => {
+    if (!firebaseAuthUser || !user || user.authProvider !== 'google' || user.uid !== firebaseAuthUser.uid) {
+      setCustomerCloudOrders([]);
+      setCustomerOrdersSyncState(user ? 'local' : 'local');
+      return;
+    }
+
+    setCustomerOrdersSyncState('connecting');
+    const unsubscribeOrders = subscribeToCustomerOrders(
+      firebaseAuthUser,
+      () => catalogProductsRef.current,
+      (liveOrders) => {
+        setCustomerCloudOrders(liveOrders);
+      },
+      (syncState) => {
+        setCustomerOrdersSyncState(syncState);
+      }
+    );
+
+    return () => {
+      unsubscribeOrders();
+    };
+  }, [firebaseAuthUser, user?.authProvider, user?.uid]);
+
+  // Strictly isolated list of ONLY the signed-in customer's own orders (empty for guests)
+  const customerOrders = useMemo(
+    () => mergeCustomerOrders(customerCloudOrders, orders, user),
+    [customerCloudOrders, orders, user]
+  );
 
   const handleProductSaved = useCallback((savedProduct: Product) => {
     setCatalogProducts((prevProducts) => {
@@ -240,11 +288,20 @@ export default function App() {
     saveCartItems(cartItems);
   }, [cartItems]);
 
-  // Keep cart synced if modified in another tab
+  // Keep cart and local orders synced if modified in another tab
   useEffect(() => {
     const handleStorage = (event: StorageEvent) => {
       if (event.key === 'pos_cart_items') {
         setCartItems(loadCartItems());
+      } else if (event.key === 'pos_orders') {
+        try {
+          const parsed = event.newValue ? JSON.parse(event.newValue) : [];
+          if (Array.isArray(parsed)) {
+            setOrders(parsed as OrderDetails[]);
+          }
+        } catch {
+          // ignore corrupted storage event
+        }
       }
     };
     window.addEventListener('storage', handleStorage);
@@ -254,8 +311,19 @@ export default function App() {
   // Customer profiles are persisted strictly per-account inside utils/customerAccounts.ts
   const handleCustomerLogout = useCallback(async () => {
     await signOutCustomerSession(user);
+    setCustomerCloudOrders([]);
     setUser(null);
   }, [user]);
+
+  const handleOpenAccountProfile = useCallback(() => {
+    setAuthInitialSection('profile');
+    setIsAuthOpen(true);
+  }, []);
+
+  const handleOpenMyOrders = useCallback(() => {
+    setAuthInitialSection('orders');
+    setIsAuthOpen(true);
+  }, []);
 
   useEffect(() => {
     try {
@@ -265,12 +333,18 @@ export default function App() {
     }
   }, [orders]);
 
-  // Sync admin & trust policy routes on hash or browser history navigation
+  // Sync admin, trust policy & my-orders routes on hash or browser history navigation
   useEffect(() => {
     const syncRoute = () => {
       setAdminRoute(resolveAdminRoute());
       setTrustPage(resolveTrustPageRoute());
+      const hash = window.location.hash.toLowerCase().replace(/\/+$/, '');
+      if (hash === '#/my-orders' || hash === '#/orders') {
+        setAuthInitialSection('orders');
+        setIsAuthOpen(true);
+      }
     };
+    syncRoute();
     window.addEventListener('hashchange', syncRoute);
     window.addEventListener('popstate', syncRoute);
     return () => {
@@ -510,7 +584,9 @@ export default function App() {
         }}
         cartCount={totalCartCount}
         onOpenCart={() => setIsCartOpen(true)}
-        onOpenAuth={() => setIsAuthOpen(true)}
+        onOpenAuth={handleOpenAccountProfile}
+        onOpenMyOrders={handleOpenMyOrders}
+        customerOrderCount={customerOrders.length}
         user={user}
         onQuickViewProduct={(prod) => setQuickViewProduct(prod)}
         onOpenAboutUs={() => setIsAboutUsOpen(true)}
@@ -658,12 +734,16 @@ export default function App() {
         user={user}
         onOpenAuth={() => {
           setIsCheckoutOpen(false);
-          setIsAuthOpen(true);
+          handleOpenAccountProfile();
+        }}
+        onOpenMyOrders={() => {
+          setIsCheckoutOpen(false);
+          handleOpenMyOrders();
         }}
         onOrderPlaced={handleOrderPlaced}
       />
 
-      {/* Auth / Account Modal */}
+      {/* Auth / Account & Live My Orders Modal */}
       <AuthModal
         isOpen={isAuthOpen}
         onClose={() => setIsAuthOpen(false)}
@@ -677,7 +757,9 @@ export default function App() {
           setUser(updatedProfile);
         }}
         onLogout={handleCustomerLogout}
-        orders={orders}
+        orders={customerOrders}
+        ordersSyncState={customerOrdersSyncState}
+        initialSection={authInitialSection}
       />
 
       {/* Floating WhatsApp Quick Chat & Order Button */}
