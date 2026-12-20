@@ -3,6 +3,7 @@ import type { User } from 'firebase/auth';
 import { Trash2, AlertTriangle, X, Loader2, AlertCircle } from 'lucide-react';
 import { Product } from '../types';
 import { deleteCatalogProduct } from '../utils/firestoreCatalog';
+import { handleProductImageError, resolveProductImageUrl } from '../utils/productImages';
 
 interface AdminDeleteConfirmModalProps {
   product: Product | null;
@@ -76,9 +77,10 @@ export const AdminDeleteConfirmModal: React.FC<AdminDeleteConfirmModalProps> = (
         <div className="p-5 space-y-4">
           <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
             <img
-              src={product.image}
+              src={resolveProductImageUrl(product.image, product)}
               alt={product.title}
               referrerPolicy="no-referrer"
+              onError={(e) => handleProductImageError(e, product)}
               className="w-12 h-12 rounded-lg object-cover border border-slate-200 flex-shrink-0"
             />
             <div className="min-w-0">

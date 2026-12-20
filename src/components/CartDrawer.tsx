@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { CartItem } from '../types';
 import { getCartItemUnitPrice } from '../utils/pricing';
+import { handleProductImageError, resolveProductImageUrl } from '../utils/productImages';
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -110,9 +111,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 >
                   {/* Product Thumbnail */}
                   <img
-                    src={item.product.image}
+                    src={resolveProductImageUrl(item.product.image, item.product)}
                     alt={item.product.title}
                     referrerPolicy="no-referrer"
+                    onError={(e) => handleProductImageError(e, item.product)}
                     className="w-16 h-16 rounded-xl object-cover bg-slate-100 border border-slate-200 flex-shrink-0"
                   />
 

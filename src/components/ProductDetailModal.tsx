@@ -16,6 +16,11 @@ import {
 } from 'lucide-react';
 import { Product } from '../types';
 import { getOptionPrice } from '../utils/pricing';
+import {
+  handleProductImageError,
+  resolveProductGalleryUrls,
+  resolveProductImageUrl,
+} from '../utils/productImages';
 
 interface ProductDetailModalProps {
   product: Product | null;
@@ -39,17 +44,15 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
     if (product) {
       setQuantity(1);
       setSelectedOption(product.weightOrSizeOptions?.[0] || '');
-      setActiveImage(product.image);
+      setActiveImage(resolveProductImageUrl(product.image, product));
       setIsAdded(false);
     }
   }, [product]);
 
   if (!product) return null;
 
-  const galleryImages = Array.from(
-    new Set([product.image, ...(product.gallery || [])].filter(Boolean))
-  );
-  const displayImage = activeImage || product.image;
+  const galleryImages = resolveProductGalleryUrls(product.gallery, product.image, product);
+  const displayImage = resolveProductImageUrl(activeImage || product.image, product);
 
   const activeOption = selectedOption || product.weightOrSizeOptions?.[0] || '';
   const activePrice = getOptionPrice(product, activeOption);
@@ -87,6 +90,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               alt={product.title}
               referrerPolicy="no-referrer"
               loading="eager"
+              onError={(e) => handleProductImageError(e, product)}
               className="w-full h-full md:absolute md:inset-0 object-cover block"
             />
             {/* Overlay badges */}
@@ -121,6 +125,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                         src={imgUrl}
                         alt={`${product.title} view ${idx + 1}`}
                         referrerPolicy="no-referrer"
+                        onError={(e) => handleProductImageError(e, product)}
                         className="w-full h-full object-cover"
                       />
                     </button>

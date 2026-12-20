@@ -22,6 +22,7 @@ import { OrderDetails, OrderStatus } from '../types';
 import { getCartItemUnitPrice } from '../utils/pricing';
 import { downloadInvoicePdf } from '../utils/pdfGenerator';
 import { triggerPrintInvoice } from '../utils/printHelper';
+import { handleProductImageError, resolveProductImageUrl } from '../utils/productImages';
 
 const PRIMARY_STATUS_FLOW: OrderStatus[] = [
   'Pending',
@@ -375,14 +376,13 @@ export const AdminOrderPreviewModal: React.FC<AdminOrderPreviewModalProps> = ({
                       <tr key={`${item.product.id}-${idx}`}>
                         <td className="py-3 px-4">
                           <div className="flex items-center gap-2.5">
-                            {item.product.image && (
-                              <img
-                                src={item.product.image}
-                                alt={item.product.title}
-                                referrerPolicy="no-referrer"
-                                className="w-9 h-9 rounded-lg object-cover border border-slate-200 flex-shrink-0"
-                              />
-                            )}
+                            <img
+                              src={resolveProductImageUrl(item.product.image, item.product)}
+                              alt={item.product.title}
+                              referrerPolicy="no-referrer"
+                              onError={(e) => handleProductImageError(e, item.product)}
+                              className="w-9 h-9 rounded-lg object-cover border border-slate-200 flex-shrink-0"
+                            />
                             <div className="min-w-0">
                               <p className="font-bold text-slate-900">{item.product.title}</p>
                               <p className="text-[11px] font-mono text-slate-500">

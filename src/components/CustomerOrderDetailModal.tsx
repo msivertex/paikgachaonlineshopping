@@ -20,6 +20,7 @@ import {
 import { OrderDetails, OrderStatus } from '../types';
 import { getCartItemUnitPrice } from '../utils/pricing';
 import { downloadInvoicePdf } from '../utils/pdfGenerator';
+import { handleProductImageError, resolveProductImageUrl } from '../utils/productImages';
 
 export interface TrackingStage {
   key: 'Pending' | 'Confirmed' | 'Packed' | 'Shipped' | 'Delivered';
@@ -340,18 +341,13 @@ export const CustomerOrderDetailModal: React.FC<CustomerOrderDetailModalProps> =
                     className="p-3 flex items-center justify-between gap-3 text-xs"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      {item.product.image ? (
-                        <img
-                          src={item.product.image}
-                          alt={item.product.title}
-                          referrerPolicy="no-referrer"
-                          className="w-11 h-11 rounded-xl object-cover bg-slate-100 border border-slate-200 flex-shrink-0"
-                        />
-                      ) : (
-                        <div className="w-11 h-11 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center flex-shrink-0 text-slate-400">
-                          <Package className="w-5 h-5" />
-                        </div>
-                      )}
+                      <img
+                        src={resolveProductImageUrl(item.product.image, item.product)}
+                        alt={item.product.title}
+                        referrerPolicy="no-referrer"
+                        onError={(e) => handleProductImageError(e, item.product)}
+                        className="w-11 h-11 rounded-xl object-cover bg-slate-100 border border-slate-200 flex-shrink-0"
+                      />
                       <div className="min-w-0">
                         <p className="font-bold text-slate-900 truncate">{item.product.title}</p>
                         <p className="text-[11px] text-slate-500">

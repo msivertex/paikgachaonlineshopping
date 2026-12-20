@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { Category, CategoryId, Product, CartItem } from '../types';
 import { PRODUCTS, CATEGORIES } from '../data/products';
+import { handleProductImageError, resolveProductImageUrl } from '../utils/productImages';
 
 interface ProductGridProps {
   products?: Product[];
@@ -272,9 +273,10 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
                   {/* Image Container */}
                   <div className="relative h-52 w-full bg-slate-100 overflow-hidden">
                     <img
-                      src={product.image}
+                      src={resolveProductImageUrl(product.image, product)}
                       alt={product.title}
                       referrerPolicy="no-referrer"
+                      onError={(e) => handleProductImageError(e, product)}
                       className="w-full h-full object-cover group-hover:scale-106 transition-transform duration-500"
                     />
 

@@ -23,6 +23,11 @@ import {
   isSafeAssetUrl,
   upsertProductToSupabase,
 } from './supabaseProducts';
+import {
+  resolveProductImageUrl,
+  sanitizeGalleryForStorage,
+  sanitizeImageUrlForStorage,
+} from './productImages';
 
 const BUILTIN_PRODUCT_IDS = new Set(PRODUCTS.map((p) => p.id));
 
@@ -192,12 +197,14 @@ export async function fetchLiveCatalog(): Promise<{
           typeof d.inStock === 'boolean' ? d.inStock : resolvedStock > 0;
         const resolvedUnit =
           typeof d.unit === 'string' && d.unit ? d.unit : existing?.unit || 'Standard Pack';
-        const resolvedImage =
-          typeof d.image === 'string' && d.image
-            ? d.image
-            : existing?.image ||
-              mergedCategories.find((c) => c.id === resolvedCat)?.image ||
-              PRODUCTS[0].image;
+        const resolvedImage = resolveProductImageUrl(
+          typeof d.image === 'string' && d.image ? d.image : existing?.image,
+          {
+            id: prodId,
+            title: typeof d.title === 'string' && d.title ? d.title : existing?.title,
+            category: resolvedCat,
+          }
+        );
 
         if (existing) {
           prodMap.set(prodId, {
@@ -336,25 +343,21 @@ export async function saveCatalogProduct(
   const safeDescription = (
     input.description.trim() || 'Authentic coastal specialty from Paikgacha, Khulna.'
   ).slice(0, 2000);
+  const productRef = {
+    id: sanitizedId,
+    title: sanitizedTitle,
+    category: sanitizeSlugId(input.category || 'sundarbans-honey') || 'sundarbans-honey',
+  };
   const safeImageRaw = (input.image.trim() || existingProduct?.image || PRODUCTS[0].image).slice(
     0,
     1000
   );
-  const safeImage = isSafeAssetUrl(safeImageRaw) ? safeImageRaw : PRODUCTS[0].image;
+  const safeImage = sanitizeImageUrlForStorage(safeImageRaw, productRef).slice(0, 1000);
 
   const rawGallery = Array.isArray(input.gallery) ? input.gallery : existingProduct?.gallery || [];
-  const cleanGallery: string[] = [];
-  for (const url of rawGallery) {
-    if (isSafeAssetUrl(url)) {
-      const normalized = url.trim().slice(0, 1000);
-      if (!cleanGallery.includes(normalized)) {
-        cleanGallery.push(normalized);
-      }
-    }
-  }
-  if (safeImage && !cleanGallery.includes(safeImage)) {
-    cleanGallery.unshift(safeImage);
-  }
+  const cleanGallery = sanitizeGalleryForStorage(rawGallery, safeImage, productRef).map((url) =>
+    url.slice(0, 1000)
+  );
 
   const rawVideoUrl = input.videoUrl?.trim().slice(0, 1000);
   const safeVideoUrl = rawVideoUrl && isSafeAssetUrl(rawVideoUrl) ? rawVideoUrl : undefined;

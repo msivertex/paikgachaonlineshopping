@@ -1,6 +1,13 @@
 import { supabase } from '../lib/supabaseClient';
 import { INTEGRATION_CONFIG } from '../config/integrations';
 import { Category, Product } from '../types';
+import {
+  isValidRenderableImageUrl,
+  resolveProductGalleryUrls,
+  resolveProductImageUrl,
+  sanitizeGalleryForStorage,
+  sanitizeImageUrlForStorage,
+} from './productImages';
 
 export interface SupabaseProductRow {
   id: string;
@@ -53,19 +60,10 @@ const PRODUCT_COLUMNS = [
 ].join(',');
 
 /**
- * Validates that a URL or relative path is safe for img/video rendering (blocks javascript: and data:).
+ * Validates that a URL or public path is safe for img/video rendering (blocks javascript:, data:, and dev filesystem paths).
  */
 export function isSafeAssetUrl(value: unknown): value is string {
-  if (typeof value !== 'string') return false;
-  const trimmed = value.trim();
-  if (!trimmed) return false;
-  if (trimmed.startsWith('/')) return !trimmed.startsWith('//');
-  try {
-    const parsed = new URL(trimmed);
-    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
-  } catch {
-    return false;
-  }
+  return isValidRenderableImageUrl(value);
 }
 
 function sanitizeStringArray(value: unknown): string[] {
@@ -75,32 +73,13 @@ function sanitizeStringArray(value: unknown): string[] {
     .map((item) => item.trim());
 }
 
-function sanitizeGalleryArray(value: unknown): string[] {
-  if (!Array.isArray(value)) return [];
-  const deduped: string[] = [];
-  for (const item of value) {
-    if (isSafeAssetUrl(item)) {
-      const normalized = item.trim();
-      if (!deduped.includes(normalized)) {
-        deduped.push(normalized);
-      }
-    }
-  }
-  return deduped;
-}
-
 export function productToSupabaseRow(product: Product): SupabaseProductRow {
-  const safeImage = isSafeAssetUrl(product.image) ? product.image.trim() : '';
-  const galleryList = sanitizeGalleryArray(
-    product.gallery && product.gallery.length > 0
-      ? product.gallery
-      : safeImage
-      ? [safeImage]
-      : []
+  const safeImage = sanitizeImageUrlForStorage(product.image, product);
+  const galleryList = sanitizeGalleryForStorage(
+    product.gallery && product.gallery.length > 0 ? product.gallery : [safeImage],
+    safeImage,
+    product
   );
-  if (safeImage && !galleryList.includes(safeImage)) {
-    galleryList.unshift(safeImage);
-  }
 
   return {
     id: product.id,
@@ -169,23 +148,18 @@ export function supabaseRowToProduct(
       ? Math.max(0, Math.floor(row.stock_count))
       : fallbackProd?.stockCount ?? 0;
 
-  const safeGallery = sanitizeGalleryArray(row.gallery);
-  const rawRowImage = isSafeAssetUrl(row.image) ? row.image.trim() : '';
+  const productRef = {
+    id: row.id,
+    title: row.title || fallbackProd?.title,
+    category: resolvedCategory,
+  };
   const resolvedImage =
-    rawRowImage ||
-    safeGallery[0] ||
+    resolveProductImageUrl(row.image, productRef) ||
     fallbackProd?.image ||
     fallbackImageByCategory.get(resolvedCategory) ||
     '';
 
-  const normalizedGallery =
-    safeGallery.length > 0
-      ? resolvedImage && !safeGallery.includes(resolvedImage)
-        ? [resolvedImage, ...safeGallery]
-        : safeGallery
-      : resolvedImage
-      ? [resolvedImage]
-      : [];
+  const normalizedGallery = resolveProductGalleryUrls(row.gallery, resolvedImage, productRef);
 
   const resolvedUnit = row.unit?.trim() || fallbackProd?.unit || 'Standard Pack';
   const weightOptions = sanitizeStringArray(extra.weightOrSizeOptions);

@@ -30,6 +30,7 @@ import {
   sendOrderConfirmationEmail,
 } from '../utils/emailjsService';
 import { generatePosOrderId } from '../utils/firestoreOrders';
+import { handleProductImageError, resolveProductImageUrl } from '../utils/productImages';
 
 interface CheckoutModalProps {
   isOpen: boolean;
@@ -327,9 +328,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       <div key={idx} className="py-2 first:pt-0 last:pb-0 flex items-center justify-between gap-3">
                         <div className="flex items-center gap-2.5 min-w-0">
                           <img
-                            src={it.product.image}
+                            src={resolveProductImageUrl(it.product.image, it.product)}
                             alt={it.product.title}
                             referrerPolicy="no-referrer"
+                            onError={(e) => handleProductImageError(e, it.product)}
                             className="w-10 h-10 rounded-lg object-cover bg-slate-100 border border-slate-200 flex-shrink-0"
                           />
                           <div className="min-w-0">

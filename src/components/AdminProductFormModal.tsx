@@ -28,6 +28,12 @@ import {
   uploadProductImageToCloudinary,
 } from '../utils/cloudinaryUpload';
 import { isSafeAssetUrl } from '../utils/supabaseProducts';
+import {
+  handleProductImageError,
+  resolveProductGalleryUrls,
+  resolveProductImageUrl,
+  sanitizeImageUrlForStorage,
+} from '../utils/productImages';
 
 interface AdminProductFormModalProps {
   isOpen: boolean;
@@ -97,13 +103,12 @@ export const AdminProductFormModal: React.FC<AdminProductFormModalProps> = ({
       setStockCount(String(editingProduct.stockCount));
       setOrigin(editingProduct.origin || '');
       setShelfLife(editingProduct.shelfLife || '');
-      const cover = editingProduct.image || '';
-      const initialGallery = Array.isArray(editingProduct.gallery)
-        ? [...editingProduct.gallery]
-        : [];
-      if (cover && !initialGallery.includes(cover)) {
-        initialGallery.unshift(cover);
-      }
+      const cover = resolveProductImageUrl(editingProduct.image, editingProduct);
+      const initialGallery = resolveProductGalleryUrls(
+        editingProduct.gallery,
+        cover,
+        editingProduct
+      );
       setImage(cover || initialGallery[0] || '');
       setGallery(initialGallery);
       setVideoUrl(editingProduct.videoUrl || '');
@@ -144,8 +149,9 @@ export const AdminProductFormModal: React.FC<AdminProductFormModalProps> = ({
         gallery.length <= 1 &&
         (gallery.length === 0 || categoryOptions.some((c) => c.image === gallery[0]));
       if (matched && isOnlyPreset) {
-        setImage(matched.image);
-        setGallery([matched.image]);
+        const cleanCatImg = sanitizeImageUrlForStorage(matched.image, { category: nextCatId });
+        setImage(cleanCatImg);
+        setGallery([cleanCatImg]);
       }
     }
   };
@@ -662,9 +668,12 @@ export const AdminProductFormModal: React.FC<AdminProductFormModalProps> = ({
                     >
                       <div className="relative h-24 bg-slate-100">
                         <img
-                          src={url}
+                          src={resolveProductImageUrl(url, { id: productId, title, category })}
                           alt={`Product photo ${idx + 1}`}
                           referrerPolicy="no-referrer"
+                          onError={(e) =>
+                            handleProductImageError(e, { id: productId, title, category })
+                          }
                           className="w-full h-full object-cover"
                         />
                         {isCover && (

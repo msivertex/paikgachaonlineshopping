@@ -36,6 +36,10 @@ import {
   checkEmailJsHealth,
   type EmailJsHealthStatus,
 } from './emailjsService';
+import {
+  resolveProductImageUrl,
+  sanitizeImageUrlForStorage,
+} from './productImages';
 
 export interface CloudDiagnosticCheck {
   id: string;
@@ -136,7 +140,7 @@ export async function syncOrderToFirestore(order: OrderDetails): Promise<void> {
         productId: item.product.id,
         title: item.product.title,
         category: item.product.category,
-        image: item.product.image,
+        image: sanitizeImageUrlForStorage(item.product.image, item.product),
         unit: item.product.unit,
         quantity: item.quantity,
         selectedOption: item.selectedOption || item.product.weightOrSizeOptions?.[0] || '',
@@ -191,7 +195,11 @@ function mapFirestoreDocToOrderDetails(
         price: Number(raw.unitPrice) || 0,
         rating: 5,
         reviewsCount: 0,
-        image: String(raw.image || ''),
+        image: resolveProductImageUrl(typeof raw.image === 'string' ? raw.image : '', {
+          id: String(raw.productId || ''),
+          title: String(raw.title || ''),
+          category: String(raw.category || ''),
+        }),
         unit: String(raw.unit || 'Standard'),
         inStock: true,
         stockCount: 0,

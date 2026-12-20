@@ -23,6 +23,7 @@ import { Category, CategoryId, Product, UserProfile } from '../types';
 import { CATEGORIES, PRODUCTS } from '../data/products';
 import { SidebarMenu } from './SidebarMenu';
 import { BrandLogo } from './BrandLogo';
+import { handleProductImageError, resolveProductImageUrl } from '../utils/productImages';
 
 interface HeaderProps {
   products?: Product[];
@@ -212,9 +213,10 @@ export const Header: React.FC<HeaderProps> = ({
                       className="w-full p-2.5 flex items-center gap-3 hover:bg-emerald-50/50 transition-colors text-left cursor-pointer"
                     >
                       <img
-                        src={prod.image}
+                        src={resolveProductImageUrl(prod.image, prod)}
                         alt={prod.title}
                         referrerPolicy="no-referrer"
+                        onError={(e) => handleProductImageError(e, prod)}
                         className="w-12 h-12 rounded-lg object-cover bg-slate-100 flex-shrink-0"
                       />
                       <div className="flex-1 min-w-0">
