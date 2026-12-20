@@ -21,6 +21,7 @@ import {
   Pencil,
   Save,
   ShieldCheck,
+  Heart,
 } from 'lucide-react';
 import { UserProfile, OrderDetails } from '../types';
 import { PAIKGACHA_UNIONS } from '../data/products';
@@ -74,6 +75,8 @@ interface AuthModalProps {
   orders: OrderDetails[];
   ordersSyncState?: 'connecting' | 'live' | 'local' | 'error';
   initialSection?: 'orders' | 'profile';
+  wishlistCount?: number;
+  onOpenWishlist?: () => void;
 }
 
 export const AuthModal: React.FC<AuthModalProps> = ({
@@ -87,6 +90,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   orders,
   ordersSyncState = 'local',
   initialSection = 'orders',
+  wishlistCount = 0,
+  onOpenWishlist,
 }) => {
   const [activeTab, setActiveTab] = useState<'login' | 'signup' | 'forgot'>('login');
   const [signedInSection, setSignedInSection] = useState<'orders' | 'profile'>(initialSection);
@@ -533,20 +538,20 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </button>
             </div>
 
-            {/* Signed-in Navigation Tabs: My Orders & Tracking vs Profile & Address */}
-            <div className="grid grid-cols-2 p-1 bg-slate-100 rounded-2xl">
+            {/* Signed-in Navigation Tabs: My Orders & Tracking vs Profile & Address (+ Wishlist shortcut) */}
+            <div className={`grid ${onOpenWishlist ? 'grid-cols-3' : 'grid-cols-2'} p-1 bg-slate-100 rounded-2xl gap-1`}>
               <button
                 id="account-tab-my-orders"
                 type="button"
                 onClick={() => setSignedInSection('orders')}
-                className={`py-2 px-3 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                className={`py-2 px-2.5 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                   signedInSection === 'orders'
                     ? 'bg-white text-emerald-900 shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <Package className="w-3.5 h-3.5 text-emerald-600" />
-                <span>My Orders</span>
+                <span>Orders</span>
                 <span className="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800">
                   {accountOrders.length}
                 </span>
@@ -556,15 +561,33 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 id="account-tab-profile"
                 type="button"
                 onClick={() => setSignedInSection('profile')}
-                className={`py-2 px-3 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                className={`py-2 px-2.5 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                   signedInSection === 'profile'
                     ? 'bg-white text-emerald-900 shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <User className="w-3.5 h-3.5 text-emerald-600" />
-                <span>Profile &amp; Address</span>
+                <span>Profile</span>
               </button>
+
+              {onOpenWishlist && (
+                <button
+                  id="account-open-wishlist-btn"
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onOpenWishlist();
+                  }}
+                  className="py-2 px-2.5 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 text-rose-700 hover:bg-white hover:shadow-xs cursor-pointer"
+                >
+                  <Heart className="w-3.5 h-3.5 text-rose-600 fill-rose-600" />
+                  <span>Wishlist</span>
+                  <span className="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-700">
+                    {wishlistCount}
+                  </span>
+                </button>
+              )}
             </div>
 
             {signedInSection === 'orders' ? (

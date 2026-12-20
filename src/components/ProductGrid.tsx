@@ -18,6 +18,7 @@ import {
   Plus,
   Crown,
   TrendingUp,
+  Heart,
 } from 'lucide-react';
 import { Category, CategoryId, Product, CartItem } from '../types';
 import { PRODUCTS, CATEGORIES } from '../data/products';
@@ -32,6 +33,8 @@ interface ProductGridProps {
   onAddToCart: (product: Product, quantity?: number, selectedOption?: string) => void;
   onQuickView: (product: Product) => void;
   cartItems: CartItem[];
+  wishlistIds?: string[];
+  onToggleWishlist?: (product: Product) => void;
   isAdminEditMode?: boolean;
   onAdminAddProduct?: () => void;
   onAdminEditProduct?: (product: Product) => void;
@@ -48,6 +51,8 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
   onAddToCart,
   onQuickView,
   cartItems,
+  wishlistIds = [],
+  onToggleWishlist,
   isAdminEditMode = false,
   onAdminAddProduct,
   onAdminEditProduct,
@@ -259,6 +264,7 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
             {filteredProducts.map((product) => {
               const inCartCount = getProductCartCount(product.id);
               const isAdded = addedProductId === product.id;
+              const isWishlisted = wishlistIds.includes(product.id);
               const discountPercent = product.originalPrice
                 ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
                 : 0;
@@ -301,42 +307,73 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
                       )}
                     </div>
 
-                    {/* Top Right: Admin Edit/Delete Icons (Admin Only) + Discount Badge */}
+                    {/* Top Right: Wishlist Heart + Admin Edit/Delete Icons (Admin Only) + Discount Badge */}
                     <div className="absolute top-2.5 right-2.5 z-20 flex flex-col items-end gap-1.5">
-                      {isAdminEditMode && (
-                        <div className="flex items-center gap-1">
-                          {onAdminEditProduct && (
-                            <button
-                              id={`storefront-edit-product-${product.id}`}
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                onAdminEditProduct(product);
-                              }}
-                              className="w-7 h-7 rounded-lg bg-slate-950/90 hover:bg-emerald-700 text-white flex items-center justify-center shadow-md border border-white/20 transition-colors cursor-pointer"
-                              title={`Edit ${product.title}`}
-                              aria-label={`Edit ${product.title}`}
-                            >
-                              <Pencil className="w-3.5 h-3.5" />
-                            </button>
-                          )}
-                          {onAdminDeleteProduct && (
-                            <button
-                              id={`storefront-delete-product-${product.id}`}
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                onAdminDeleteProduct(product);
-                              }}
-                              className="w-7 h-7 rounded-lg bg-rose-600/95 hover:bg-rose-700 text-white flex items-center justify-center shadow-md border border-white/20 transition-colors cursor-pointer"
-                              title={`Delete ${product.title}`}
-                              aria-label={`Delete ${product.title}`}
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          )}
-                        </div>
-                      )}
+                      <div className="flex items-center gap-1">
+                        {onToggleWishlist && (
+                          <button
+                            id={`wishlist-toggle-${product.id}`}
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onToggleWishlist(product);
+                            }}
+                            aria-label={
+                              isWishlisted
+                                ? `Remove ${product.title} from wishlist`
+                                : `Add ${product.title} to wishlist`
+                            }
+                            aria-pressed={isWishlisted}
+                            title={isWishlisted ? 'Remove from Wishlist' : 'Save to Wishlist'}
+                            className={`w-8 h-8 rounded-full flex items-center justify-center shadow-md border transition-all active:scale-90 cursor-pointer ${
+                              isWishlisted
+                                ? 'bg-rose-600 text-white border-rose-500 hover:bg-rose-700'
+                                : 'bg-white/95 text-slate-600 border-white/80 hover:text-rose-600 hover:bg-white'
+                            }`}
+                          >
+                            <Heart
+                              className={`w-4 h-4 transition-transform ${
+                                isWishlisted ? 'fill-white scale-105' : ''
+                              }`}
+                            />
+                          </button>
+                        )}
+
+                        {isAdminEditMode && (
+                          <>
+                            {onAdminEditProduct && (
+                              <button
+                                id={`storefront-edit-product-${product.id}`}
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onAdminEditProduct(product);
+                                }}
+                                className="w-7 h-7 rounded-lg bg-slate-950/90 hover:bg-emerald-700 text-white flex items-center justify-center shadow-md border border-white/20 transition-colors cursor-pointer"
+                                title={`Edit ${product.title}`}
+                                aria-label={`Edit ${product.title}`}
+                              >
+                                <Pencil className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                            {onAdminDeleteProduct && (
+                              <button
+                                id={`storefront-delete-product-${product.id}`}
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onAdminDeleteProduct(product);
+                                }}
+                                className="w-7 h-7 rounded-lg bg-rose-600/95 hover:bg-rose-700 text-white flex items-center justify-center shadow-md border border-white/20 transition-colors cursor-pointer"
+                                title={`Delete ${product.title}`}
+                                aria-label={`Delete ${product.title}`}
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </>
+                        )}
+                      </div>
 
                       {discountPercent > 0 && (
                         <div className="px-2 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-black shadow-xs">

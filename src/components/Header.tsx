@@ -18,6 +18,7 @@ import {
   Sprout,
   CupSoda,
   Gem,
+  Heart,
 } from 'lucide-react';
 import { Category, CategoryId, Product, UserProfile } from '../types';
 import { CATEGORIES, PRODUCTS } from '../data/products';
@@ -34,6 +35,8 @@ interface HeaderProps {
   onSearchChange: (query: string) => void;
   cartCount: number;
   onOpenCart: () => void;
+  wishlistCount?: number;
+  onOpenWishlist?: () => void;
   onOpenAuth: () => void;
   onOpenMyOrders?: () => void;
   customerOrderCount?: number;
@@ -52,6 +55,8 @@ export const Header: React.FC<HeaderProps> = ({
   onSearchChange,
   cartCount,
   onOpenCart,
+  wishlistCount = 0,
+  onOpenWishlist,
   onOpenAuth,
   onOpenMyOrders,
   customerOrderCount = 0,
@@ -241,8 +246,33 @@ export const Header: React.FC<HeaderProps> = ({
             )}
           </div>
 
-          {/* Right: Account + Cart */}
+          {/* Right: Wishlist + Account + Cart */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            {onOpenWishlist && (
+              <button
+                id="header-wishlist-btn"
+                type="button"
+                onClick={onOpenWishlist}
+                className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-slate-200 hover:border-rose-300 bg-white text-slate-700 hover:text-rose-600 hover:bg-rose-50/60 transition-all cursor-pointer shrink-0"
+                aria-label="Open Wishlist"
+                title={`Wishlist (${wishlistCount})`}
+              >
+                <Heart
+                  className={`w-4.5 h-4.5 ${
+                    wishlistCount > 0 ? 'fill-rose-500 text-rose-600' : ''
+                  }`}
+                />
+                {wishlistCount > 0 && (
+                  <span
+                    id="header-wishlist-count"
+                    className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-black flex items-center justify-center shadow-xs border border-white"
+                  >
+                    {wishlistCount}
+                  </span>
+                )}
+              </button>
+            )}
+
             <button
               id="user-account-btn"
               onClick={onOpenAuth}
@@ -357,6 +387,8 @@ export const Header: React.FC<HeaderProps> = ({
         onSearchChange={onSearchChange}
         user={user}
         onOpenAuth={onOpenAuth}
+        onOpenWishlist={onOpenWishlist}
+        wishlistCount={wishlistCount}
         onOpenMyOrders={onOpenMyOrders}
         customerOrderCount={customerOrderCount}
         onQuickViewProduct={onQuickViewProduct}

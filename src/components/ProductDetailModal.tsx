@@ -13,6 +13,7 @@ import {
   CheckCircle2,
   PhoneCall,
   Leaf,
+  Heart,
 } from 'lucide-react';
 import { Product } from '../types';
 import { getOptionPrice } from '../utils/pricing';
@@ -27,6 +28,8 @@ interface ProductDetailModalProps {
   onClose: () => void;
   onAddToCart: (product: Product, quantity: number, selectedOption?: string) => void;
   onBuyNow: (product: Product, quantity: number, selectedOption?: string) => void;
+  isWishlisted?: boolean;
+  onToggleWishlist?: (product: Product) => void;
 }
 
 export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
@@ -34,6 +37,8 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   onClose,
   onAddToCart,
   onBuyNow,
+  isWishlisted = false,
+  onToggleWishlist,
 }) => {
   const [quantity, setQuantity] = useState(1);
   const [selectedOption, setSelectedOption] = useState<string>('');
@@ -186,18 +191,42 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 </div>
               </div>
 
-              {/* Price & Savings */}
-              <div className="flex items-baseline gap-2.5 pt-2 border-t border-slate-100">
-                <span className="text-2xl font-black text-slate-900">৳{activePrice}</span>
-                {showOriginalPrice && product.originalPrice && (
-                  <span className="text-sm text-slate-400 line-through">
-                    ৳{product.originalPrice}
-                  </span>
-                )}
-                {showOriginalPrice && product.originalPrice && (
-                  <span className="text-xs font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md border border-rose-100">
-                    Save ৳{product.originalPrice - activePrice}
-                  </span>
+              {/* Price, Savings & Wishlist Heart Toggle */}
+              <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                <div className="flex items-baseline gap-2.5 flex-wrap">
+                  <span className="text-2xl font-black text-slate-900">৳{activePrice}</span>
+                  {showOriginalPrice && product.originalPrice && (
+                    <span className="text-sm text-slate-400 line-through">
+                      ৳{product.originalPrice}
+                    </span>
+                  )}
+                  {showOriginalPrice && product.originalPrice && (
+                    <span className="text-xs font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md border border-rose-100">
+                      Save ৳{product.originalPrice - activePrice}
+                    </span>
+                  )}
+                </div>
+
+                {onToggleWishlist && (
+                  <button
+                    id="modal-wishlist-toggle-btn"
+                    type="button"
+                    onClick={() => onToggleWishlist(product)}
+                    aria-pressed={isWishlisted}
+                    aria-label={isWishlisted ? 'Remove from Wishlist' : 'Save to Wishlist'}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition-all active:scale-95 cursor-pointer flex-shrink-0 ${
+                      isWishlisted
+                        ? 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'
+                        : 'bg-white text-slate-700 border-slate-200 hover:border-rose-300 hover:text-rose-600'
+                    }`}
+                  >
+                    <Heart
+                      className={`w-3.5 h-3.5 ${
+                        isWishlisted ? 'fill-rose-600 text-rose-600' : ''
+                      }`}
+                    />
+                    <span>{isWishlisted ? 'Saved' : 'Wishlist'}</span>
+                  </button>
                 )}
               </div>
 

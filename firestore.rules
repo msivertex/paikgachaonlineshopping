@@ -267,6 +267,31 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
+    function isValidCustomerWishlist(data) {
+      return data.keys().hasOnly([
+          'uid',
+          'productIds',
+          'updatedAt'
+        ]) &&
+        data.keys().hasAll([
+          'uid',
+          'productIds',
+          'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        data.productIds is list &&
+        data.productIds.size() <= 100 &&
+        (
+          data.productIds.size() == 0 ||
+          (
+            data.productIds[0] is string &&
+            data.productIds[0].size() >= 1 &&
+            data.productIds[0].size() <= 128
+          )
+        ) &&
+        data.updatedAt is timestamp;
+    }
+
     // ===============================================================
     // Collection Rules
     // ===============================================================
@@ -431,6 +456,36 @@ service cloud.firestore {
         request.resource.data.updatedAt == request.time;
 
       allow delete: if false;
+    }
+
+    match /wishlists/{uid} {
+      // Strictly per-account isolation: each verified customer can only read/write their own wishlist
+      allow get: if isVerifiedEmail() &&
+        isValidId(uid) &&
+        request.auth.uid == uid;
+      allow list: if false;
+
+      allow create: if isVerifiedEmail() &&
+        request.auth.uid == uid &&
+        isValidId(uid) &&
+        isValidCustomerWishlist(request.resource.data) &&
+        request.resource.data.uid == uid &&
+        request.resource.data.updatedAt == request.time;
+
+      allow update: if isVerifiedEmail() &&
+        request.auth.uid == uid &&
+        isValidId(uid) &&
+        isValidCustomerWishlist(request.resource.data) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'productIds',
+          'updatedAt'
+        ]) &&
+        request.resource.data.uid == resource.data.uid &&
+        request.resource.data.updatedAt == request.time;
+
+      allow delete: if isVerifiedEmail() &&
+        request.auth.uid == uid &&
+        isValidId(uid);
     }
   }
 }

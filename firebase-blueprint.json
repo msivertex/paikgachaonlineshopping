@@ -340,6 +340,29 @@
         }
       },
       "required": ["uid", "email", "name", "authProvider", "updatedAt"]
+    },
+    "CustomerWishlist": {
+      "title": "CustomerWishlist",
+      "description": "Per-account isolated wishlist of saved product IDs belonging strictly to the authenticated customer.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "Firebase Auth UID of the owning customer."
+        },
+        "productIds": {
+          "type": "array",
+          "description": "Bounded list (max 100) of saved catalog product IDs."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore server timestamp of the last wishlist update."
+        }
+      },
+      "required": ["uid", "productIds", "updatedAt"]
     }
   },
   "firestore": {
@@ -372,6 +395,12 @@
         "$ref": "#/entities/CustomerProfile"
       },
       "description": "Customer profile and saved delivery address restricted strictly to the owning verified customer."
+    },
+    "/wishlists/{uid}": {
+      "schema": {
+        "$ref": "#/entities/CustomerWishlist"
+      },
+      "description": "Per-account customer wishlist restricted strictly to the owning verified customer."
     }
   }
 }

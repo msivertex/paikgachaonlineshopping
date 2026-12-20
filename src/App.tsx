@@ -8,6 +8,7 @@ import { CategoriesSection } from './components/CategoriesSection';
 import { ProductGrid } from './components/ProductGrid';
 import { ProductDetailModal } from './components/ProductDetailModal';
 import { CartDrawer } from './components/CartDrawer';
+import { WishlistModal } from './components/WishlistModal';
 import { CheckoutModal } from './components/CheckoutModal';
 import { AuthModal } from './components/AuthModal';
 import { LocalSeafoodPromise } from './components/LocalSeafoodPromise';
@@ -17,6 +18,16 @@ import { TrustPolicyPage, type TrustPageId } from './components/TrustPolicyPage'
 import { MessageSquare, ArrowUp } from 'lucide-react';
 import { getOptionPrice } from './utils/pricing';
 import { loadCartItems, saveCartItems } from './utils/cartStorage';
+import {
+  ACCOUNT_WISHLISTS_STORAGE_KEY,
+  GUEST_WISHLIST_STORAGE_KEY,
+  getWishlistAccountKey,
+  loadActiveWishlist,
+  loadGuestWishlist,
+  mergeGuestWishlistIntoAccount,
+  saveWishlistForUser,
+  subscribeToCustomerWishlist,
+} from './utils/wishlistStorage';
 import {
   subscribeToCustomerOrders,
   syncOrderToFirestore,
@@ -99,6 +110,13 @@ export default function App() {
 
   // Customer account state (strictly isolated per account via customerAccounts)
   const [user, setUser] = useState<UserProfile | null>(() => restoreActiveCustomerProfile());
+
+  // Per-account & guest Wishlist state (strictly isolated per account; merges guest list on login)
+  const [wishlistIds, setWishlistIds] = useState<string[]>(() =>
+    loadActiveWishlist(restoreActiveCustomerProfile())
+  );
+  const [isWishlistOpen, setIsWishlistOpen] = useState(false);
+  const [wishlistMergedNoticeCount, setWishlistMergedNoticeCount] = useState(0);
 
   // Orders state
   const [orders, setOrders] = useState<OrderDetails[]>(() => {
@@ -220,6 +238,69 @@ export default function App() {
     [customerCloudOrders, orders, user]
   );
 
+  // Per-account Wishlist sync + automatic Guest-to-Account merge on login & clean isolation on logout
+  const userWishlistAccountKey = getWishlistAccountKey(user);
+  useEffect(() => {
+    let isCancelled = false;
+    let unsubscribeWishlist: (() => void) | null = null;
+
+    if (!user || !userWishlistAccountKey) {
+      setWishlistMergedNoticeCount(0);
+      setWishlistIds(loadGuestWishlist());
+      return;
+    }
+
+    const matchingFirebaseUser =
+      user.authProvider === 'google' &&
+      firebaseAuthUser &&
+      user.uid &&
+      firebaseAuthUser.uid === user.uid
+        ? firebaseAuthUser
+        : null;
+
+    void mergeGuestWishlistIntoAccount(user, matchingFirebaseUser)
+      .then(({ ids, mergedFromGuestCount }) => {
+        if (isCancelled) return;
+        setWishlistIds(ids);
+        if (mergedFromGuestCount > 0) {
+          setWishlistMergedNoticeCount(mergedFromGuestCount);
+        }
+        if (matchingFirebaseUser && matchingFirebaseUser.emailVerified) {
+          unsubscribeWishlist = subscribeToCustomerWishlist(matchingFirebaseUser, (cloudIds) => {
+            if (!isCancelled) {
+              setWishlistIds(cloudIds);
+            }
+          });
+        }
+      })
+      .catch(() => {
+        if (!isCancelled) {
+          setWishlistIds(loadActiveWishlist(user));
+        }
+      });
+
+    return () => {
+      isCancelled = true;
+      if (unsubscribeWishlist) {
+        unsubscribeWishlist();
+      }
+    };
+  }, [
+    userWishlistAccountKey,
+    user?.authProvider,
+    user?.uid,
+    firebaseAuthUser?.uid,
+    firebaseAuthUser?.emailVerified,
+  ]);
+
+  // Resolve wishlisted IDs to live catalog products (preserving saved order; zero fake data)
+  const wishlistProducts = useMemo(() => {
+    const productMap = new Map(catalogProducts.map((p) => [p.id, p]));
+    return wishlistIds
+      .map((id) => productMap.get(id))
+      .filter((p): p is Product => Boolean(p));
+  }, [wishlistIds, catalogProducts]);
+
   const handleProductSaved = useCallback((savedProduct: Product) => {
     setCatalogProducts((prevProducts) => {
       const exists = prevProducts.some((p) => p.id === savedProduct.id);
@@ -288,11 +369,16 @@ export default function App() {
     saveCartItems(cartItems);
   }, [cartItems]);
 
-  // Keep cart and local orders synced if modified in another tab
+  // Keep cart, wishlist, and local orders synced if modified in another tab
   useEffect(() => {
     const handleStorage = (event: StorageEvent) => {
       if (event.key === 'pos_cart_items') {
         setCartItems(loadCartItems());
+      } else if (
+        event.key === GUEST_WISHLIST_STORAGE_KEY ||
+        event.key === ACCOUNT_WISHLISTS_STORAGE_KEY
+      ) {
+        setWishlistIds(loadActiveWishlist(user));
       } else if (event.key === 'pos_orders') {
         try {
           const parsed = event.newValue ? JSON.parse(event.newValue) : [];
@@ -306,7 +392,7 @@ export default function App() {
     };
     window.addEventListener('storage', handleStorage);
     return () => window.removeEventListener('storage', handleStorage);
-  }, []);
+  }, [user]);
 
   // Customer profiles are persisted strictly per-account inside utils/customerAccounts.ts
   const handleCustomerLogout = useCallback(async () => {
@@ -342,6 +428,8 @@ export default function App() {
       if (hash === '#/my-orders' || hash === '#/orders') {
         setAuthInitialSection('orders');
         setIsAuthOpen(true);
+      } else if (hash === '#/wishlist') {
+        setIsWishlistOpen(true);
       }
     };
     syncRoute();
@@ -474,6 +562,67 @@ export default function App() {
     });
   };
 
+  // Wishlist actions (strictly per-account when signed in, guest storage when signed out)
+  const persistWishlistUpdate = useCallback(
+    (nextIds: string[]) => {
+      const matchingFirebaseUser =
+        user?.authProvider === 'google' &&
+        firebaseAuthUser &&
+        user.uid &&
+        firebaseAuthUser.uid === user.uid
+          ? firebaseAuthUser
+          : null;
+      void saveWishlistForUser(nextIds, user, matchingFirebaseUser);
+    },
+    [user, firebaseAuthUser]
+  );
+
+  const handleToggleWishlist = useCallback(
+    (product: Product) => {
+      setWishlistIds((prev) => {
+        const exists = prev.includes(product.id);
+        const next = exists ? prev.filter((id) => id !== product.id) : [product.id, ...prev];
+        persistWishlistUpdate(next);
+        return next;
+      });
+    },
+    [persistWishlistUpdate]
+  );
+
+  const handleRemoveFromWishlist = useCallback(
+    (productId: string) => {
+      setWishlistIds((prev) => {
+        const next = prev.filter((id) => id !== productId);
+        persistWishlistUpdate(next);
+        return next;
+      });
+    },
+    [persistWishlistUpdate]
+  );
+
+  const handleClearWishlist = useCallback(() => {
+    setWishlistIds([]);
+    setWishlistMergedNoticeCount(0);
+    persistWishlistUpdate([]);
+  }, [persistWishlistUpdate]);
+
+  const handleMoveWishlistItemToCart = (product: Product) => {
+    handleAddToCart(product, 1);
+    handleRemoveFromWishlist(product.id);
+  };
+
+  const handleMoveAllWishlistToCart = () => {
+    const movable = wishlistProducts.filter((p) => p.inStock && (p.stockCount ?? 1) > 0);
+    if (movable.length === 0) return;
+    movable.forEach((product) => handleAddToCart(product, 1));
+    const movedIdSet = new Set(movable.map((p) => p.id));
+    setWishlistIds((prev) => {
+      const remaining = prev.filter((id) => !movedIdSet.has(id));
+      persistWishlistUpdate(remaining);
+      return remaining;
+    });
+  };
+
   const handleBuyNow = (
     product: Product,
     quantity: number = 1,
@@ -584,6 +733,8 @@ export default function App() {
         }}
         cartCount={totalCartCount}
         onOpenCart={() => setIsCartOpen(true)}
+        wishlistCount={wishlistProducts.length}
+        onOpenWishlist={() => setIsWishlistOpen(true)}
         onOpenAuth={handleOpenAccountProfile}
         onOpenMyOrders={handleOpenMyOrders}
         customerOrderCount={customerOrders.length}
@@ -645,6 +796,8 @@ export default function App() {
               onAddToCart={handleAddToCart}
               onQuickView={(prod) => setQuickViewProduct(prod)}
               cartItems={cartItems}
+              wishlistIds={wishlistIds}
+              onToggleWishlist={handleToggleWishlist}
               isAdminEditMode={Boolean(signedInAdmin)}
               onAdminAddProduct={() => {
                 if (!signedInAdmin) return;
@@ -712,6 +865,25 @@ export default function App() {
         onClose={() => setQuickViewProduct(null)}
         onAddToCart={handleAddToCart}
         onBuyNow={handleBuyNow}
+        isWishlisted={Boolean(quickViewProduct && wishlistIds.includes(quickViewProduct.id))}
+        onToggleWishlist={handleToggleWishlist}
+      />
+
+      {/* Wishlist Drawer / Modal */}
+      <WishlistModal
+        isOpen={isWishlistOpen}
+        onClose={() => setIsWishlistOpen(false)}
+        products={wishlistProducts}
+        user={user}
+        mergedNoticeCount={wishlistMergedNoticeCount}
+        onDismissMergedNotice={() => setWishlistMergedNoticeCount(0)}
+        onRemoveItem={handleRemoveFromWishlist}
+        onClearWishlist={handleClearWishlist}
+        onMoveToCart={handleMoveWishlistItemToCart}
+        onMoveAllToCart={handleMoveAllWishlistToCart}
+        onQuickViewProduct={(prod) => setQuickViewProduct(prod)}
+        onOpenAuth={handleOpenAccountProfile}
+        onOpenCart={() => setIsCartOpen(true)}
       />
 
       {/* Cart Drawer */}
@@ -760,6 +932,8 @@ export default function App() {
         orders={customerOrders}
         ordersSyncState={customerOrdersSyncState}
         initialSection={authInitialSection}
+        wishlistCount={wishlistProducts.length}
+        onOpenWishlist={() => setIsWishlistOpen(true)}
       />
 
       {/* Floating WhatsApp Quick Chat & Order Button */}
