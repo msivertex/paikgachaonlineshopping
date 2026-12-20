@@ -38,6 +38,7 @@ export type AdminCommandTab =
   | 'orders'
   | 'products'
   | 'customers'
+  | 'reviews'
   | 'settings'
   | 'admins'
   | 'diagnostics';

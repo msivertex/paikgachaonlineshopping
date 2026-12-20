@@ -5,13 +5,913 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://paikgachaonlineshopping.vercel.app/" />
     <xhtml:link rel="alternate" hreflang="bn" href="https://paikgachaonlineshopping.vercel.app/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://paikgachaonlineshopping.vercel.app/" />
-    <lastmod>2026-12-19</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
     <priority>1.0</priority>
     <image:image>
       <image:loc>https://paikgachaonlineshopping.vercel.app/assets/aistudio/pos-website-logo_f8d18de4.png</image:loc>
       <image:title>Paikgacha Online Shopping (POS) পাইকগাছা অনলাইন শপিং</image:title>
       <image:caption>Paikgacha Online Shopping (POS), Zero Point, Paikgacha, Khulna</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?category=sundarbans-honey</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/sundarbans_wild_honey_1797535499576.jpg</image:loc>
+      <image:title>Sundarbans Honey &amp; Forest Goods (সুন্দরবন মধু ও বনজ উপাদান)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?category=dublar-char-shutki</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/dublar_char_shutki_1797535500010.jpg</image:loc>
+      <image:title>Dublar Char Sun-Dried Fish (দুবলার চরের স্বাস্থ্যসম্মত শুঁটকি)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?category=coastal-spices-oil</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/mustard_oil_bottle_1797535502958.jpg</image:loc>
+      <image:title>Coastal Spices &amp; Cold-Pressed Oil (উপকূলীয় মশলা ও ঘানি ভাঙা তেল)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?category=golpata-palm-sweets</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/golpata_palm_jaggery_1797535502811.jpg</image:loc>
+      <image:title>Golpata &amp; Palm Sweets (গোলপাতা ও খেজুর নলেন গুড়)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?category=eco-crafts-mats</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/coastal_eco_crafts_1797535502390.jpg</image:loc>
+      <image:title>Eco Crafts, Reed Mats &amp; Natural Cotton (হোগলা পাটি, প্রাকৃতিক কার্পাস তুলা ও লোকশিল্প)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?category=chui-jhal-culinary</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/coastal_chui_spices_1797535498936.jpg</image:loc>
+      <image:title>Chui Jhal &amp; Coastal Culinary Essentials (পাইকগাছার চুইঝাল ও উপকূলীয় রান্নার উপকরণ)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?category=organic-rice-grains</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/organic_coastal_rice_1797542493130.jpg</image:loc>
+      <image:title>Organic Rice &amp; Native Grains (ঢেঁকিছাঁটা অর্গানিক চাল ও দেশি শস্য)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?category=fresh-crab-sea-fish</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/fresh_coastal_crab_fish_1797542497028.jpg</image:loc>
+      <image:title>Fresh Coastal Crab &amp; Sea Fish (সুন্দরবনের তাজা কাঁকড়া, চিংড়ি ও সামুদ্রিক মাছ)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?category=herbal-wellness</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/sundarbans-herbal-wellness.svg</image:loc>
+      <image:title>Sundarbans Herbal &amp; Wellness Items (সুন্দরবনের ভেষজ ও প্রাকৃতিক সুস্থতা পণ্য)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?category=dairy-ghee</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/sundarbans_ghee_dairy_1797542497824.jpg</image:loc>
+      <image:title>Sundarbans Dairy &amp; Ghee Products (খাঁটি দেশি গাওয়া ঘি ও মাটির হাঁড়ির দই)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?category=pickles-preserves</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/sundarbans_pickles_jars_1797542498167.jpg</image:loc>
+      <image:title>Sundarbans Pickles &amp; Preserves (সরিষার তেলের খাঁটি উপকূলীয় আচার)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?category=clay-earthenware</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/natural_clay_earthenware_1797542498259.jpg</image:loc>
+      <image:title>Natural Clay &amp; Earthenware (কুমারপাড়ার প্রাকৃতিক পোড়ামাটির হাঁড়ি ও তৈজসপত্র)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?category=organic-veggies-greens</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/coastal-organic-veggies.svg</image:loc>
+      <image:title>Salt-Tolerant Organic Veggies &amp; Greens (লবণসহিষ্ণু অর্গানিক শাকসবজি ও খামার ফসল)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?category=coastal-beverages</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/coastal-natural-beverages.svg</image:loc>
+      <image:title>Coastal Beverage &amp; Natural Concentrates (গোলপাতা, বেল ও আমের প্রাকৃতিক শরবত কনসেন্ট্রেট)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?category=artisan-sea-salts</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/artisan_coastal_sea_salt_1797542498673.jpg</image:loc>
+      <image:title>Artisan Sea Salts &amp; Coastal Harvest (রোদে শুকানো সামুদ্রিক ও ফ্লেকি আর্টিসান লবণ)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=honey-khulisha-raw-500g</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/sundarbans_wild_honey_1797535499576.jpg</image:loc>
+      <image:title>Sundarbans Pure Khulisha Flower Honey (সুন্দরবন খাঁটি খলিশা ফুলের কাঁচা মধু (গাঢ় ও সুগন্ধি))</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=honey-goran-wild-1kg</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/sundarbans_wild_honey_1797535499576.jpg</image:loc>
+      <image:title>Sundarbans Wild Bain &amp; Goran Forest Honey (সুন্দরবন বয়ন ও গরান ফুলের ঘন লালচে প্রাকৃতিক মধু)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=forest-pure-beeswax-500g</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/sundarbans_wild_honey_1797535499576.jpg</image:loc>
+      <image:title>Sundarbans Natural Organic Beeswax Block (সুন্দরবনের খাঁটি প্রাকৃতিক হলুদ মোম (বিসওয়াক্স ব্লক))</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=sundarbans-wild-honey-comb</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/sundarbans_wild_honey_1797535499576.jpg</image:loc>
+      <image:title>Raw Sundarbans Honeycomb Cut in Glass Jar (সুন্দরবনের প্রাকৃতিক চাকসহ কাঁচা মধু)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=shutki-loitta-vacuum-500g</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/dublar_char_shutki_1797535500010.jpg</image:loc>
+      <image:title>Dublar Char Sun-Dried Loitta (Bombay Duck) (দুবলার চরের স্বাস্থ্যসম্মত লইট্যা শুঁটকি (ধূলা ও কেমিক্যালমুক্ত))</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=shutki-rupchanda-vacuum-400g</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/dublar_char_shutki_1797535500010.jpg</image:loc>
+      <image:title>Dublar Char Sun-Dried Silver Rupchanda (Pomfret) (দুবলার চরের আস্ত রূপচাঁদা শুঁটকি (প্রিমিয়াম সাইজ))</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=shutki-chingri-sun-dried-250g</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/dublar_char_shutki_1797535500010.jpg</image:loc>
+      <image:title>Dublar Char Small Shrimp &amp; Chhuri Shutki Combo (দুবলার চরের লাল গলদা-কুচো চিংড়ি ও ছুরি শুঁটকি)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=shutki-chepa-traditional-300g</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/dublar_char_shutki_1797535500010.jpg</image:loc>
+      <image:title>Artisan Coastal Cured Mola &amp; Kholisha Shutki (উপকূলীয় সুস্বাদু ছোট মাছের ড্রাইড শুঁটকি ও গুঁড়া)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=spice-chui-jhal-fresh-stems-500g</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/coastal_chui_spices_1797535498936.jpg</image:loc>
+      <image:title>Paikgacha Fresh Chui Jhal Mature Stems (Piper Chaba) (পাইকগাছার আসল পরিপক্ব চুইঝাল ডাল ও শিকড় (গাছের গোড়া))</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=spice-chui-jhal-powder-200g</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/coastal_chui_spices_1797535498936.jpg</image:loc>
+      <image:title>Aromatic Paikgacha Chui Jhal Roasted Spice Powder (পাইকগাছার স্পেশাল খাঁটি চুইঝাল গুঁড়া মশলা)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=oil-mustard-ghani-cold-pressed-1l</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/mustard_oil_bottle_1797535502958.jpg</image:loc>
+      <image:title>Wood-Pressed Pure Coastal Mustard Oil (ঘানি ভাঙা সরিষার তেল) (কাঠের ঘানি ভাঙা খাঁটি সরিষার তেল (তীব্র প্রাকৃতিক ঝাঁঝ))</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=coastal-dry-red-chilli-500g</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/coastal_chui_spices_1797535498936.jpg</image:loc>
+      <image:title>Sun-Dried Paikgacha Saline Coastal Red Chillies (পাইকগাছার উপকূলীয় কড়া ঝাল বোম্বাই ও দেশি শুকনো মরিচ)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=sweets-golpata-nalen-syrup-500g</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/golpata_palm_jaggery_1797535502811.jpg</image:loc>
+      <image:title>Sundarbans Organic Golpata Nalan Syrup (Nypa Palm Liquid Nectar) (সুন্দরবনের খাঁটি গোলপাতা নলেন লিকুইড গুড়ের সিরাপ)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=sweets-golpata-patali-gur-1kg</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/golpata_palm_jaggery_1797535502811.jpg</image:loc>
+      <image:title>Sundarbans Golpata Patali Jaggery Block (সুন্দরবন প্রাকৃতিক গোলপাতা দানাদার পাটালি গুড়)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=sweets-khejur-nolen-gur-liquid-1l</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/golpata_palm_jaggery_1797535502811.jpg</image:loc>
+      <image:title>Authentic Coastal Khejur Gur (Date-Palm Nolen Jaggery) (দক্ষিণাঞ্চলের খাঁটি খেজুর নলেন গুড় (গাঢ় সুবাসিত ঝোলা))</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=craft-hogla-golpata-mat-large</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/coastal_eco_crafts_1797535502390.jpg</image:loc>
+      <image:title>Natural Hogla &amp; Golpata Handwoven Mats (Traditional Coastal Pati) (হাতে বোনা প্রাকৃতিক হোগলা পাতা ও পাটি (শীতল ও পরিবেশবান্ধব))</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=craft-pure-shimul-karpas-cotton-1kg</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/coastal_eco_crafts_1797535502390.jpg</image:loc>
+      <image:title>Pure Shimul &amp; Karpas Cotton (Natural Raw Fluffy Fiber) (১০০% খাঁটি প্রাকৃতিক লাল শিমুল ও কার্পাস গাছের তুলা)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=craft-sundarbans-wood-cutlery-set</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/coastal_eco_crafts_1797535502390.jpg</image:loc>
+      <image:title>Sundarbans Handcrafted Coconut Shell &amp; Wood Craft Set (সুন্দরবনের নারিকেল মালা ও কাঠের তৈরি নান্দনিক তৈজসপত্র)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=honey-keora-blossom-500g</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/sundarbans_wild_honey_1797535499576.jpg</image:loc>
+      <image:title>Sundarbans Keora &amp; Passur Blossom Raw Honey (সুন্দরবন কেওড়া ও পশুর ফুলের খাঁটি বুনো মধু)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=shutki-chhuri-ribbon-500g</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/dublar_char_shutki_1797535500010.jpg</image:loc>
+      <image:title>Dublar Char Sun-Dried Chhuri (Ribbon Fish) Vacuum Pack (দুবলার চরের প্রিমিয়াম ছুরি শুঁটকি (ভ্যাকুয়াম প্যাক))</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=oil-blackseed-kalojira-250ml</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/mustard_oil_bottle_1797535502958.jpg</image:loc>
+      <image:title>Cold-Pressed Coastal Black Seed Oil (Kalojira Tel) (ঘানি ভাঙা খাঁটি কালোজিরা তেল (ঠান্ডা চাপ পদ্ধতি))</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=sweets-golpata-sandesh-500g</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/golpata_palm_jaggery_1797535502811.jpg</image:loc>
+      <image:title>Artisanal Golpata Gur Dry Sandesh &amp; Sweet Bites (গোলপাতা ও নলেন গুড়ের ঐতিহ্যবাহী শুকনো সন্দেশ)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=sweets-tal-patali-jaggery-1kg</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/golpata_palm_jaggery_1797535502811.jpg</image:loc>
+      <image:title>Coastal Palmyra Palm Jaggery (Taler Patali Gur) (উপকূলীয় খাঁটি তালের পাটালি ও দানাদার গুড়)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=craft-hogla-storage-baskets-set</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/coastal_eco_crafts_1797535502390.jpg</image:loc>
+      <image:title>Handwoven Hogla Reed Storage &amp; Laundry Basket Set (হোগলা পাতার হাতে বোনা পরিবেশবান্ধব স্টোরেজ ঝুড়ি (৩ পিস))</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=craft-karpas-cotton-pillow-pair</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/coastal_eco_crafts_1797535502390.jpg</image:loc>
+      <image:title>Organic Shimul Cotton Hand-Stitched Sleeping Pillows (Pair) (খাঁটি শিমুল তুলার তৈরি স্বাস্থ্যসম্মত বালিশ (জোড়া))</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=chui-root-premium-gacha-500g</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/coastal_chui_spices_1797535498936.jpg</image:loc>
+      <image:title>Paikgacha Heritage Old-Tree Chui Jhal Root (Gacha Root) (পাইকগাছার পুরাতন গাছের মোটা গোড়ার চুইঝাল (সর্বোচ্চ ঝাঁঝ))</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=chui-jhal-curry-masala-250g</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/coastal_chui_spices_1797535498936.jpg</image:loc>
+      <image:title>Khulna Special Chui Jhal Beef &amp; Duck Curry Masala (খুলনার ঐতিহ্যবাহী চুইঝাল গরুর মাংস ও হাঁসের মশলা মিক্স)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=chui-jhal-infused-mustard-oil-500ml</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/mustard_oil_bottle_1797535502958.jpg</image:loc>
+      <image:title>Chui Jhal &amp; Whole Garlic Infused Cold-Pressed Mustard Oil (চুইঝাল ও দেশি রসুন ইনফিউজড খাঁটি ঘানি সরিষার তেল)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=chui-jhal-dried-slices-200g</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/coastal_chui_spices_1797535498936.jpg</image:loc>
+      <image:title>Sun-Dried Ready-to-Cook Chui Jhal Chips (Year-Round Pack) (রোদে শুকানো চুইঝাল স্লাইস (সারা বছর সংরক্ষণযোগ্য))</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=coastal-panchphoron-garam-combo-400g</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/coastal_chui_spices_1797535498936.jpg</image:loc>
+      <image:title>Coastal Panch Phoron &amp; Whole Garam Masala Culinary Duo (উপকূলীয় খাঁটি পাঁচফোড়ন ও আস্ত গরম মশলা কম্বো)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=rice-coastal-red-dheki-2kg</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/organic_coastal_rice_1797542493130.jpg</image:loc>
+      <image:title>Paikgacha Dheki-Husked Organic Red Rice (Lal Chal) (পাইকগাছার ঢেঁকিছাঁটা অর্গানিক লাল চাল (অপরিশোধিত))</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=rice-kalijira-aromatic-2kg</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/organic_coastal_rice_1797542493130.jpg</image:loc>
+      <image:title>Heirloom Coastal Kalijira Aromatic Polao Rice (দক্ষিণাঞ্চলের সুগন্ধি খাঁটি কালিজিরা পোলাও চাল)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=rice-balam-native-khulna-2kg</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/organic_coastal_rice_1797542493130.jpg</image:loc>
+      <image:title>Traditional Khulna-Barishal Heritage Balam Rice (ঐতিহ্যবাহী দক্ষিণাঞ্চলের খাঁটি বালাম চাল)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=grain-lal-chira-flattened-1kg</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/organic_coastal_rice_1797542493130.jpg</image:loc>
+      <image:title>Hand-Pounded Organic Red Flattened Rice (Lal Chira) (খাঁটি লাল চালের হাতে ভাজা চিড়া (অপরিশোধিত))</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=grain-deshi-moshur-moong-combo-2kg</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/organic_coastal_rice_1797542493130.jpg</image:loc>
+      <image:title>Native Coastal Deshi Moshur &amp; Sona Moong Dal Duo (উপকূলীয় খাঁটি দেশি মসুর ও ভাজা সোনা মুগ ডাল কম্বো)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=seafood-sundarbans-mud-crab-1kg</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/fresh_coastal_crab_fish_1797542497028.jpg</image:loc>
+      <image:title>Live Sundarbans Mangrove Mud Crab (Export Grade Kakra) (সুন্দরবনের তাজা ও জ্যান্ত বড় মাড কাঁকড়া (এক্সপোর্ট গ্রেড))</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=seafood-bagda-tiger-prawn-1kg</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/fresh_coastal_crab_fish_1797542497028.jpg</image:loc>
+      <image:title>Paikgacha Natural Gher Jumbo Bagda Tiger Prawn (পাইকগাছার প্রাকৃতিক ঘেরের তাজা বড় বাগদা চিংড়ি)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=seafood-estuary-bhetki-koral-1kg</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/fresh_coastal_crab_fish_1797542497028.jpg</image:loc>
+      <image:title>Fresh Shibsa River Bhetki / Koral Sea Bass (Whole / Steaks) (শিবসা নদীর তাজা ভেটকি / কোরাল মাছ (কেমিক্যালমুক্ত))</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=seafood-coastal-parshe-fish-1kg</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/fresh_coastal_crab_fish_1797542497028.jpg</image:loc>
+      <image:title>Fresh Coastal Parshe (Goldspot Mullet) Estuary Fish (উপকূলীয় নদীর তাজা পার্শে মাছ (সরষে পার্শের সেরা))</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=seafood-rupchanda-sea-pomfret-1kg</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/fresh_coastal_crab_fish_1797542497028.jpg</image:loc>
+      <image:title>Fresh Bay of Bengal Silver Rupchanda (Sea Pomfret) (বঙ্গোপসাগরের তাজা সাদা রূপচাঁদা মাছ (প্রিমিয়াম সাইজ))</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=herbal-moringa-sajna-leaf-200g</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/sundarbans-herbal-wellness.svg</image:loc>
+      <image:title>Organic Coastal Moringa Leaf Superfood Powder (Sajna Pata) (উপকূলীয় অর্গানিক সজনে পাতার গুঁড়া (সুপারফুড))</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=herbal-sundarbans-tulsi-ginger-tea-150g</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/sundarbans-herbal-wellness.svg</image:loc>
+      <image:title>Sundarbans Wild Tulsi, Ginger &amp; Golpata Herbal Infusion (সুন্দরবন খাঁটি তুলসী, আদা ও ভেষজ হারবাল চা)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=herbal-triphala-ayurvedic-250g</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/sundarbans-herbal-wellness.svg</image:loc>
+      <image:title>Traditional Sundarbans Triphala Churna (Amla, Haritaki, Bahera) (খাঁটি ত্রিফলা চূর্ণ — আমলকী, হরীতকী ও বহেরা গুঁড়া)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=herbal-neem-leaf-skin-powder-200g</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/sundarbans-herbal-wellness.svg</image:loc>
+      <image:title>Pure Coastal Wild Neem Leaf &amp; Turmeric Herbal Pack (খাঁটি উপকূলীয় নিম পাতা ও কাঁচা হলুদ ভেষজ গুঁড়া)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=herbal-arjun-bark-wellness-250g</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/sundarbans-herbal-wellness.svg</image:loc>
+      <image:title>Sundarbans Pure Arjun Tree Bark Powder (Arjun Chhal) (খাঁটি অর্জুন গাছের ছালের গুঁড়া (হৃদযন্ত্রের প্রাকৃতিক যত্ন))</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=dairy-deshi-cow-ghee-500g</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/sundarbans_ghee_dairy_1797542497824.jpg</image:loc>
+      <image:title>Sundarbans Grass-Fed Deshi Cow Gawa Ghee (Hand-Churned) (সুন্দরবন অঞ্চলের খাঁটি দেশি গরুর দানাদার গাওয়া ঘি)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=dairy-buffalo-ghee-500g</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/sundarbans_ghee_dairy_1797542497824.jpg</image:loc>
+      <image:title>Coastal Char Buffalo Milk Pure White-Gold Ghee (উপকূলীয় চরের মহিষের দুধের খাঁটি দানাদার ঘি)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=dairy-matir-hari-mishti-doi-1kg</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/sundarbans_ghee_dairy_1797542497824.jpg</image:loc>
+      <image:title>Traditional Earthen-Pot Coastal Bogra-Style Mishti Doi (মাটির হাঁড়ির খাঁটি ঘন সরযুক্ত মিষ্টি দই)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=dairy-buffalo-tok-doi-1kg</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/sundarbans_ghee_dairy_1797542497824.jpg</image:loc>
+      <image:title>Creamy Coastal Buffalo Milk Sour Curd (Moshir Tok Doi) (উপকূলীয় মহিষের দুধের ঘন ও সুস্বাদু টক দই)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=dairy-fresh-farmhouse-chhana-paneer-500g</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/sundarbans_ghee_dairy_1797542497824.jpg</image:loc>
+      <image:title>Fresh Artisan Farmhouse Paneer &amp; Sweet-Making Chhana (তাজা খাঁটি গরুর দুধের নরম পনির ও ছানা)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=pickle-tok-jhal-mango-achar-400g</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/sundarbans_pickles_jars_1797542498167.jpg</image:loc>
+      <image:title>Sun-Cured Coastal Green Mango Achar (Tok-Jhal-Mishti) (খাঁটি সরিষার তেলে রোদে দেওয়া আমের টক-ঝাল-মিষ্টি আচার)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=pickle-jolpai-olive-mustard-400g</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/sundarbans_pickles_jars_1797542498167.jpg</image:loc>
+      <image:title>Traditional Sundarbans Olive Pickle (Jolpai Achar) (খাঁটি সরিষার তেলে আস্ত ও ভর্তা জলপাই আচার)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=pickle-deshi-garlic-chui-400g</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/sundarbans_pickles_jars_1797542498167.jpg</image:loc>
+      <image:title>Paikgacha Deshi Garlic &amp; Chui Jhal Mustard Oil Achar (দেশি রসুন ও চুইঝালের ঝাল সরিষার তেলের আচার)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=pickle-keora-sundarbans-tangy-400g</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/sundarbans_pickles_jars_1797542498167.jpg</image:loc>
+      <image:title>Rare Sundarbans Wild Keora Fruit Tangy Achar (সুন্দরবনের বিরল কেওড়া ফলের টক-ঝাল ঐতিহ্যবাহী আচার)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=pickle-tetul-naga-chilli-400g</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/sundarbans_pickles_jars_1797542498167.jpg</image:loc>
+      <image:title>Coastal Tamarind (Tetul) &amp; Naga Chilli Fiery Pickle (উপকূলীয় পাকা তেঁতুল ও বোম্বাই মরিচের ঝাল আচার)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=clay-terracotta-cooking-hari-2l</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/natural_clay_earthenware_1797542498259.jpg</image:loc>
+      <image:title>Hand-Thrown Terracotta Cooking Pot with Lid (Matir Hari) (কুমারপাড়ার হাতে তৈরি পোড়ামাটির রান্নার হাঁড়ি (ঢাকনাসহ))</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=clay-cooling-water-kolshi-5l</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/natural_clay_earthenware_1797542498259.jpg</image:loc>
+      <image:title>Natural Self-Cooling Clay Water Pitcher (Matir Kolshi / Jug) (প্রাকৃতিকভাবে পানি ঠান্ডা রাখার মাটির কলসি ও জগ)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=clay-artisan-tea-kulhad-set-6</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/natural_clay_earthenware_1797542498259.jpg</image:loc>
+      <image:title>Handcrafted Terracotta Tea Cups &amp; Serving Mug Set (Matir Cup) (পোড়ামাটির হাতে তৈরি চায়ের কাপ ও মগ সেট (৬ পিস))</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=clay-traditional-pitha-tawa-saj</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/natural_clay_earthenware_1797542498259.jpg</image:loc>
+      <image:title>Traditional Clay Chitoi Pitha Mould &amp; Roti Tawa (Matir Khola) (ঐতিহ্যবাহী মাটির চিতই পিঠার খোলা ও রুটি তাওয়া)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=clay-dining-plate-bowl-set</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/natural_clay_earthenware_1797542498259.jpg</image:loc>
+      <image:title>Rustic Terracotta Dining Thali &amp; Curry Bowl Set (4 Pieces) (নান্দনিক পোড়ামাটির খাবারের থালা ও বাটি সেট (৪ পিস))</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=veggie-coastal-lal-kolmi-greens-bundle</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/coastal-organic-veggies.svg</image:loc>
+      <image:title>Fresh Salt-Tolerant Organic Greens Basket (Lal Shak, Kolmi &amp; Pui) (উপকূলীয় লবণসহিষ্ণু অর্গানিক শাকের ঝুড়ি (লাল শাক, কলমি ও পুঁই))</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=veggie-saline-coastal-okra-gourd-2kg</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/coastal-organic-veggies.svg</image:loc>
+      <image:title>Coastal Saline-Soil Organic Sweet Pumpkin &amp; Tender Okra Combo (উপকূলীয় অর্গানিক মিষ্টি কুমড়া ও কচি ঢেঁড়স কম্বো)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=veggie-paikgacha-bombai-green-chilli-500g</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/coastal-organic-veggies.svg</image:loc>
+      <image:title>Fresh Paikgacha Fragrant Bombai &amp; Deshi Green Chilli Pack (পাইকগাছার তাজা সুগন্ধি বোম্বাই ও দেশি কাঁচামরিচ)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=veggie-coastal-drumstick-sajna-1kg</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/coastal-organic-veggies.svg</image:loc>
+      <image:title>Organic Coastal Drumsticks (Sajna Data) &amp; Country Beans (উপকূলীয় অর্গানিক কচি সজনে ডাঁটা ও দেশি শিম)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=veggie-native-taro-kochu-loti-1kg</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/coastal-organic-veggies.svg</image:loc>
+      <image:title>Fresh Coastal Kochur Loti (Taro Stolons) &amp; Mukhi Kochu (উপকূলীয় খাঁটি কচুর লতি ও মুখী কচু (চিংড়ি রান্নার সেরা))</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=bev-golpata-ginger-sharbat-500ml</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/coastal-natural-beverages.svg</image:loc>
+      <image:title>Sundarbans Golpata Nectar &amp; Ginger Natural Sharbat Concentrate (সুন্দরবন গোলপাতা ও আদার প্রাকৃতিক শরবত কনসেন্ট্রেট)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=bev-coastal-woodapple-bel-500ml</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/coastal-natural-beverages.svg</image:loc>
+      <image:title>Pure Coastal Wood-Apple (Deshi Bel) Thick Pulp Concentrate (উপকূলীয় পাকা দেশি বেলের ঘন শরবত কনসেন্ট্রেট)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=bev-tamarind-mint-cooler-500ml</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/coastal-natural-beverages.svg</image:loc>
+      <image:title>Coastal Ripe Tamarind, Mint &amp; Roasted Cumin Cooler Base (পাকা তেঁতুল, পুদিনা ও ভাজা জিরার টক-মিষ্টি শরবত বেস)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=bev-honey-citrus-immunity-500ml</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/coastal-natural-beverages.svg</image:loc>
+      <image:title>Sundarbans Raw Honey, Kagzi Lemon &amp; Cinnamon Elixir (সুন্দরবনের মধু, কাগজি লেবু ও দারুচিনির প্রাকৃতিক পানীয়)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=bev-raw-mango-aam-panna-500ml</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/coastal-natural-beverages.svg</image:loc>
+      <image:title>Roasted Green Mango (Aam Pora) Coastal Sharbat Concentrate (কাঠকয়লায় পোড়া কাঁচা আমের প্রাকৃতিক শরবত কনসেন্ট্রেট)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=salt-sundarbans-unrefined-sea-1kg</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/artisan_coastal_sea_salt_1797542498673.jpg</image:loc>
+      <image:title>Unrefined Sun-Evaporated Coastal Sea Salt (Natural Mineral) (রোদে শুকানো অপরিশোধিত প্রাকৃতিক উপকূলীয় সামুদ্রিক লবণ)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=salt-flaky-finishing-fleur-250g</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/artisan_coastal_sea_salt_1797542498673.jpg</image:loc>
+      <image:title>Hand-Skimmed Flaky Coastal Finishing Sea Salt (Maldon Style) (হাতে সংগ্রহ করা ক্রিস্পি ফ্লেকি কোস্টাল ফিনিশিং সি-সল্ট)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=salt-chui-jhal-smoked-sea-250g</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/artisan_coastal_sea_salt_1797542498673.jpg</image:loc>
+      <image:title>Chui Jhal &amp; Roasted Red Chilli Infused Coastal Sea Salt (চুইঝাল ও পোড়া মরিচ ইনফিউজড কোস্টাল ফ্লেভার্ড সি-সল্ট)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=salt-coastal-bit-lobon-black-400g</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/artisan_coastal_sea_salt_1797542498673.jpg</image:loc>
+      <image:title>Traditional Kiln-Fired Herbal Black Salt (Coastal Bit Lobon) (ভেষজ উপাদানে পোড়ানো খাঁটি ঐতিহ্যবাহী বিট লবণ)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://paikgachaonlineshopping.vercel.app/?product=salt-mangrove-wood-smoked-250g</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://paikgachaonlineshopping.vercel.app/products/artisan_coastal_sea_salt_1797542498673.jpg</image:loc>
+      <image:title>Sundarbans Wood-Smoked Coarse Sea Salt &amp; Garlic Rub (সুন্দরবনের কাঠের ধোঁয়ায় স্মোকড সামুদ্রিক লবণ ও রসুন মিক্স)</image:title>
     </image:image>
   </url>
 </urlset>

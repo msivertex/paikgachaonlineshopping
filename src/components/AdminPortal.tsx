@@ -22,6 +22,7 @@ interface AdminPortalProps {
   onProductDeleted: (productId: string) => void;
   onCategorySaved: (category: Category) => void;
   onUpdateLocalOrderStatus: (orderId: string, nextStatus: OrderStatus) => void;
+  onReviewsModerated?: () => void;
   onNavigateAdminRoute: (nextRoute: AdminSubRoute) => void;
   onExitAdmin: () => void;
 }
@@ -39,6 +40,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   onProductDeleted,
   onCategorySaved,
   onUpdateLocalOrderStatus,
+  onReviewsModerated,
   onNavigateAdminRoute,
   onExitAdmin,
 }) => {
@@ -152,6 +154,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
       onProductDeleted={onProductDeleted}
       onCategorySaved={onCategorySaved}
       onUpdateLocalOrderStatus={onUpdateLocalOrderStatus}
+      onReviewsModerated={onReviewsModerated}
       onExitAdmin={onExitAdmin}
     />
   );

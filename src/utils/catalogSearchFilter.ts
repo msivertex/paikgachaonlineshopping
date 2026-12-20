@@ -1,4 +1,4 @@
-import { Category, CategoryId, Product } from '../types';
+import { Category, CategoryId, Product, ProductReviewAggregate } from '../types';
 
 export type CatalogSortOption =
   | 'featured'
@@ -97,15 +97,21 @@ export function matchesProductSearch(
 }
 
 /**
- * Computes real popularity score exclusively from real product fields
- * (best-seller flag, trending flag, review count, and customer rating).
+ * Computes popularity score exclusively from real catalog flags
+ * (best-seller, featured, trending) plus real verified customer review aggregates.
+ * Never uses seeded/hardcoded rating or review counts.
  */
-export function computePopularityScore(product: Product): number {
-  const reviews = Number.isFinite(product.reviewsCount) ? product.reviewsCount : 0;
-  const rating = Number.isFinite(product.rating) ? product.rating : 0;
+export function computePopularityScore(
+  product: Product,
+  reviewAggregates?: Record<string, ProductReviewAggregate>
+): number {
+  const agg = reviewAggregates?.[product.id];
+  const realReviewBoost =
+    agg && agg.reviewCount > 0 ? agg.reviewCount * agg.averageRating * 20 + agg.averageRating * 10 : 0;
   const bestSellerBoost = product.isBestSeller ? 500 : 0;
+  const featuredBoost = product.isFeatured ? 250 : 0;
   const trendingBoost = product.isTrending ? 150 : 0;
-  return bestSellerBoost + trendingBoost + reviews * rating + rating * 10;
+  return bestSellerBoost + featuredBoost + trendingBoost + realReviewBoost;
 }
 
 /**
@@ -117,7 +123,8 @@ export function getSearchSuggestions(
   products: Product[],
   categories: Category[],
   maxCategories: number = 3,
-  maxProducts: number = 6
+  maxProducts: number = 6,
+  reviewAggregates?: Record<string, ProductReviewAggregate>
 ): SearchSuggestionResults {
   const normalizedQuery = normalizeSearchText(query);
   if (!normalizedQuery) {
@@ -164,10 +171,15 @@ export function getSearchSuggestions(
         score += 10;
       }
 
-      score += Math.min(20, Math.floor(computePopularityScore(prod) / 50));
+      score += Math.min(20, Math.floor(computePopularityScore(prod, reviewAggregates) / 50));
       return { prod, score };
     })
-    .sort((a, b) => b.score - a.score || computePopularityScore(b.prod) - computePopularityScore(a.prod));
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        computePopularityScore(b.prod, reviewAggregates) -
+          computePopularityScore(a.prod, reviewAggregates)
+    );
 
   return {
     categories: scoredCategories.slice(0, maxCategories).map((entry) => entry.cat),
@@ -207,12 +219,14 @@ export function parsePriceInput(raw: string): number | null {
 }
 
 /**
- * Filters and sorts catalog products using only real product fields.
+ * Filters and sorts catalog products using only real product fields
+ * and real visible customer review aggregates.
  */
 export function filterAndSortCatalogProducts(
   products: Product[],
   categories: Category[],
-  options: CatalogFilterOptions
+  options: CatalogFilterOptions,
+  reviewAggregates?: Record<string, ProductReviewAggregate>
 ): Product[] {
   const categoryMap = new Map<string, Category>(categories.map((cat) => [cat.id, cat]));
   let list = [...products];
@@ -257,23 +271,44 @@ export function filterAndSortCatalogProducts(
   // Sorting
   switch (options.sortBy) {
     case 'price-asc':
-      list.sort((a, b) => a.price - b.price || computePopularityScore(b) - computePopularityScore(a));
+      list.sort(
+        (a, b) =>
+          a.price - b.price ||
+          computePopularityScore(b, reviewAggregates) - computePopularityScore(a, reviewAggregates)
+      );
       break;
     case 'price-desc':
-      list.sort((a, b) => b.price - a.price || computePopularityScore(b) - computePopularityScore(a));
+      list.sort(
+        (a, b) =>
+          b.price - a.price ||
+          computePopularityScore(b, reviewAggregates) - computePopularityScore(a, reviewAggregates)
+      );
       break;
     case 'popularity':
-      list.sort((a, b) => computePopularityScore(b) - computePopularityScore(a));
+      list.sort(
+        (a, b) =>
+          computePopularityScore(b, reviewAggregates) - computePopularityScore(a, reviewAggregates)
+      );
       break;
     case 'rating':
-      list.sort((a, b) => b.rating - a.rating || b.reviewsCount - a.reviewsCount);
+      list.sort((a, b) => {
+        const aggA = reviewAggregates?.[a.id];
+        const aggB = reviewAggregates?.[b.id];
+        const avgDiff = (aggB?.averageRating ?? 0) - (aggA?.averageRating ?? 0);
+        if (avgDiff !== 0) return avgDiff;
+        const countDiff = (aggB?.reviewCount ?? 0) - (aggA?.reviewCount ?? 0);
+        if (countDiff !== 0) return countDiff;
+        return (
+          computePopularityScore(b, reviewAggregates) - computePopularityScore(a, reviewAggregates)
+        );
+      });
       break;
     case 'featured':
     default:
       list.sort(
         (a, b) =>
           (b.isFeatured ? 1 : 0) - (a.isFeatured ? 1 : 0) ||
-          computePopularityScore(b) - computePopularityScore(a)
+          computePopularityScore(b, reviewAggregates) - computePopularityScore(a, reviewAggregates)
       );
       break;
   }

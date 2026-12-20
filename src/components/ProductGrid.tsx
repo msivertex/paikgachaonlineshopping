@@ -23,7 +23,7 @@ import {
   CheckCircle2,
   RotateCcw,
 } from 'lucide-react';
-import { Category, CategoryId, Product, CartItem } from '../types';
+import { Category, CategoryId, Product, CartItem, ProductReviewAggregate } from '../types';
 import { PRODUCTS, CATEGORIES } from '../data/products';
 import { handleProductImageError, resolveProductImageUrl } from '../utils/productImages';
 import {
@@ -51,6 +51,7 @@ interface ProductGridProps {
   onAdminEditProduct?: (product: Product) => void;
   onAdminDeleteProduct?: (product: Product) => void;
   onOpenAdminCenter?: () => void;
+  reviewAggregates?: Record<string, ProductReviewAggregate>;
 }
 
 export const ProductGrid: React.FC<ProductGridProps> = ({
@@ -70,6 +71,7 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
   onAdminEditProduct,
   onAdminDeleteProduct,
   onOpenAdminCenter,
+  reviewAggregates = {},
 }) => {
   const [sortBy, setSortBy] = useState<CatalogSortOption>('featured');
   const [minPriceInput, setMinPriceInput] = useState<string>('');
@@ -87,19 +89,24 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
     [products]
   );
 
-  // Filter & sort logic using only real product fields
+  // Filter & sort logic using only real product fields and real visible review aggregates
   const filteredProducts = useMemo(
     () =>
-      filterAndSortCatalogProducts(products, categories, {
-        selectedCategory,
-        searchQuery,
-        minPrice: parsedMinPrice,
-        maxPrice: parsedMaxPrice,
-        inStockOnly: filterInStockOnly,
-        vacuumOnly: filterVacuumOnly,
-        dealsOnly: filterDealsOnly,
-        sortBy,
-      }),
+      filterAndSortCatalogProducts(
+        products,
+        categories,
+        {
+          selectedCategory,
+          searchQuery,
+          minPrice: parsedMinPrice,
+          maxPrice: parsedMaxPrice,
+          inStockOnly: filterInStockOnly,
+          vacuumOnly: filterVacuumOnly,
+          dealsOnly: filterDealsOnly,
+          sortBy,
+        },
+        reviewAggregates
+      ),
     [
       products,
       categories,
@@ -111,6 +118,7 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
       filterVacuumOnly,
       filterDealsOnly,
       sortBy,
+      reviewAggregates,
     ]
   );
 
@@ -243,7 +251,7 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
                 <option value="popularity">Most Popular</option>
                 <option value="price-asc">Price: Low to High</option>
                 <option value="price-desc">Price: High to Low</option>
-                <option value="rating">Highest Rated</option>
+                <option value="rating">Highest Reviewed</option>
               </select>
             </div>
           </div>
@@ -709,18 +717,35 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
                         </div>
                       )}
 
-                      {/* Rating & In-Stock */}
-                      <div className="flex items-center gap-1.5 mt-2.5">
-                        <div className="flex items-center text-amber-400">
-                          <Star className="w-3.5 h-3.5 fill-amber-400" />
-                        </div>
-                        <span className="text-xs font-bold text-slate-700">{product.rating}</span>
-                        <span className="text-[11px] text-slate-400">({product.reviewsCount})</span>
-                        <span className="text-slate-300">•</span>
-                        <span className="text-[11px] text-emerald-700 font-semibold">
-                          Shelf-Life: {product.shelfLife.split('(')[0].trim()}
-                        </span>
-                      </div>
+                      {/* Real Customer Reviews Aggregate (never shows seeded/fake ratings) + Shelf-Life */}
+                      {(() => {
+                        const realAgg = reviewAggregates[product.id];
+                        return (
+                          <div className="flex items-center gap-1.5 mt-2.5 flex-wrap">
+                            {realAgg && realAgg.reviewCount > 0 ? (
+                              <>
+                                <div className="flex items-center text-amber-400">
+                                  <Star className="w-3.5 h-3.5 fill-amber-400" />
+                                </div>
+                                <span className="text-xs font-bold text-slate-700">
+                                  {realAgg.averageRating.toFixed(1)}
+                                </span>
+                                <span className="text-[11px] text-slate-500">
+                                  ({realAgg.reviewCount})
+                                </span>
+                              </>
+                            ) : (
+                              <span className="text-[11px] text-slate-400 font-medium">
+                                No reviews yet
+                              </span>
+                            )}
+                            <span className="text-slate-300">•</span>
+                            <span className="text-[11px] text-emerald-700 font-semibold">
+                              Shelf-Life: {product.shelfLife.split('(')[0].trim()}
+                            </span>
+                          </div>
+                        );
+                      })()}
                     </div>
 
                     {/* Price & Add Button */}

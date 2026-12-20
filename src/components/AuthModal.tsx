@@ -28,6 +28,7 @@ import {
   Settings,
   Cloud,
   Shield,
+  MessageSquare,
 } from 'lucide-react';
 import {
   getAdminRole,
@@ -627,7 +628,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 </div>
 
                 {/* Daily Shop Operations — both Master Admin & Super Admin */}
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   <button
                     id="profile-admin-orders-btn"
                     type="button"
@@ -665,6 +666,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   >
                     <Users className="w-3.5 h-3.5 text-sky-400" />
                     <p className="text-[11px] font-bold text-white leading-tight">Customers</p>
+                  </button>
+
+                  <button
+                    id="profile-admin-reviews-btn"
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onOpenAdmin('reviews');
+                    }}
+                    className="p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-left transition-colors cursor-pointer space-y-1"
+                  >
+                    <MessageSquare className="w-3.5 h-3.5 text-rose-400" />
+                    <p className="text-[11px] font-bold text-white leading-tight">Reviews</p>
                   </button>
                 </div>
 

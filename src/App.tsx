@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { onAuthStateChanged, type User as FirebaseAuthUser } from 'firebase/auth';
-import { Category, CategoryId, Product, CartItem, OrderDetails, OrderStatus, UserProfile } from './types';
+import { Category, CategoryId, Product, ProductReview, CartItem, OrderDetails, OrderStatus, UserProfile } from './types';
 import { CATEGORIES, PRODUCTS } from './data/products';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
@@ -52,6 +52,11 @@ import { AdminPortal, type AdminSubRoute } from './components/AdminPortal';
 import { AdminProductFormModal } from './components/AdminProductFormModal';
 import { AdminDeleteConfirmModal } from './components/AdminDeleteConfirmModal';
 import { parseProductIdFromUrl } from './utils/productDetailHelpers';
+import {
+  computeReviewAggregates,
+  fetchVisibleStorefrontReviews,
+} from './utils/firestoreReviews';
+import { applyStorefrontSeo, parseCategoryIdFromUrl } from './utils/seoManager';
 
 function resolveAdminRoute(): AdminSubRoute | null {
   if (typeof window === 'undefined') return null;
@@ -81,6 +86,7 @@ function resolveAdminTabFromUrl(): AdminCommandTab {
   if (raw.includes('/admin/diagnostics')) return 'diagnostics';
   if (raw.includes('/admin/products')) return 'products';
   if (raw.includes('/admin/customers')) return 'customers';
+  if (raw.includes('/admin/reviews')) return 'reviews';
   return 'orders';
 }
 
@@ -116,9 +122,23 @@ export default function App() {
     resolveAdminTabFromUrl()
   );
   const [trustPage, setTrustPage] = useState<TrustPageId | null>(() => resolveTrustPageRoute());
-  // Navigation & Filter states
-  const [selectedCategory, setSelectedCategory] = useState<CategoryId>('all');
+  // Navigation & Filter states (supports ?category=<id> deep link on initial load)
+  const [selectedCategory, setSelectedCategory] = useState<CategoryId>(
+    () => parseCategoryIdFromUrl(CATEGORIES) || 'all'
+  );
   const [searchQuery, setSearchQuery] = useState<string>('');
+
+  // Real visible customer reviews from Cloud Firestore (zero fake/seeded counts)
+  const [storefrontReviews, setStorefrontReviews] = useState<ProductReview[]>([]);
+  const reviewAggregates = useMemo(
+    () => computeReviewAggregates(storefrontReviews),
+    [storefrontReviews]
+  );
+
+  const refreshStorefrontReviews = useCallback(async () => {
+    const visible = await fetchVisibleStorefrontReviews();
+    setStorefrontReviews(visible);
+  }, []);
 
   // Cart state with resilient localStorage persistence
   const [cartItems, setCartItems] = useState<CartItem[]>(() => loadCartItems());
@@ -220,9 +240,11 @@ export default function App() {
     setPendingDeepLinkProductId(null);
     if (typeof window !== 'undefined' && window.location.search.includes('product=')) {
       const nextHash = window.location.hash || '';
-      window.history.replaceState(null, '', `/${nextHash}`);
+      const categoryQuery =
+        selectedCategory !== 'all' ? `?category=${encodeURIComponent(selectedCategory)}` : '';
+      window.history.replaceState(null, '', `/${categoryQuery}${nextHash}`);
     }
-  }, []);
+  }, [selectedCategory]);
 
   const refreshCatalog = useCallback(async () => {
     const live = await fetchLiveCatalog();
@@ -251,7 +273,28 @@ export default function App() {
 
   useEffect(() => {
     void refreshCatalog();
-  }, [refreshCatalog]);
+    void refreshStorefrontReviews();
+  }, [refreshCatalog, refreshStorefrontReviews]);
+
+  // Dynamic SEO metadata + Schema.org JSON-LD (Product / Category ItemList / Homepage)
+  useEffect(() => {
+    if (adminRoute !== null || trustPage !== null) return;
+    applyStorefrontSeo({
+      activeProduct: quickViewProduct,
+      selectedCategory,
+      categories: catalogCategories,
+      visibleProducts: catalogProducts,
+      reviewAggregates,
+    });
+  }, [
+    adminRoute,
+    trustPage,
+    quickViewProduct,
+    selectedCategory,
+    catalogCategories,
+    catalogProducts,
+    reviewAggregates,
+  ]);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (nextUser) => {
@@ -510,6 +553,10 @@ export default function App() {
         } else {
           setPendingDeepLinkProductId(deepProductId);
         }
+      }
+      const deepCategoryId = parseCategoryIdFromUrl(catalogCategoriesRef.current);
+      if (deepCategoryId) {
+        setSelectedCategory(deepCategoryId);
       }
     };
     syncRoute();
@@ -772,6 +819,17 @@ export default function App() {
     }
     setSelectedCategory(categoryId);
     setSearchQuery('');
+    if (
+      typeof window !== 'undefined' &&
+      !quickViewProduct &&
+      !window.location.hash.toLowerCase().startsWith('#/admin')
+    ) {
+      const nextUrl =
+        categoryId === 'all' ? '/' : `/?category=${encodeURIComponent(categoryId)}`;
+      if (`${window.location.pathname}${window.location.search}` !== nextUrl) {
+        window.history.replaceState(null, '', nextUrl);
+      }
+    }
   };
 
   const totalCartCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
@@ -796,6 +854,7 @@ export default function App() {
           onProductDeleted={handleProductDeleted}
           onCategorySaved={handleCategorySaved}
           onUpdateLocalOrderStatus={handleUpdateLocalOrderStatus}
+          onReviewsModerated={() => void refreshStorefrontReviews()}
           onNavigateAdminRoute={handleNavigateAdminRoute}
           onExitAdmin={handleExitAdmin}
         />
@@ -886,6 +945,7 @@ export default function App() {
               cartItems={cartItems}
               wishlistIds={wishlistIds}
               onToggleWishlist={handleToggleWishlist}
+              reviewAggregates={reviewAggregates}
               isAdminEditMode={isCurrentUserAdmin}
               onAdminAddProduct={
                 isCurrentUserAdmin
@@ -957,7 +1017,7 @@ export default function App() {
         onClose={() => setIsAboutUsOpen(false)}
       />
 
-      {/* Quick View Product Modal with Gallery Zoom, Related Products & Share */}
+      {/* Quick View Product Modal with Gallery Zoom, Verified Reviews, Related Products & Share */}
       <ProductDetailModal
         product={quickViewProduct}
         allProducts={catalogProducts}
@@ -968,6 +1028,15 @@ export default function App() {
         isWishlisted={Boolean(quickViewProduct && wishlistIds.includes(quickViewProduct.id))}
         wishlistIds={wishlistIds}
         onToggleWishlist={handleToggleWishlist}
+        reviewAggregates={reviewAggregates}
+        firebaseUser={firebaseAuthUser}
+        user={user}
+        customerOrders={customerOrders}
+        onOpenAuth={() => {
+          handleCloseProductDetail();
+          handleOpenAccountProfile();
+        }}
+        onReviewsUpdated={() => void refreshStorefrontReviews()}
       />
 
       {/* Wishlist Drawer / Modal */}

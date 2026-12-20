@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import type { User as FirebaseAuthUser } from 'firebase/auth';
 import {
   X,
   Star,
@@ -23,7 +24,13 @@ import {
   MessageCircle,
   Maximize2,
 } from 'lucide-react';
-import { Product } from '../types';
+import {
+  OrderDetails,
+  Product,
+  ProductReview,
+  ProductReviewAggregate,
+  UserProfile,
+} from '../types';
 import { getOptionPrice } from '../utils/pricing';
 import {
   handleProductImageError,
@@ -35,6 +42,7 @@ import {
   copyTextToClipboard,
   getRelatedProducts,
 } from '../utils/productDetailHelpers';
+import { ProductReviewsSection } from './ProductReviewsSection';
 
 interface ProductDetailModalProps {
   product: Product | null;
@@ -46,6 +54,13 @@ interface ProductDetailModalProps {
   isWishlisted?: boolean;
   wishlistIds?: string[];
   onToggleWishlist?: (product: Product) => void;
+  reviewAggregates?: Record<string, ProductReviewAggregate>;
+  firebaseUser?: FirebaseAuthUser | null;
+  user?: UserProfile | null;
+  customerOrders?: OrderDetails[];
+  initialProductReviews?: ProductReview[];
+  onOpenAuth?: () => void;
+  onReviewsUpdated?: () => void;
 }
 
 const LIGHTBOX_ZOOM_STEPS = [
@@ -75,11 +90,19 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   isWishlisted = false,
   wishlistIds = [],
   onToggleWishlist,
+  reviewAggregates = {},
+  firebaseUser = null,
+  user = null,
+  customerOrders = [],
+  initialProductReviews,
+  onOpenAuth,
+  onReviewsUpdated,
 }) => {
   const [quantity, setQuantity] = useState(1);
   const [selectedOption, setSelectedOption] = useState<string>('');
   const [activeImageIndex, setActiveImageIndex] = useState<number>(0);
   const [isAdded, setIsAdded] = useState(false);
+  const [localLiveAggregate, setLocalLiveAggregate] = useState<ProductReviewAggregate | null>(null);
 
   // Hover magnify (desktop) & Lightbox zoom state
   const [isHoverMagnify, setIsHoverMagnify] = useState(false);
@@ -119,6 +142,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
       setLightboxZoomIdx(0);
       setLinkCopied(false);
       setIsShareHighlighted(false);
+      setLocalLiveAggregate(null);
       modalScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }, [product?.id]);
@@ -473,16 +497,51 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                     </div>
                   )}
 
-                  {/* Rating */}
-                  <div className="flex items-center gap-2 mt-2.5">
-                    <div className="flex items-center text-amber-400">
-                      <Star className="w-4 h-4 fill-amber-400" />
-                    </div>
-                    <span className="text-xs font-bold text-slate-800">{product.rating}</span>
-                    <span className="text-xs text-slate-400">
-                      ({product.reviewsCount} customer ratings)
-                    </span>
-                  </div>
+                  {/* Real Customer Review Summary (zero fake/seeded counts) */}
+                  {(() => {
+                    const effectiveAgg = localLiveAggregate || reviewAggregates[product.id] || null;
+                    return (
+                      <div className="flex items-center gap-2 mt-2.5">
+                        {effectiveAgg && effectiveAgg.reviewCount > 0 ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              document
+                                .getElementById('product-reviews-section')
+                                ?.scrollIntoView({ behavior: 'smooth' })
+                            }
+                            className="inline-flex items-center gap-1.5 hover:underline cursor-pointer"
+                          >
+                            <div className="flex items-center text-amber-400">
+                              <Star className="w-4 h-4 fill-amber-400" />
+                            </div>
+                            <span className="text-xs font-bold text-slate-800">
+                              {effectiveAgg.averageRating.toFixed(1)}
+                            </span>
+                            <span className="text-xs text-slate-500">
+                              ({effectiveAgg.reviewCount}{' '}
+                              {effectiveAgg.reviewCount === 1
+                                ? 'verified review'
+                                : 'verified reviews'}
+                              )
+                            </span>
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              document
+                                .getElementById('product-reviews-section')
+                                ?.scrollIntoView({ behavior: 'smooth' })
+                            }
+                            className="text-xs font-semibold text-slate-500 hover:text-emerald-700 cursor-pointer"
+                          >
+                            No reviews yet
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })()}
                 </div>
 
                 {/* Price, Savings, Wishlist & Share Trigger */}
@@ -743,6 +802,31 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
             </div>
           </div>
 
+          {/* VERIFIED CUSTOMER REVIEWS SECTION */}
+          <ProductReviewsSection
+            product={product}
+            firebaseUser={firebaseUser}
+            user={user}
+            customerOrders={customerOrders}
+            initialReviews={initialProductReviews}
+            onOpenAuth={onOpenAuth}
+            onReviewsUpdated={(visibleList) => {
+              if (visibleList.length > 0) {
+                const avg =
+                  Math.round(
+                    (visibleList.reduce((sum, r) => sum + r.rating, 0) / visibleList.length) * 10
+                  ) / 10;
+                setLocalLiveAggregate({
+                  averageRating: avg,
+                  reviewCount: visibleList.length,
+                });
+              } else {
+                setLocalLiveAggregate(null);
+              }
+              onReviewsUpdated?.();
+            }}
+          />
+
           {/* RELATED PRODUCTS ("You May Also Like") — Real Same-Category Products Only */}
           {relatedProducts.length > 0 && (
             <section
@@ -818,15 +902,22 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                           <p className="text-[11px] text-slate-500 line-clamp-1">
                             {rel.banglaTitle}
                           </p>
-                          <div className="flex items-center gap-1 mt-1">
-                            <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-                            <span className="text-[11px] font-bold text-slate-700">
-                              {rel.rating}
-                            </span>
-                            <span className="text-[10px] text-slate-400">
-                              ({rel.reviewsCount})
-                            </span>
-                          </div>
+                          {(() => {
+                            const relAgg = reviewAggregates[rel.id];
+                            return relAgg && relAgg.reviewCount > 0 ? (
+                              <div className="flex items-center gap-1 mt-1">
+                                <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+                                <span className="text-[11px] font-bold text-slate-700">
+                                  {relAgg.averageRating.toFixed(1)}
+                                </span>
+                                <span className="text-[10px] text-slate-500">
+                                  ({relAgg.reviewCount})
+                                </span>
+                              </div>
+                            ) : (
+                              <p className="text-[10px] text-slate-400 mt-1">No reviews yet</p>
+                            );
+                          })()}
                         </div>
 
                         <div className="flex items-center justify-between gap-1.5 pt-2 border-t border-slate-100">

@@ -111,3 +111,26 @@ export interface UserProfile {
   address: string;
   unionArea: string;
 }
+
+export interface ProductReview {
+  reviewId: string;
+  productId: string;
+  customerUid: string;
+  customerName: string;
+  customerPhotoUrl?: string;
+  orderId: string;
+  rating: number;
+  text: string;
+  verifiedPurchase: boolean;
+  isHidden: boolean;
+  moderatedByEmail?: string;
+  moderatedAt?: string;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface ProductReviewAggregate {
+  averageRating: number;
+  reviewCount: number;
+}
+

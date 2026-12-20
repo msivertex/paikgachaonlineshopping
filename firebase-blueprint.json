@@ -424,6 +424,93 @@
         "updatedByEmail",
         "updatedAt"
       ]
+    },
+    "ProductReview": {
+      "title": "ProductReview",
+      "description": "Verified-purchase customer product review stored one-per-customer-per-product with admin moderation flag.",
+      "type": "object",
+      "properties": {
+        "reviewId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "Deterministic review ID formatted as <productId>__<customerUid>."
+        },
+        "productId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "Catalog product ID being reviewed."
+        },
+        "customerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "Firebase Auth UID of the reviewing customer."
+        },
+        "customerName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Public display name of the reviewing customer."
+        },
+        "customerPhotoUrl": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Optional profile photo URL of the reviewing customer."
+        },
+        "orderId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^POS-[A-Za-z0-9_-]+$",
+          "description": "Verified customer POS- order ID proving purchase."
+        },
+        "rating": {
+          "type": "integer",
+          "description": "Customer star rating from 1 to 5."
+        },
+        "text": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 1000,
+          "description": "Customer written review text."
+        },
+        "isHidden": {
+          "type": "boolean",
+          "description": "Admin moderation flag; false on customer create, toggleable only by authorized admins."
+        },
+        "moderatedByEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "description": "Optional admin email who last moderated visibility."
+        },
+        "moderatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Optional server timestamp of last admin moderation action."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore server timestamp when the review was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Optional Firestore server timestamp of last review edit or moderation."
+        }
+      },
+      "required": [
+        "reviewId",
+        "productId",
+        "customerUid",
+        "customerName",
+        "orderId",
+        "rating",
+        "text",
+        "isHidden",
+        "createdAt"
+      ]
     }
   },
   "firestore": {
@@ -468,6 +555,12 @@
         "$ref": "#/entities/CustomerWishlist"
       },
       "description": "Per-account customer wishlist restricted strictly to the owning verified customer."
+    },
+    "/reviews/{reviewId}": {
+      "schema": {
+        "$ref": "#/entities/ProductReview"
+      },
+      "description": "Verified customer product reviews. Public reads visible reviews only; customers create/edit only their own review linked to a verified order; only Master/Super Admins hide/unhide reviews."
     }
   }
 }
