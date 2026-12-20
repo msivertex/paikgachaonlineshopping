@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   X,
+  ArrowLeft,
   Heart,
   ShoppingCart,
   Trash2,
@@ -12,6 +13,7 @@ import {
 } from 'lucide-react';
 import { Product, UserProfile } from '../types';
 import { handleProductImageError, resolveProductImageUrl } from '../utils/productImages';
+import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
 
 interface WishlistModalProps {
   isOpen: boolean;
@@ -45,6 +47,8 @@ export const WishlistModal: React.FC<WishlistModalProps> = ({
   onOpenCart,
 }) => {
   const [movedMessage, setMovedMessage] = useState<string | null>(null);
+
+  useBodyScrollLock(isOpen);
 
   useEffect(() => {
     if (!isOpen) {
@@ -89,21 +93,31 @@ export const WishlistModal: React.FC<WishlistModalProps> = ({
         onClick={onClose}
       />
 
-      <div className="fixed inset-y-0 right-0 max-w-full flex pl-6">
+      <div className="fixed inset-y-0 right-0 max-w-full w-full sm:w-auto flex justify-end sm:pl-6 pointer-events-none">
         <div
           id="wishlist-drawer"
-          className="w-screen max-w-md bg-white shadow-2xl flex flex-col h-full border-l border-slate-200 animate-in slide-in-from-right duration-250"
+          className="w-full max-w-md bg-white shadow-2xl flex flex-col h-[100dvh] max-h-[100dvh] border-l border-slate-200 overflow-hidden pointer-events-auto animate-in slide-in-from-right duration-250"
         >
-          {/* Header */}
-          <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-rose-50/70 via-white to-emerald-50/50">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-9 h-9 rounded-2xl bg-rose-600 text-white flex items-center justify-center shadow-xs flex-shrink-0">
+          {/* Sticky Header with 44px Back & Close Buttons */}
+          <div className="sticky top-0 z-20 px-3 py-2.5 sm:px-5 sm:py-4 border-b border-slate-100 flex items-center justify-between gap-2 bg-gradient-to-r from-rose-50/70 via-white to-emerald-50/50 shrink-0">
+            <div className="flex items-center gap-2 min-w-0">
+              <button
+                id="back-wishlist-modal-btn"
+                type="button"
+                onClick={onClose}
+                className="min-w-[44px] min-h-[44px] rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                aria-label="Back to store"
+                title="Back"
+              >
+                <ArrowLeft className="w-4 h-4" />
+              </button>
+              <div className="w-9 h-9 rounded-2xl bg-rose-600 text-white hidden sm:flex items-center justify-center shadow-xs flex-shrink-0">
                 <Heart className="w-4.5 h-4.5 fill-white" />
               </div>
               <div className="min-w-0">
                 <h2
                   id="wishlist-modal-title"
-                  className="text-base font-extrabold text-slate-900 flex items-center gap-2"
+                  className="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-1.5 flex-wrap"
                 >
                   <span>My Wishlist</span>
                   <span
@@ -123,10 +137,10 @@ export const WishlistModal: React.FC<WishlistModalProps> = ({
               id="close-wishlist-modal-btn"
               type="button"
               onClick={onClose}
-              className="w-8 h-8 rounded-full bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 flex items-center justify-center transition-colors cursor-pointer"
+              className="min-w-[44px] min-h-[44px] rounded-full bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center transition-colors cursor-pointer shrink-0"
               aria-label="Close wishlist"
             >
-              <X className="w-4 h-4" />
+              <X className="w-5 h-5" />
             </button>
           </div>
 
@@ -213,7 +227,7 @@ export const WishlistModal: React.FC<WishlistModalProps> = ({
           )}
 
           {/* Body: Saved Items or Empty State */}
-          <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3">
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3.5 sm:p-5 space-y-3">
             {products.length === 0 ? (
               <div
                 id="wishlist-empty-state"
@@ -344,7 +358,7 @@ export const WishlistModal: React.FC<WishlistModalProps> = ({
 
           {/* Footer Actions */}
           {products.length > 0 && (
-            <div className="p-4 sm:p-5 border-t border-slate-200 bg-slate-50 space-y-3">
+            <div className="p-3.5 sm:p-5 border-t border-slate-200 bg-slate-50 space-y-3 shrink-0">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-slate-600">
                   Saved Items ({products.length})

@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   X,
+  ArrowLeft,
   Trash2,
   Plus,
   Minus,
@@ -14,6 +15,7 @@ import {
 import { CartItem } from '../types';
 import { getCartItemUnitPrice } from '../utils/pricing';
 import { handleProductImageError, resolveProductImageUrl } from '../utils/productImages';
+import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -37,6 +39,17 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const [promoError, setPromoError] = useState('');
   const [deliveryArea, setDeliveryArea] = useState<'paikgacha' | 'khulna'>('paikgacha');
 
+  useBodyScrollLock(isOpen);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const subtotal = items.reduce(
@@ -58,33 +71,58 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden bg-slate-900/60 backdrop-blur-xs flex justify-end animate-in fade-in duration-200">
-      <div className="w-full max-w-md bg-white h-full shadow-2xl flex flex-col justify-between animate-in slide-in-from-right duration-300">
-        
-        {/* Header */}
-        <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+    <div
+      id="cart-drawer-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Shopping Cart"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 overflow-hidden bg-slate-900/60 backdrop-blur-xs flex justify-end animate-in fade-in duration-200"
+    >
+      <div
+        id="cart-drawer"
+        className="w-full max-w-md bg-white h-[100dvh] max-h-[100dvh] shadow-2xl flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-300"
+      >
+        {/* Sticky Header with 44px Back & Close Buttons */}
+        <div className="sticky top-0 z-20 px-3 py-2.5 sm:px-5 sm:py-4 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50 shrink-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <button
+              id="back-cart-btn"
+              type="button"
+              onClick={onClose}
+              className="min-w-[44px] min-h-[44px] rounded-xl bg-white hover:bg-slate-100 text-slate-700 flex items-center justify-center transition-colors border border-slate-200 cursor-pointer shrink-0"
+              aria-label="Back to store"
+              title="Back"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </button>
+            <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 hidden sm:flex items-center justify-center shrink-0">
               <ShoppingBag className="w-4 h-4" />
             </div>
-            <div>
-              <h2 className="font-extrabold text-slate-900 text-base">Shopping Cart</h2>
-              <p className="text-[11px] text-slate-500 font-medium">
+            <div className="min-w-0">
+              <h2 className="font-extrabold text-slate-900 text-sm sm:text-base truncate">
+                Shopping Cart
+              </h2>
+              <p className="text-[11px] text-slate-500 font-medium truncate">
                 {items.length} unique item{items.length !== 1 ? 's' : ''} in cart
               </p>
             </div>
           </div>
           <button
             id="close-cart-btn"
+            type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-white hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors border border-slate-200"
+            aria-label="Close shopping cart"
+            className="min-w-[44px] min-h-[44px] rounded-full bg-white hover:bg-slate-200 text-slate-700 flex items-center justify-center transition-colors border border-slate-200 cursor-pointer shrink-0"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Cart Items List */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-3 divide-y divide-slate-100">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3.5 sm:p-4 space-y-3 divide-y divide-slate-100">
           {items.length === 0 ? (
             <div className="text-center py-16 px-4">
               <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-400 flex items-center justify-center mx-auto mb-3">
@@ -120,14 +158,16 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
                   {/* Info & Quantity controls */}
                   <div className="flex-1 min-w-0">
-                    <div className="flex justify-between items-start">
-                      <h4 className="text-xs font-bold text-slate-900 truncate max-w-[180px]">
+                    <div className="flex justify-between items-start gap-2">
+                      <h4 className="text-xs font-bold text-slate-900 break-words leading-snug">
                         {item.product.title}
                       </h4>
                       <button
+                        type="button"
                         onClick={() => onRemoveItem(item.product.id, item.selectedOption)}
-                        className="text-slate-400 hover:text-rose-600 transition-colors p-1"
+                        className="text-slate-400 hover:text-rose-600 transition-colors p-1.5 shrink-0 cursor-pointer"
                         title="Remove item"
+                        aria-label={`Remove ${item.product.title}`}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -177,9 +217,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           )}
         </div>
 
-        {/* Footer & Calculations */}
+        {/* Footer & Calculations (never covers scrollable items) */}
         {items.length > 0 && (
-          <div className="p-4 bg-slate-50 border-t border-slate-200 space-y-3">
+          <div className="p-3.5 sm:p-4 bg-slate-50 border-t border-slate-200 space-y-3 shrink-0">
             
             {/* Promo code area */}
             <div className="space-y-1">

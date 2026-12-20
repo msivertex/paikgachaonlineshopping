@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import type { User as FirebaseAuthUser } from 'firebase/auth';
 import {
   X,
+  ArrowLeft,
   Star,
   ShoppingCart,
   Check,
@@ -43,6 +44,7 @@ import {
   getRelatedProducts,
 } from '../utils/productDetailHelpers';
 import { ProductReviewsSection } from './ProductReviewsSection';
+import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
 
 interface ProductDetailModalProps {
   product: Product | null;
@@ -119,6 +121,8 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
 
   const modalScrollRef = useRef<HTMLDivElement>(null);
   const shareBarRef = useRef<HTMLDivElement>(null);
+
+  useBodyScrollLock(Boolean(product));
 
   const galleryImages = useMemo(
     () => (product ? resolveProductGalleryUrls(product.gallery, product.image, product) : []),
@@ -265,9 +269,9 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   return (
     <div
       id="product-detail-modal-backdrop"
-      className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5"
+      className="fixed inset-0 z-50 overflow-hidden bg-slate-900/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-2 sm:p-5"
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget && !isLightboxOpen) onClose();
       }}
     >
       <div
@@ -275,21 +279,44 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label={product.title}
-        className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 border border-slate-100 max-h-[92vh] flex flex-col"
+        className="relative w-full max-w-4xl max-h-[calc(100dvh-1rem)] sm:max-h-[92dvh] bg-white rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 border border-slate-100 flex flex-col"
       >
-        {/* Close Button */}
-        <button
-          id="close-product-modal"
-          type="button"
-          onClick={onClose}
-          aria-label="Close product details"
-          className="absolute top-3.5 right-3.5 z-30 w-9 h-9 rounded-full bg-white/95 hover:bg-slate-100 text-slate-700 flex items-center justify-center transition-colors shadow-md border border-slate-200 cursor-pointer"
-        >
-          <X className="w-5 h-5" />
-        </button>
+        {/* Sticky Top Header Bar — always-reachable 44px Back & Close Buttons */}
+        <div className="sticky top-0 z-30 px-3 py-2.5 sm:px-5 sm:py-3 border-b border-slate-100 bg-white/95 backdrop-blur-xs flex items-center justify-between gap-2 shrink-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <button
+              id="back-product-modal"
+              type="button"
+              onClick={onClose}
+              aria-label="Back to catalog"
+              title="Back"
+              className="min-w-[44px] min-h-[44px] rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-800 flex items-center justify-center transition-colors border border-slate-200 cursor-pointer shrink-0"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </button>
+            <div className="min-w-0">
+              <p className="text-xs sm:text-sm font-extrabold text-slate-900 truncate">
+                {product.title}
+              </p>
+              <p className="text-[11px] font-semibold text-emerald-700 truncate">
+                {product.categoryName} · ৳{activePrice}
+              </p>
+            </div>
+          </div>
+
+          <button
+            id="close-product-modal"
+            type="button"
+            onClick={onClose}
+            aria-label="Close product details"
+            className="min-w-[44px] min-h-[44px] rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center justify-center transition-colors border border-slate-200 cursor-pointer shrink-0"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
 
         {/* Scrollable Modal Content */}
-        <div ref={modalScrollRef} className="overflow-y-auto flex-1">
+        <div ref={modalScrollRef} className="overflow-y-auto overscroll-contain flex-1 min-h-0">
           <div className="grid grid-cols-1 md:grid-cols-2">
             {/* LEFT: Product Gallery with Thumbnails, Arrows, Counter, Hover Magnify & Lightbox Zoom */}
             <div className="bg-slate-50 border-b md:border-b-0 md:border-r border-slate-100 p-4 sm:p-5 flex flex-col gap-3">
@@ -464,11 +491,11 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
             </div>
 
             {/* RIGHT: Product Details, Pricing, Wishlist, Share & Order Actions */}
-            <div className="p-5 sm:p-6 md:p-7 flex flex-col justify-between">
+            <div className="p-4 sm:p-6 md:p-7 flex flex-col justify-between">
               <div className="space-y-4">
                 {/* Category & Unit Header */}
                 <div>
-                  <div className="flex items-center justify-between text-xs font-bold text-emerald-800 mb-1 pr-8">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-emerald-800 mb-1">
                     <span className="bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200/70">
                       {product.categoryName}
                     </span>
@@ -476,10 +503,10 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                   </div>
 
                   {/* Title & Bangla Title */}
-                  <h2 className="text-xl sm:text-2xl font-black text-slate-900 leading-tight mt-1">
+                  <h2 className="text-lg sm:text-2xl font-black text-slate-900 leading-tight mt-1 break-words">
                     {product.title}
                   </h2>
-                  <p className="text-xs sm:text-sm font-semibold text-emerald-800 mt-1">
+                  <p className="text-xs sm:text-sm font-semibold text-emerald-800 mt-1 break-words">
                     {product.banglaTitle}
                   </p>
 
@@ -971,7 +998,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
           role="dialog"
           aria-modal="true"
           aria-label={`${product.title} enlarged image viewer`}
-          className="fixed inset-0 z-[60] bg-slate-950/92 backdrop-blur-sm flex flex-col items-center justify-between p-4 sm:p-6"
+          className="fixed inset-0 z-[60] h-[100dvh] bg-slate-950/95 backdrop-blur-sm flex flex-col items-center justify-between overflow-hidden"
           onClick={(e) => {
             if (e.target === e.currentTarget) {
               setIsLightboxOpen(false);
@@ -979,48 +1006,32 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
             }
           }}
         >
-          {/* Lightbox Top Bar */}
-          <div className="w-full max-w-5xl flex items-center justify-between gap-3 text-white">
-            <div className="min-w-0">
-              <p className="text-sm font-bold truncate">{product.title}</p>
-              {hasMultipleImages && (
-                <p id="lightbox-counter" className="text-xs text-slate-300 font-mono">
-                  Image {safeImageIndex + 1} of {galleryImages.length}
-                </p>
-              )}
-            </div>
+          {/* Sticky Lightbox Top Bar with 44px Back & Close Buttons */}
+          <div className="sticky top-0 z-20 w-full bg-slate-950/90 border-b border-white/10 px-3 py-2.5 sm:px-6 sm:py-3.5 shrink-0">
+            <div className="max-w-5xl mx-auto flex items-center justify-between gap-2 text-white">
+              <div className="flex items-center gap-2 min-w-0 flex-1">
+                <button
+                  id="lightbox-back-btn"
+                  type="button"
+                  onClick={() => {
+                    setIsLightboxOpen(false);
+                    setLightboxZoomIdx(0);
+                  }}
+                  aria-label="Back to product details"
+                  className="min-w-[44px] min-h-[44px] rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                </button>
+                <div className="min-w-0">
+                  <p className="text-xs sm:text-sm font-bold truncate">{product.title}</p>
+                  {hasMultipleImages && (
+                    <p id="lightbox-counter" className="text-[11px] text-slate-300 font-mono">
+                      Image {safeImageIndex + 1} of {galleryImages.length}
+                    </p>
+                  )}
+                </div>
+              </div>
 
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                id="lightbox-zoom-out-btn"
-                type="button"
-                disabled={lightboxZoomIdx === 0}
-                onClick={() => setLightboxZoomIdx((prev) => Math.max(0, prev - 1))}
-                aria-label="Zoom out"
-                className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 disabled:opacity-40 text-white flex items-center justify-center transition-colors cursor-pointer"
-              >
-                <ZoomOut className="w-4 h-4" />
-              </button>
-              <span
-                id="lightbox-zoom-level"
-                className="px-2.5 py-1 rounded-full bg-white/10 text-xs font-mono font-bold text-amber-300 tabular-nums"
-              >
-                {Math.round(currentZoomScale * 100)}%
-              </span>
-              <button
-                id="lightbox-zoom-in-btn"
-                type="button"
-                disabled={lightboxZoomIdx === LIGHTBOX_ZOOM_STEPS.length - 1}
-                onClick={() =>
-                  setLightboxZoomIdx((prev) =>
-                    Math.min(LIGHTBOX_ZOOM_STEPS.length - 1, prev + 1)
-                  )
-                }
-                aria-label="Zoom in"
-                className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 disabled:opacity-40 text-white flex items-center justify-center transition-colors cursor-pointer"
-              >
-                <ZoomIn className="w-4 h-4" />
-              </button>
               <button
                 id="lightbox-close-btn"
                 type="button"
@@ -1029,7 +1040,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                   setLightboxZoomIdx(0);
                 }}
                 aria-label="Close zoom lightbox"
-                className="w-9 h-9 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center transition-colors cursor-pointer ml-1"
+                className="min-w-[44px] min-h-[44px] rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1037,14 +1048,14 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
           </div>
 
           {/* Lightbox Image Viewport */}
-          <div className="relative flex-1 w-full max-w-5xl flex items-center justify-center overflow-auto my-4">
+          <div className="relative flex-1 min-h-0 w-full max-w-5xl flex items-center justify-center overflow-auto p-3 sm:p-6">
             {hasMultipleImages && (
               <button
                 id="lightbox-prev-btn"
                 type="button"
                 onClick={handlePrevImage}
                 aria-label="Previous image"
-                className="fixed left-4 sm:left-8 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-white/15 hover:bg-emerald-600 text-white flex items-center justify-center backdrop-blur-xs transition-colors cursor-pointer"
+                className="fixed left-2 sm:left-8 top-1/2 -translate-y-1/2 z-10 min-w-[44px] min-h-[44px] rounded-full bg-slate-900/75 hover:bg-emerald-600 text-white border border-white/20 flex items-center justify-center backdrop-blur-xs transition-colors cursor-pointer"
               >
                 <ChevronLeft className="w-6 h-6" />
               </button>
@@ -1059,7 +1070,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               onClick={() =>
                 setLightboxZoomIdx((prev) => (prev + 1) % LIGHTBOX_ZOOM_STEPS.length)
               }
-              className={`max-h-[70vh] max-w-full rounded-2xl object-contain transition-transform duration-200 cursor-zoom-in select-none shadow-2xl ${currentZoomStep.className}`}
+              className={`max-h-[58dvh] sm:max-h-[68dvh] max-w-full rounded-2xl object-contain transition-transform duration-200 cursor-zoom-in select-none shadow-2xl ${currentZoomStep.className}`}
             />
 
             {hasMultipleImages && (
@@ -1068,44 +1079,79 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 type="button"
                 onClick={handleNextImage}
                 aria-label="Next image"
-                className="fixed right-4 sm:right-8 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-white/15 hover:bg-emerald-600 text-white flex items-center justify-center backdrop-blur-xs transition-colors cursor-pointer"
+                className="fixed right-2 sm:right-8 top-1/2 -translate-y-1/2 z-10 min-w-[44px] min-h-[44px] rounded-full bg-slate-900/75 hover:bg-emerald-600 text-white border border-white/20 flex items-center justify-center backdrop-blur-xs transition-colors cursor-pointer"
               >
                 <ChevronRight className="w-6 h-6" />
               </button>
             )}
           </div>
 
-          {/* Lightbox Thumbnails (multi-image only) */}
-          {hasMultipleImages ? (
-            <div className="flex items-center gap-2 overflow-x-auto max-w-full pb-1">
-              {galleryImages.map((imgUrl, idx) => (
-                <button
-                  key={`lb-${imgUrl}-${idx}`}
-                  type="button"
-                  onClick={() => {
-                    setActiveImageIndex(idx);
-                    setLightboxZoomIdx(0);
-                  }}
-                  className={`w-14 h-14 rounded-xl overflow-hidden border-2 flex-shrink-0 transition-all cursor-pointer ${
-                    idx === safeImageIndex
-                      ? 'border-amber-400 scale-105'
-                      : 'border-white/25 opacity-70 hover:opacity-100'
-                  }`}
-                  aria-label={`Select enlarged image ${idx + 1}`}
-                >
-                  <img
-                    src={resolveProductImageUrl(imgUrl, product)}
-                    alt={`${product.title} preview ${idx + 1}`}
-                    referrerPolicy="no-referrer"
-                    onError={(e) => handleProductImageError(e, product)}
-                    className="w-full h-full object-cover"
-                  />
-                </button>
-              ))}
+          {/* Lightbox Bottom Zoom Controls + Thumbnails */}
+          <div className="w-full bg-slate-950/90 border-t border-white/10 px-3 py-2.5 sm:px-6 sm:py-3.5 shrink-0 flex flex-col items-center gap-2.5">
+            <div className="flex items-center justify-center gap-2">
+              <button
+                id="lightbox-zoom-out-btn"
+                type="button"
+                disabled={lightboxZoomIdx === 0}
+                onClick={() => setLightboxZoomIdx((prev) => Math.max(0, prev - 1))}
+                aria-label="Zoom out"
+                className="min-w-[44px] min-h-[44px] rounded-full bg-white/15 hover:bg-white/25 disabled:opacity-40 text-white flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <ZoomOut className="w-4 h-4" />
+              </button>
+              <span
+                id="lightbox-zoom-level"
+                className="px-3 py-1.5 rounded-full bg-white/10 text-xs font-mono font-bold text-amber-300 tabular-nums"
+              >
+                {Math.round(currentZoomScale * 100)}%
+              </span>
+              <button
+                id="lightbox-zoom-in-btn"
+                type="button"
+                disabled={lightboxZoomIdx === LIGHTBOX_ZOOM_STEPS.length - 1}
+                onClick={() =>
+                  setLightboxZoomIdx((prev) =>
+                    Math.min(LIGHTBOX_ZOOM_STEPS.length - 1, prev + 1)
+                  )
+                }
+                aria-label="Zoom in"
+                className="min-w-[44px] min-h-[44px] rounded-full bg-white/15 hover:bg-white/25 disabled:opacity-40 text-white flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <ZoomIn className="w-4 h-4" />
+              </button>
             </div>
-          ) : (
-            <p className="text-xs text-slate-400">Click image or use +/- buttons to zoom</p>
-          )}
+
+            {hasMultipleImages ? (
+              <div className="flex items-center gap-2 overflow-x-auto max-w-full pb-0.5 no-scrollbar">
+                {galleryImages.map((imgUrl, idx) => (
+                  <button
+                    key={`lb-${imgUrl}-${idx}`}
+                    type="button"
+                    onClick={() => {
+                      setActiveImageIndex(idx);
+                      setLightboxZoomIdx(0);
+                    }}
+                    className={`w-12 h-12 sm:w-14 sm:h-14 rounded-xl overflow-hidden border-2 flex-shrink-0 transition-all cursor-pointer ${
+                      idx === safeImageIndex
+                        ? 'border-amber-400 scale-105'
+                        : 'border-white/25 opacity-70 hover:opacity-100'
+                    }`}
+                    aria-label={`Select enlarged image ${idx + 1}`}
+                  >
+                    <img
+                      src={resolveProductImageUrl(imgUrl, product)}
+                      alt={`${product.title} preview ${idx + 1}`}
+                      referrerPolicy="no-referrer"
+                      onError={(e) => handleProductImageError(e, product)}
+                      className="w-full h-full object-cover"
+                    />
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <p className="text-[11px] text-slate-400">Tap image or use +/- buttons to zoom</p>
+            )}
+          </div>
         </div>
       )}
     </div>

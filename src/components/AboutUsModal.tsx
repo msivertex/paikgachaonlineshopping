@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   X,
+  ArrowLeft,
   Building2,
   MapPin,
   Truck,
@@ -11,6 +12,7 @@ import {
   Phone,
   Mail,
 } from 'lucide-react';
+import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
 
 const MSI_VERTEX_LOGO = '/assets/aistudio/msi-vertex-logo_1b281246.png';
 const POS_WEBSITE_LOGO = '/assets/aistudio/pos-website-logo_f8d18de4.png';
@@ -21,44 +23,69 @@ interface AboutUsModalProps {
 }
 
 export const AboutUsModal: React.FC<AboutUsModalProps> = ({ isOpen, onClose }) => {
+  useBodyScrollLock(isOpen);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   return (
     <div
       id="about-us-modal"
-      className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 overflow-hidden bg-slate-950/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-2 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="about-us-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
-      <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-100">
-        {/* Header */}
-        <div className="p-5 sm:p-6 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-950 text-white flex items-center justify-between border-b border-slate-800">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-white/10 p-1 flex items-center justify-center border border-white/20">
+      <div className="relative w-full max-w-2xl max-h-[calc(100dvh-1rem)] sm:max-h-[90dvh] bg-white rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden border border-slate-100 flex flex-col">
+        {/* Sticky Header with 44px Back & Close Buttons */}
+        <div className="sticky top-0 z-20 px-3 py-3 sm:px-6 sm:py-5 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-950 text-white flex items-center justify-between gap-2 border-b border-slate-800 shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <button
+              id="back-about-us-modal-btn"
+              type="button"
+              onClick={onClose}
+              className="min-w-[44px] min-h-[44px] rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors border border-white/15 cursor-pointer shrink-0"
+              aria-label="Back to store"
+              title="Back"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </button>
+            <div className="w-10 h-10 rounded-2xl bg-white/10 p-1 hidden sm:flex items-center justify-center border border-white/20 shrink-0">
               <Building2 className="w-5 h-5 text-emerald-400" />
             </div>
-            <div>
-              <h2 id="about-us-modal-title" className="font-extrabold text-lg text-white">
+            <div className="min-w-0">
+              <h2 id="about-us-modal-title" className="font-extrabold text-sm sm:text-lg text-white leading-tight break-words">
                 About Us &amp; Corporate Heritage
               </h2>
-              <p className="text-xs text-slate-300">
+              <p className="text-[11px] sm:text-xs text-slate-300 truncate">
                 Paikgacha Online Shopping &amp; MSI VERTEX
               </p>
             </div>
           </div>
           <button
             id="close-about-us-modal-btn"
+            type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
+            className="min-w-[44px] min-h-[44px] rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors border border-white/15 cursor-pointer shrink-0"
             aria-label="Close"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Content Body */}
-        <div className="p-6 sm:p-8 space-y-6 max-h-[80vh] overflow-y-auto text-slate-700">
+        <div className="p-4 sm:p-8 space-y-6 flex-1 min-h-0 overflow-y-auto overscroll-contain text-slate-700">
           {/* Dual Brand Identity Showcase (Both Logos) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200">
             {/* Parent Company: MSI VERTEX */}
@@ -174,15 +201,15 @@ export const AboutUsModal: React.FC<AboutUsModalProps> = ({ isOpen, onClose }) =
                   <strong className="text-white">Hotline &amp; WhatsApp:</strong> +880 1614-261129
                 </span>
               </p>
-              <p className="flex items-center gap-1.5">
-                <Mail className="w-3.5 h-3.5 text-teal-400 flex-shrink-0" />
-                <span>
+              <p className="flex items-start gap-1.5">
+                <Mail className="w-3.5 h-3.5 text-teal-400 flex-shrink-0 mt-0.5" />
+                <span className="break-all">
                   <strong className="text-white">Email:</strong> paikgachaonlineshopping@gmail.com
                 </span>
               </p>
-              <p className="flex items-center gap-1.5">
-                <Globe className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />
-                <span>
+              <p className="flex items-start gap-1.5">
+                <Globe className="w-3.5 h-3.5 text-amber-400 flex-shrink-0 mt-0.5" />
+                <span className="break-all">
                   <strong className="text-white">Official Website:</strong>{' '}
                   <a
                     href="https://paikgachaonlineshopping.vercel.app/"
@@ -203,13 +230,14 @@ export const AboutUsModal: React.FC<AboutUsModalProps> = ({ isOpen, onClose }) =
         </div>
 
         {/* Modal Footer */}
-        <div className="p-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+        <div className="px-4 py-3 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 shrink-0">
           <div className="text-[11px] text-slate-500 font-medium">
             MSI VERTEX — Identity • Vision • Victory
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition-colors cursor-pointer"
+            className="min-h-[40px] px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition-colors cursor-pointer"
           >
             Close
           </button>

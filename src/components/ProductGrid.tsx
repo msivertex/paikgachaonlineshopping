@@ -269,7 +269,7 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
             </div>
 
             {/* Category Dropdown */}
-            <div className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs">
+            <div className="w-full sm:w-auto flex items-center gap-1.5 bg-white border border-slate-200 rounded-xl px-2.5 py-2 sm:py-1.5 text-xs min-w-0">
               <label htmlFor="filter-category-select" className="text-[11px] font-semibold text-slate-500 shrink-0">
                 Category:
               </label>
@@ -277,7 +277,7 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
                 id="filter-category-select"
                 value={selectedCategory}
                 onChange={(e) => onSelectCategory(e.target.value as CategoryId)}
-                className="bg-transparent border-none text-xs font-semibold text-slate-800 focus:outline-none cursor-pointer max-w-[190px] sm:max-w-[230px]"
+                className="flex-1 min-w-0 bg-transparent border-none text-xs font-semibold text-slate-800 focus:outline-none cursor-pointer sm:max-w-[230px]"
               >
                 <option value="all">All Categories ({products.length})</option>
                 {categories.map((cat) => (
@@ -289,7 +289,7 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
             </div>
 
             {/* Price Range Inputs (BDT ৳) */}
-            <div className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs">
+            <div className="w-full sm:w-auto flex items-center gap-1.5 bg-white border border-slate-200 rounded-xl px-2.5 py-2 sm:py-1.5 text-xs min-w-0">
               <span className="text-[11px] font-semibold text-slate-500 shrink-0">Price (৳):</span>
               <label htmlFor="filter-price-min" className="sr-only">
                 Minimum price in Taka
@@ -302,9 +302,9 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
                 value={minPriceInput}
                 onChange={(e) => setMinPriceInput(e.target.value)}
                 placeholder={`Min ${priceBounds.min}`}
-                className="w-20 px-2 py-0.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:border-emerald-500 focus:bg-white"
+                className="flex-1 sm:flex-none w-0 sm:w-20 min-w-0 px-2 py-0.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:border-emerald-500 focus:bg-white"
               />
-              <span className="text-slate-400 font-bold">–</span>
+              <span className="text-slate-400 font-bold shrink-0">–</span>
               <label htmlFor="filter-price-max" className="sr-only">
                 Maximum price in Taka
               </label>
@@ -316,7 +316,7 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
                 value={maxPriceInput}
                 onChange={(e) => setMaxPriceInput(e.target.value)}
                 placeholder={`Max ${priceBounds.max}`}
-                className="w-20 px-2 py-0.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:border-emerald-500 focus:bg-white"
+                className="flex-1 sm:flex-none w-0 sm:w-20 min-w-0 px-2 py-0.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:border-emerald-500 focus:bg-white"
               />
             </div>
 
@@ -527,7 +527,7 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6 mt-6">
+          <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-5 md:gap-6 mt-6">
             {filteredProducts.map((product) => {
               const inCartCount = getProductCartCount(product.id);
               const isAdded = addedProductId === product.id;
@@ -541,10 +541,10 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
                   key={product.id}
                   id={`product-card-${product.id}`}
                   onClick={() => onQuickView(product)}
-                  className="group bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-xs hover:shadow-xl hover:border-emerald-400 transition-all duration-300 flex flex-col justify-between cursor-pointer"
+                  className="group min-w-0 bg-white rounded-xl sm:rounded-2xl border border-slate-200/90 overflow-hidden shadow-xs hover:shadow-xl hover:border-emerald-400 transition-all duration-300 flex flex-col justify-between cursor-pointer"
                 >
                   {/* Image Container */}
-                  <div className="relative h-52 w-full bg-slate-100 overflow-hidden">
+                  <div className="relative h-36 sm:h-52 w-full bg-slate-100 overflow-hidden">
                     <img
                       src={resolveProductImageUrl(product.image, product)}
                       alt={product.title}
@@ -554,28 +554,28 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
                     />
 
                     {/* Top Left Badges Overlay */}
-                    <div className="absolute top-2.5 left-2.5 flex flex-col gap-1.5 items-start max-w-[75%]">
+                    <div className="absolute top-1.5 left-1.5 sm:top-2.5 sm:left-2.5 flex flex-col gap-1 sm:gap-1.5 items-start max-w-[68%] sm:max-w-[75%]">
                       {product.isFeatured && (
-                        <span className="px-2 py-0.5 rounded-md bg-emerald-800 text-white text-[10px] font-extrabold flex items-center gap-1 shadow-sm">
-                          <Leaf className="w-3 h-3 text-emerald-300" />
-                          Featured Organic
+                        <span className="px-1.5 sm:px-2 py-0.5 rounded-md bg-emerald-800 text-white text-[9px] sm:text-[10px] font-extrabold flex items-center gap-1 shadow-sm leading-tight">
+                          <Leaf className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-emerald-300 shrink-0" />
+                          <span className="truncate">Featured</span>
                         </span>
                       )}
                       {product.isBestSeller && (
-                        <span className="px-2 py-0.5 rounded-md bg-amber-500 text-slate-950 text-[10px] font-extrabold shadow-sm">
+                        <span className="px-1.5 sm:px-2 py-0.5 rounded-md bg-amber-500 text-slate-950 text-[9px] sm:text-[10px] font-extrabold shadow-sm leading-tight">
                           Best Seller
                         </span>
                       )}
                       {product.isTrending && (
-                        <span className="px-2 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-extrabold flex items-center gap-1 shadow-sm">
-                          <TrendingUp className="w-3 h-3" />
-                          Trending
+                        <span className="px-1.5 sm:px-2 py-0.5 rounded-md bg-rose-600 text-white text-[9px] sm:text-[10px] font-extrabold flex items-center gap-1 shadow-sm leading-tight">
+                          <TrendingUp className="w-2.5 h-2.5 sm:w-3 sm:h-3 shrink-0" />
+                          <span>Trending</span>
                         </span>
                       )}
                     </div>
 
                     {/* Top Right: Wishlist Heart + Admin Edit/Delete Icons (Admin Only) + Discount Badge */}
-                    <div className="absolute top-2.5 right-2.5 z-20 flex flex-col items-end gap-1.5">
+                    <div className="absolute top-1.5 right-1.5 sm:top-2.5 sm:right-2.5 z-20 flex flex-col items-end gap-1 sm:gap-1.5">
                       <div className="flex items-center gap-1">
                         {onToggleWishlist && (
                           <button
@@ -599,7 +599,7 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
                             }`}
                           >
                             <Heart
-                              className={`w-4 h-4 transition-transform ${
+                              className={`w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform ${
                                 isWishlisted ? 'fill-white scale-105' : ''
                               }`}
                             />
@@ -643,7 +643,7 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
                       </div>
 
                       {discountPercent > 0 && (
-                        <div className="px-2 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-black shadow-xs">
+                        <div className="px-1.5 sm:px-2 py-0.5 rounded-md bg-rose-600 text-white text-[9px] sm:text-[10px] font-black shadow-xs">
                           -{discountPercent}%
                         </div>
                       )}
@@ -651,14 +651,14 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
 
                     {/* Feature Badge Ribbon (Bottom overlay on image) */}
                     {product.featureBadge && (
-                      <div className="absolute bottom-0 inset-x-0 bg-slate-950/80 backdrop-blur-xs text-emerald-300 text-[10px] font-bold px-3 py-1 truncate flex items-center gap-1.5 border-t border-white/10">
-                        <Sparkles className="w-3 h-3 text-amber-400 flex-shrink-0" />
+                      <div className="absolute bottom-0 inset-x-0 bg-slate-950/80 backdrop-blur-xs text-emerald-300 text-[9px] sm:text-[10px] font-bold px-2 sm:px-3 py-1 truncate flex items-center gap-1 sm:gap-1.5 border-t border-white/10">
+                        <Sparkles className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-amber-400 flex-shrink-0" />
                         <span className="truncate">{product.featureBadge}</span>
                       </div>
                     )}
 
-                    {/* Quick View Button Hover */}
-                    <div className="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
+                    {/* Quick View Button Hover (desktop) */}
+                    <div className="hidden sm:flex absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity items-center justify-center pointer-events-none">
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
@@ -673,34 +673,35 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
                   </div>
 
                   {/* Card Content */}
-                  <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
-                    <div>
+                  <div className="p-2.5 sm:p-4 flex-1 flex flex-col justify-between space-y-2 sm:space-y-3 min-w-0">
+                    <div className="min-w-0">
                       {/* Subtitle Branding */}
-                      <div className="flex items-center justify-between text-[11px] font-bold text-emerald-800 mb-1">
-                        <span className="flex items-center gap-1 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/60">
-                          <ShieldCheck className="w-3 h-3 text-emerald-600" />
-                          POS Guaranteed Coastal Origin
+                      <div className="flex flex-wrap items-center justify-between gap-1 text-[10px] sm:text-[11px] font-bold text-emerald-800 mb-1">
+                        <span className="inline-flex items-center gap-1 bg-emerald-50 px-1.5 sm:px-2 py-0.5 rounded-md border border-emerald-200/60 max-w-full">
+                          <ShieldCheck className="w-3 h-3 text-emerald-600 shrink-0" />
+                          <span className="sm:hidden truncate">POS Origin</span>
+                          <span className="hidden sm:inline truncate">POS Guaranteed Coastal Origin</span>
                         </span>
-                        <span className="text-slate-400 font-medium text-[10px]">{product.unit}</span>
+                        <span className="text-slate-400 font-medium text-[10px] truncate">{product.unit}</span>
                       </div>
 
                       {/* Title & Bangla Title */}
-                      <h3 className="font-bold text-slate-900 text-sm sm:text-base leading-snug group-hover:text-emerald-800 transition-colors line-clamp-2 mt-1">
+                      <h3 className="font-bold text-slate-900 text-xs sm:text-base leading-snug group-hover:text-emerald-800 transition-colors line-clamp-2 break-words mt-1">
                         {product.title}
                       </h3>
-                      <p className="text-xs text-slate-500 mt-0.5 font-medium line-clamp-1">
+                      <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5 font-medium line-clamp-1 break-words">
                         {product.banglaTitle}
                       </p>
 
                       {/* Origin indicator */}
-                      <div className="flex items-center gap-1 text-[11px] text-slate-500 mt-1.5">
+                      <div className="flex items-center gap-1 text-[10px] sm:text-[11px] text-slate-500 mt-1 sm:mt-1.5 min-w-0">
                         <MapPin className="w-3 h-3 text-emerald-600 flex-shrink-0" />
                         <span className="truncate">{product.origin}</span>
                       </div>
 
                       {/* Dynamic Feature Pills */}
                       {product.featurePills && product.featurePills.length > 0 && (
-                        <div className="flex flex-wrap gap-1 mt-2">
+                        <div className="hidden sm:flex flex-wrap gap-1 mt-2">
                           {product.featurePills.slice(0, 3).map((pill, idx) => (
                             <span
                               key={idx}
@@ -721,26 +722,26 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
                       {(() => {
                         const realAgg = reviewAggregates[product.id];
                         return (
-                          <div className="flex items-center gap-1.5 mt-2.5 flex-wrap">
+                          <div className="flex items-center gap-1 sm:gap-1.5 mt-1.5 sm:mt-2.5 flex-wrap">
                             {realAgg && realAgg.reviewCount > 0 ? (
                               <>
                                 <div className="flex items-center text-amber-400">
-                                  <Star className="w-3.5 h-3.5 fill-amber-400" />
+                                  <Star className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-amber-400" />
                                 </div>
-                                <span className="text-xs font-bold text-slate-700">
+                                <span className="text-[11px] sm:text-xs font-bold text-slate-700">
                                   {realAgg.averageRating.toFixed(1)}
                                 </span>
-                                <span className="text-[11px] text-slate-500">
+                                <span className="text-[10px] sm:text-[11px] text-slate-500">
                                   ({realAgg.reviewCount})
                                 </span>
                               </>
                             ) : (
-                              <span className="text-[11px] text-slate-400 font-medium">
+                              <span className="text-[10px] sm:text-[11px] text-slate-400 font-medium">
                                 No reviews yet
                               </span>
                             )}
-                            <span className="text-slate-300">•</span>
-                            <span className="text-[11px] text-emerald-700 font-semibold">
+                            <span className="hidden sm:inline text-slate-300">•</span>
+                            <span className="hidden sm:inline text-[11px] text-emerald-700 font-semibold">
                               Shelf-Life: {product.shelfLife.split('(')[0].trim()}
                             </span>
                           </div>
@@ -749,17 +750,17 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
                     </div>
 
                     {/* Price & Add Button */}
-                    <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                      <div>
-                        <div className="flex items-baseline gap-1.5">
-                          <span className="text-lg font-black text-slate-900">৳{product.price}</span>
+                    <div className="pt-2 sm:pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-baseline gap-1 sm:gap-1.5 flex-wrap">
+                          <span className="text-sm sm:text-lg font-black text-slate-900">৳{product.price}</span>
                           {product.originalPrice && (
-                            <span className="text-xs text-slate-400 line-through">
+                            <span className="text-[10px] sm:text-xs text-slate-400 line-through">
                               ৳{product.originalPrice}
                             </span>
                           )}
                         </div>
-                        <span className="text-[10px] text-emerald-700 block font-medium">
+                        <span className="hidden sm:block text-[10px] text-emerald-700 font-medium">
                           Easy-to-Ship Pack
                         </span>
                       </div>
@@ -768,7 +769,7 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
                       <button
                         id={`add-to-cart-btn-${product.id}`}
                         onClick={(e) => handleAddWithFeedback(product, e)}
-                        className={`px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 shadow-xs ${
+                        className={`min-h-[36px] sm:min-h-[38px] px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold flex items-center gap-1 sm:gap-1.5 transition-all active:scale-95 shadow-xs shrink-0 cursor-pointer ${
                           isAdded
                             ? 'bg-emerald-900 text-white'
                             : inCartCount > 0

@@ -29,6 +29,7 @@ import {
 import { Category, CategoryId, Product, UserProfile } from '../types';
 import { CATEGORIES, PRODUCTS, PAIKGACHA_UNIONS } from '../data/products';
 import { BrandLogo } from './BrandLogo';
+import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
 
 // Detailed sub-category tags for Coastal categories
 const CATEGORY_SUBCATEGORIES: Record<string, { name: string; query: string }[]> = {
@@ -154,17 +155,8 @@ export const SidebarMenu: React.FC<SidebarMenuProps> = ({
   const [localSearch, setLocalSearch] = useState('');
   const [showUnionCoverage, setShowUnionCoverage] = useState(false);
 
-  // Lock body scroll when sidebar is open
-  useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [isOpen]);
+  // Reference-counted body scroll lock when sidebar is open
+  useBodyScrollLock(isOpen);
 
   // Handle escape key
   useEffect(() => {
@@ -255,21 +247,22 @@ export const SidebarMenu: React.FC<SidebarMenuProps> = ({
         onClick={onClose}
       />
 
-      <div className="fixed inset-y-0 left-0 max-w-full flex h-full pointer-events-none">
+      <div className="fixed inset-y-0 left-0 max-w-full flex h-[100dvh] pointer-events-none">
         {/* Full-height slide-over drawer panel */}
-        <div className="w-80 sm:w-96 max-w-[90vw] sm:max-w-md bg-white h-screen max-h-screen shadow-2xl flex flex-col z-50 transform transition-transform duration-300 ease-out border-r border-slate-200 pointer-events-auto">
+        <div className="w-[min(22rem,100vw)] sm:w-96 max-w-full bg-white h-[100dvh] max-h-[100dvh] shadow-2xl flex flex-col z-50 transform transition-transform duration-300 ease-out border-r border-slate-200 pointer-events-auto overflow-hidden">
           
-          {/* 1. Top Header with Brand Logo & High-Contrast Close Button */}
-          <div className="p-3.5 sm:p-4 border-b border-slate-100 bg-white text-slate-900 flex items-center justify-between shadow-xs flex-shrink-0">
-            <div className="flex items-center gap-2">
+          {/* 1. Sticky Top Header with Brand Logo & High-Contrast 44px Close Button */}
+          <div className="sticky top-0 z-20 px-3.5 py-2.5 sm:p-4 border-b border-slate-100 bg-white text-slate-900 flex items-center justify-between gap-2 shadow-xs shrink-0">
+            <div className="flex items-center gap-2 min-w-0">
               <BrandLogo variant="sidebar" />
             </div>
 
-            {/* Clear Close Button */}
+            {/* Always-Visible 44px Close Button */}
             <button
               id="close-sidebar-menu-btn"
+              type="button"
               onClick={onClose}
-              className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition-all border border-slate-200 active:scale-95 cursor-pointer"
+              className="min-w-[44px] min-h-[44px] rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center justify-center transition-all border border-slate-200 active:scale-95 cursor-pointer shrink-0"
               aria-label="Close menu"
             >
               <X className="w-5 h-5" />
@@ -300,7 +293,7 @@ export const SidebarMenu: React.FC<SidebarMenuProps> = ({
           </div>
 
           {/* 3. Scrollable Categories & Navigation Body */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-5 custom-scrollbar min-h-0">
+          <div className="flex-1 overflow-y-auto overscroll-contain p-3.5 sm:p-4 space-y-5 custom-scrollbar min-h-0">
             
             {/* Quick Highlights: Sundarbans Honey & Dublar Char Shutki */}
             <div className="grid grid-cols-2 gap-2">

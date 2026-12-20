@@ -55,6 +55,7 @@ import {
   saveCustomerProfile,
   signInCustomerWithGoogle,
 } from '../utils/customerAccounts';
+import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
 
 const PASSWORD_HASH_STORAGE_KEY = 'pos_customer_pwd_hashes';
 
@@ -198,13 +199,71 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     }
   }, [isOpen, initialSection]);
 
+  // Lock background page scroll while Profile / Auth modal is open
+  useBodyScrollLock(isOpen);
+
   // Clear open order detail/invoice modals cleanly whenever active customer switches or logs out
   useEffect(() => {
     setSelectedDetailOrderId(null);
     setSelectedInvoiceOrderId(null);
   }, [user?.accountKey, user?.uid]);
 
+  // Escape key closes ONLY this modal when no nested Order Detail or Invoice modal is open
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (selectedInvoiceOrderId || selectedDetailOrderId) return;
+      if (!user && activeTab === 'forgot') {
+        if (otpStep === 'verify') {
+          setOtpStep('request');
+        } else {
+          setActiveTab('login');
+        }
+        return;
+      }
+      onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, selectedInvoiceOrderId, selectedDetailOrderId, user, activeTab, otpStep, onClose]);
+
   if (!isOpen) return null;
+
+  const handleHeaderBack = () => {
+    if (!user) {
+      if (activeTab === 'forgot') {
+        setErrorMsg('');
+        setSuccessMsg('');
+        if (otpStep === 'verify') {
+          setOtpStep('request');
+        } else {
+          setActiveTab('login');
+        }
+        return;
+      }
+      if (activeTab === 'signup') {
+        setErrorMsg('');
+        setSuccessMsg('');
+        setActiveTab('login');
+        return;
+      }
+      onClose();
+      return;
+    }
+
+    if (signedInSection === 'profile' && isEditingProfile && (user.phone || user.address)) {
+      setIsEditingProfile(false);
+      setEditName(user.name || '');
+      setEditPhone(user.phone || '');
+      setEditDistrict(user.districtThana || CUSTOMER_DISTRICTS[0]);
+      setEditUnion(user.unionArea || PAIKGACHA_UNIONS[0]);
+      setEditAddress(user.address || '');
+      return;
+    }
+
+    onClose();
+  };
 
   // Strictly verified Google admin role (null for guests, mobile/email users, and normal Google customers)
   const adminRole = getAdminRole(firebaseUser);
@@ -466,16 +525,37 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div
+      id="customer-auth-backdrop"
+      className="fixed inset-0 z-50 overflow-hidden bg-slate-900/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-2 sm:p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label={user ? 'Customer Account' : 'Customer Login'}
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !selectedDetailOrderId && !selectedInvoiceOrderId) {
+          onClose();
+        }
+      }}
+    >
       <div
         id="customer-auth-modal"
         className={`relative w-full ${
           user ? 'max-w-xl' : 'max-w-md'
-        } bg-white rounded-3xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 border border-slate-100`}
+        } max-h-[calc(100dvh-1rem)] sm:max-h-[90dvh] bg-white rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200 border border-slate-100`}
       >
-        {/* Header */}
-        <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-emerald-50 via-teal-50 to-slate-50">
-          <div className="flex items-center gap-2.5 min-w-0">
+        {/* Sticky Header with always-visible 44px Back & Close Buttons */}
+        <div className="sticky top-0 z-20 px-3 py-2.5 sm:px-5 sm:py-4 border-b border-slate-100 flex items-center justify-between gap-2 bg-gradient-to-r from-emerald-50 via-teal-50 to-slate-50 shrink-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <button
+              id="back-customer-auth-btn"
+              type="button"
+              onClick={handleHeaderBack}
+              className="min-w-[44px] min-h-[44px] rounded-xl bg-white hover:bg-slate-100 text-slate-700 flex items-center justify-center transition-colors border border-slate-200 cursor-pointer shrink-0"
+              aria-label="Go back"
+              title="Back"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </button>
             {user?.photoUrl && !avatarLoadError ? (
               <img
                 id="customer-modal-google-photo"
@@ -483,15 +563,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 alt={user.name}
                 referrerPolicy="no-referrer"
                 onError={() => setAvatarLoadError(true)}
-                className="w-10 h-10 rounded-full object-cover border-2 border-emerald-500 shadow-xs flex-shrink-0"
+                className="w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover border-2 border-emerald-500 shadow-xs flex-shrink-0"
               />
             ) : (
-              <div className="w-9 h-9 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-bold shadow-xs flex-shrink-0">
+              <div className="w-9 h-9 rounded-2xl bg-emerald-600 text-white hidden sm:flex items-center justify-center font-bold shadow-xs flex-shrink-0">
                 {user ? user.name.charAt(0).toUpperCase() : <User className="w-5 h-5" />}
               </div>
             )}
             <div className="min-w-0">
-              <h2 className="font-extrabold text-slate-900 text-base truncate">
+              <h2 className="font-extrabold text-slate-900 text-sm sm:text-base truncate">
                 {user
                   ? 'Customer Account'
                   : activeTab === 'forgot'
@@ -506,20 +586,22 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </div>
           </div>
           <button
+            id="close-customer-auth-btn"
+            type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-white hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors border border-slate-200 cursor-pointer flex-shrink-0"
+            className="min-w-[44px] min-h-[44px] rounded-full bg-white hover:bg-slate-200 text-slate-700 flex items-center justify-center transition-colors border border-slate-200 cursor-pointer shrink-0"
             aria-label="Close"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* User Logged In View */}
         {user ? (
-          <div className="p-5 sm:p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6 space-y-4">
             {/* Compact Account Strip + Sign Out */}
-            <div className="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200/80 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3 min-w-0">
+            <div className="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200/80 flex flex-wrap items-start sm:items-center justify-between gap-3">
+              <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
                 {user.photoUrl && !avatarLoadError ? (
                   <img
                     src={user.photoUrl}
@@ -533,12 +615,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     {user.name.charAt(0).toUpperCase()}
                   </div>
                 )}
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full inline-block">
                     {user.authProvider === 'google' ? 'Google Account' : 'Customer Account'}
                   </span>
-                  <div className="flex flex-wrap items-center gap-2 mt-0.5">
-                    <h3 className="font-extrabold text-emerald-950 text-sm sm:text-base truncate">
+                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mt-1">
+                    <h3 className="font-extrabold text-emerald-950 text-sm sm:text-base break-words leading-snug">
                       {user.name}
                     </h3>
                     {adminRoleLabel && (
@@ -560,7 +642,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     )}
                   </div>
                   {user.email && (
-                    <p className="text-[11px] text-slate-600 truncate">{user.email}</p>
+                    <p className="text-[11px] text-slate-600 break-all mt-0.5">{user.email}</p>
                   )}
                 </div>
               </div>
@@ -570,7 +652,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 type="button"
                 disabled={isLoggingOut}
                 onClick={() => void handleLogoutClick()}
-                className="px-3 py-1.5 rounded-xl bg-white text-rose-600 border border-rose-200 hover:bg-rose-50 text-xs font-bold flex items-center gap-1 transition-colors shadow-2xs cursor-pointer flex-shrink-0 disabled:opacity-50"
+                className="min-h-[38px] px-3 py-1.5 rounded-xl bg-white text-rose-600 border border-rose-200 hover:bg-rose-50 text-xs font-bold flex items-center gap-1 transition-colors shadow-2xs cursor-pointer flex-shrink-0 disabled:opacity-50"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span>{isLoggingOut ? '...' : 'Logout'}</span>
@@ -583,8 +665,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 id="profile-admin-controls"
                 className="p-3.5 rounded-2xl bg-slate-950 text-white border border-slate-800 space-y-3 shadow-sm"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
+                <div className="flex flex-wrap items-center justify-between gap-2.5">
+                  <div className="flex items-start sm:items-center gap-2 min-w-0 flex-1">
                     <div
                       className={`w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 ${
                         isMaster
@@ -598,14 +680,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                         <ShieldCheck className="w-4 h-4" />
                       )}
                     </div>
-                    <div className="min-w-0">
-                      <p className="text-xs font-extrabold truncate">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-extrabold break-words">
                         {isMaster ? 'Master Admin Controls' : 'Super Admin Controls'}
                       </p>
-                      <p className="text-[10px] text-slate-400 truncate">
+                      <p className="text-[10px] text-slate-400 break-words leading-snug">
                         {isMaster
-                          ? 'Full shop, settings, admin management & diagnostics'
-                          : 'Daily operations: orders, products, customers & invoices'}
+                          ? 'Authorized Master Admin · Full Control Access'
+                          : 'Authorized Super Admin · Daily Shop Access'}
                       </p>
                     </div>
                   </div>
@@ -617,7 +699,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       onClose();
                       onOpenAdmin('orders');
                     }}
-                    className={`px-3 py-1.5 rounded-xl text-[11px] font-extrabold transition-colors flex-shrink-0 cursor-pointer ${
+                    className={`min-h-[38px] px-3 py-1.5 rounded-xl text-[11px] font-extrabold transition-colors flex-shrink-0 cursor-pointer ${
                       isMaster
                         ? 'bg-amber-400 hover:bg-amber-300 text-slate-950'
                         : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'
@@ -688,7 +770,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     <p className="text-[10px] font-bold uppercase tracking-wider text-amber-300">
                       Master Admin Exclusive
                     </p>
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                       <button
                         id="profile-master-settings-btn"
                         type="button"
@@ -699,7 +781,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                         className="p-2.5 rounded-xl bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/30 text-left transition-colors cursor-pointer space-y-1"
                       >
                         <Settings className="w-3.5 h-3.5 text-amber-300" />
-                        <p className="text-[11px] font-bold text-amber-100 leading-tight">
+                        <p className="text-[11px] font-bold text-amber-100 leading-tight break-words">
                           Shop Settings
                         </p>
                       </button>
@@ -714,7 +796,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                         className="p-2.5 rounded-xl bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/30 text-left transition-colors cursor-pointer space-y-1"
                       >
                         <Shield className="w-3.5 h-3.5 text-amber-300" />
-                        <p className="text-[11px] font-bold text-amber-100 leading-tight">
+                        <p className="text-[11px] font-bold text-amber-100 leading-tight break-words">
                           Admin Mgmt
                         </p>
                       </button>
@@ -726,10 +808,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           onClose();
                           onOpenAdmin('diagnostics');
                         }}
-                        className="p-2.5 rounded-xl bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/30 text-left transition-colors cursor-pointer space-y-1"
+                        className="p-2.5 rounded-xl bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/30 text-left transition-colors cursor-pointer space-y-1 col-span-2 sm:col-span-1"
                       >
                         <Cloud className="w-3.5 h-3.5 text-amber-300" />
-                        <p className="text-[11px] font-bold text-amber-100 leading-tight">
+                        <p className="text-[11px] font-bold text-amber-100 leading-tight break-words">
                           Diagnostics
                         </p>
                       </button>
@@ -745,13 +827,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 id="account-tab-my-orders"
                 type="button"
                 onClick={() => setSignedInSection('orders')}
-                className={`py-2 px-2.5 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                className={`min-h-[40px] py-2 px-1.5 sm:px-2.5 text-[11px] sm:text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1 cursor-pointer ${
                   signedInSection === 'orders'
                     ? 'bg-white text-emerald-900 shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                <Package className="w-3.5 h-3.5 text-emerald-600" />
+                <Package className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                 <span>Orders</span>
                 <span className="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800">
                   {accountOrders.length}
@@ -762,13 +844,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 id="account-tab-profile"
                 type="button"
                 onClick={() => setSignedInSection('profile')}
-                className={`py-2 px-2.5 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                className={`min-h-[40px] py-2 px-1.5 sm:px-2.5 text-[11px] sm:text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1 cursor-pointer ${
                   signedInSection === 'profile'
                     ? 'bg-white text-emerald-900 shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                <User className="w-3.5 h-3.5 text-emerald-600" />
+                <User className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                 <span>Profile</span>
               </button>
 
@@ -780,9 +862,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     onClose();
                     onOpenWishlist();
                   }}
-                  className="py-2 px-2.5 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 text-rose-700 hover:bg-white hover:shadow-xs cursor-pointer"
+                  className="min-h-[40px] py-2 px-1.5 sm:px-2.5 text-[11px] sm:text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1 text-rose-700 hover:bg-white hover:shadow-xs cursor-pointer"
                 >
-                  <Heart className="w-3.5 h-3.5 text-rose-600 fill-rose-600" />
+                  <Heart className="w-3.5 h-3.5 text-rose-600 fill-rose-600 shrink-0" />
                   <span>Wishlist</span>
                   <span className="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-700">
                     {wishlistCount}
@@ -1016,7 +1098,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           </div>
         ) : (
           /* Login / Signup / Forgot Password OTP Forms */
-          <div className="p-5 sm:p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6 space-y-4">
             {activeTab !== 'forgot' ? (
               <>
                 {/* Customer Google Sign-In CTA */}

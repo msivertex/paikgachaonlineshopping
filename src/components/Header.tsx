@@ -251,7 +251,7 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           </div>
         ) : (
-          <div className="max-h-[70vh] sm:max-h-[420px] overflow-y-auto divide-y divide-slate-100">
+          <div className="max-h-[60dvh] sm:max-h-[420px] overflow-y-auto overscroll-contain divide-y divide-slate-100">
             {/* Category Suggestions */}
             {suggestions.categories.length > 0 && (
               <div>
@@ -446,22 +446,22 @@ export const Header: React.FC<HeaderProps> = ({
       {/* Clean Top Green Banner — Centered Store Title Only */}
       <div
         id="header-top-green-banner"
-        className="bg-gradient-to-r from-emerald-900 via-emerald-800 to-emerald-900 text-white py-2 px-4 text-center"
+        className="bg-gradient-to-r from-emerald-900 via-emerald-800 to-emerald-900 text-white py-2 px-3 text-center"
       >
-        <p className="text-xs sm:text-sm font-extrabold tracking-[0.18em] uppercase">
+        <p className="text-[11px] sm:text-sm font-extrabold tracking-[0.14em] sm:tracking-[0.18em] uppercase break-words">
           PAIKGACHA ONLINE SHOPPING
         </p>
       </div>
 
       {/* Main Header Row: Menu Icon, POS Logo, Search Bar, Account, Cart */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 sm:py-3">
-        <div className="flex items-center justify-between gap-3 md:gap-5">
+      <div className="max-w-7xl mx-auto px-2.5 sm:px-6 py-2 sm:py-3">
+        <div className="flex items-center justify-between gap-1.5 sm:gap-3 md:gap-5">
           {/* Left: Menu Icon + POS Logo */}
-          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0 min-w-0">
             <button
               id="sidebar-menu-toggle"
               onClick={() => setIsMobileMenuOpen(true)}
-              className="p-2 text-slate-700 hover:text-emerald-700 hover:bg-emerald-50 rounded-xl transition-all border border-transparent hover:border-emerald-200 cursor-pointer flex items-center justify-center"
+              className="min-w-[44px] min-h-[44px] w-11 h-11 text-slate-700 hover:text-emerald-700 hover:bg-emerald-50 rounded-xl transition-all border border-transparent hover:border-emerald-200 cursor-pointer flex items-center justify-center shrink-0"
               aria-label="Open navigation sidebar"
               title="Browse All Categories & Menu"
             >
@@ -477,7 +477,7 @@ export const Header: React.FC<HeaderProps> = ({
                 onSearchChange('');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="flex items-center group cursor-pointer"
+              className="flex items-center group cursor-pointer shrink-0"
               title="Paikgacha Online Shopping - Home"
             >
               <BrandLogo variant="header" />
@@ -530,13 +530,13 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
 
           {/* Right: Wishlist + Account + Cart */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             {onOpenWishlist && (
               <button
                 id="header-wishlist-btn"
                 type="button"
                 onClick={onOpenWishlist}
-                className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-slate-200 hover:border-rose-300 bg-white text-slate-700 hover:text-rose-600 hover:bg-rose-50/60 transition-all cursor-pointer shrink-0"
+                className="relative flex items-center justify-center min-w-[40px] min-h-[40px] w-10 h-10 rounded-full border border-slate-200 hover:border-rose-300 bg-white text-slate-700 hover:text-rose-600 hover:bg-rose-50/60 transition-all cursor-pointer shrink-0"
                 aria-label="Open Wishlist"
                 title={`Wishlist (${wishlistCount})`}
               >
@@ -559,7 +559,8 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               id="user-account-btn"
               onClick={onOpenAuth}
-              className="flex items-center gap-2 px-3 py-2 rounded-full border border-slate-200 hover:border-emerald-300 bg-white text-slate-700 hover:text-emerald-800 hover:bg-emerald-50/50 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap"
+              className="flex items-center justify-center gap-1.5 sm:gap-2 min-w-[40px] min-h-[40px] px-2 sm:px-3 py-1.5 sm:py-2 rounded-full border border-slate-200 hover:border-emerald-300 bg-white text-slate-700 hover:text-emerald-800 hover:bg-emerald-50/50 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0"
+              aria-label="Open Account and Profile"
             >
               {user?.photoUrl && !avatarError ? (
                 <img
@@ -583,7 +584,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               id="cart-drawer-trigger"
               onClick={onOpenCart}
-              className="relative flex items-center gap-2 px-3.5 py-2 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-sm transition-all hover:shadow-md active:scale-95 cursor-pointer whitespace-nowrap"
+              className="relative flex items-center justify-center gap-1.5 sm:gap-2 min-h-[40px] px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-sm transition-all hover:shadow-md active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
               aria-label="View Shopping Cart"
             >
               <ShoppingCart className="w-4 h-4" />
@@ -626,17 +627,17 @@ export const Header: React.FC<HeaderProps> = ({
               onFocus={() => setIsSearchFocused(true)}
               onKeyDown={handleSearchKeyDown}
               placeholder="Search honey (মধু), shutki (শুঁটকি), Chui Jhal (চুই ঝাল), crab, ghee..."
-              className="w-full pl-10 pr-9 py-2 bg-slate-50 border border-slate-200 rounded-full text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:bg-white focus:border-emerald-500"
+              className="w-full min-h-[42px] pl-10 pr-10 py-2 bg-slate-50 border border-slate-200 rounded-full text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:bg-white focus:border-emerald-500"
             />
             {searchQuery && (
               <button
                 id="mobile-clear-search-btn"
                 type="button"
                 onClick={() => handleClearSearch('mobile')}
-                className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
+                className="absolute inset-y-0 right-0 w-10 flex items-center justify-center text-slate-400 hover:text-slate-600 cursor-pointer"
                 aria-label="Clear search"
               >
-                <X className="w-3.5 h-3.5" />
+                <X className="w-4 h-4" />
               </button>
             )}
           </div>

@@ -31,10 +31,12 @@ import {
 } from '../utils/emailjsService';
 import { generatePosOrderId } from '../utils/firestoreOrders';
 import { handleProductImageError, resolveProductImageUrl } from '../utils/productImages';
+import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
 
 interface CheckoutModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onBackToCart?: () => void;
   items: CartItem[];
   discount: number;
   deliveryFee: number;
@@ -47,6 +49,7 @@ interface CheckoutModalProps {
 export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   isOpen,
   onClose,
+  onBackToCart,
   items,
   discount,
   deliveryFee,
@@ -119,6 +122,28 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
       });
     }
   }, [isOpen, deliveryFee]);
+
+  useBodyScrollLock(isOpen);
+
+  // Reset confirmation screen cleanly when modal closes
+  useEffect(() => {
+    if (!isOpen) {
+      setCompletedOrder(null);
+      setIsInvoiceOpen(false);
+    }
+  }, [isOpen]);
+
+  // Escape closes checkout only when Invoice modal is not open
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isInvoiceOpen) {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, isInvoiceOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -213,14 +238,57 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
   return (
     <>
-      <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-        <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 border border-slate-100">
-          
+      <div
+        id="checkout-modal-backdrop"
+        role="dialog"
+        aria-modal="true"
+        aria-label={completedOrder ? 'Order Confirmation' : 'Checkout and Delivery Details'}
+        onClick={(e) => {
+          if (e.target === e.currentTarget && !isInvoiceOpen) onClose();
+        }}
+        className="fixed inset-0 z-50 overflow-hidden bg-slate-900/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-2 sm:p-4"
+      >
+        <div
+          id="checkout-modal"
+          className="relative w-full max-w-2xl max-h-[calc(100dvh-1rem)] sm:max-h-[92dvh] bg-white rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200 border border-slate-100"
+        >
           {/* ============================================================ */}
           {/* 1. ORDER SUMMARY CONFIRMATION SCREEN (WHEN ORDER IS PLACED) */}
           {/* ============================================================ */}
           {completedOrder ? (
-            <div className="p-6 sm:p-8 space-y-6 max-h-[90vh] overflow-y-auto print:p-2">
+            <>
+              <div className="sticky top-0 z-20 px-3 py-2.5 sm:px-5 sm:py-4 border-b border-slate-100 flex items-center justify-between gap-2 bg-emerald-50/90 shrink-0 print:hidden">
+                <div className="flex items-center gap-2 min-w-0">
+                  <button
+                    id="back-checkout-confirm-btn"
+                    type="button"
+                    onClick={onClose}
+                    className="min-w-[44px] min-h-[44px] rounded-xl bg-white hover:bg-slate-100 text-slate-700 flex items-center justify-center transition-colors border border-slate-200 cursor-pointer shrink-0"
+                    aria-label="Back to store"
+                    title="Back to store"
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                  </button>
+                  <div className="min-w-0">
+                    <h2 className="font-extrabold text-emerald-950 text-sm sm:text-base truncate">
+                      Order Confirmed
+                    </h2>
+                    <p className="text-[11px] text-emerald-700 font-mono font-bold truncate">
+                      {completedOrder.orderId}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  id="close-checkout-confirm-btn"
+                  type="button"
+                  onClick={onClose}
+                  className="min-w-[44px] min-h-[44px] rounded-full bg-white hover:bg-slate-200 text-slate-700 flex items-center justify-center transition-colors border border-slate-200 cursor-pointer shrink-0"
+                  aria-label="Close order confirmation"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-8 space-y-6 print:p-2">
               
               {/* Header Success Badge */}
               <div className="text-center space-y-2">
@@ -430,41 +498,54 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   Done
                 </button>
               </div>
-            </div>
+              </div>
+            </>
           ) : (
             /* ============================================================ */
             /* 2. CHECKOUT & DELIVERY DETAILS FORM                          */
             /* ============================================================ */
-            <div>
-              {/* Modal Header */}
-              <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-xs">
+            <>
+              {/* Sticky Modal Header with 44px Back & Close Buttons */}
+              <div className="sticky top-0 z-20 px-3 py-2.5 sm:px-5 sm:py-4 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50 shrink-0">
+                <div className="flex items-center gap-2 min-w-0">
+                  <button
+                    id="back-checkout-modal-btn"
+                    type="button"
+                    onClick={onBackToCart || onClose}
+                    className="min-w-[44px] min-h-[44px] rounded-xl bg-white hover:bg-slate-100 text-slate-700 flex items-center justify-center transition-colors border border-slate-200 cursor-pointer shrink-0"
+                    aria-label={onBackToCart ? 'Back to Cart' : 'Back to store'}
+                    title={onBackToCart ? 'Back to Cart' : 'Back'}
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                  </button>
+                  <div className="w-9 h-9 rounded-2xl bg-emerald-600 text-white hidden sm:flex items-center justify-center shadow-xs shrink-0">
                     <Truck className="w-4 h-4" />
                   </div>
-                  <div>
-                    <h2 className="font-extrabold text-slate-900 text-base">
-                      Checkout & Delivery Details
+                  <div className="min-w-0">
+                    <h2 className="font-extrabold text-slate-900 text-sm sm:text-base truncate">
+                      Checkout &amp; Delivery Details
                     </h2>
-                    <p className="text-[11px] text-slate-500 font-medium">
-                      Paikgacha (৳40) • Khulna City &amp; Khulna / Bagerhat / Satkhira / Jashore (৳80)
+                    <p className="text-[11px] text-slate-500 font-medium truncate">
+                      Paikgacha (৳40) • Khulna Region (৳80)
                     </p>
                   </div>
                 </div>
                 <button
+                  id="close-checkout-modal-btn"
+                  type="button"
                   onClick={onClose}
-                  className="w-8 h-8 rounded-full bg-white hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors border border-slate-200 cursor-pointer"
+                  className="min-w-[44px] min-h-[44px] rounded-full bg-white hover:bg-slate-200 text-slate-700 flex items-center justify-center transition-colors border border-slate-200 cursor-pointer shrink-0"
                   aria-label="Close modal"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-5 h-5" />
                 </button>
               </div>
 
-              <form onSubmit={handleSubmitOrder} className="p-5 sm:p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+              <form onSubmit={handleSubmitOrder} className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6 space-y-4">
                 {/* Guest Checkout vs Saved Account Indicator */}
                 {user ? (
                   <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs flex items-center justify-between gap-2">
-                    <span className="text-emerald-900 font-semibold truncate">
+                    <span className="text-emerald-900 font-semibold break-words">
                       Checking out as <strong>{user.name}</strong> (using your private saved details)
                     </span>
                   </div>
@@ -777,7 +858,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 </div>
 
               </form>
-            </div>
+            </>
           )}
         </div>
       </div>

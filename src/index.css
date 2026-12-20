@@ -1,5 +1,21 @@
 @import "tailwindcss";
 
+/* Prevent accidental horizontal scroll on mobile while preserving position: sticky */
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+/* Hide horizontal scrollbar on mobile tab strips while keeping swipe scrolling smooth */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 /* Ensure smooth sidebar and scrollable drawers */
 .custom-scrollbar::-webkit-scrollbar {
   width: 6px;

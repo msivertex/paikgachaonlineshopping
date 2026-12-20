@@ -348,15 +348,15 @@ export const TrustPolicyPage: React.FC<TrustPolicyPageProps> = ({
             id="trust-back-to-store-btn"
             type="button"
             onClick={onBackToStore}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-emerald-50 text-slate-800 hover:text-emerald-800 border border-slate-200 text-xs font-bold transition-colors self-start cursor-pointer"
+            className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-white hover:bg-emerald-50 text-slate-800 hover:text-emerald-800 border border-slate-200 text-xs font-bold transition-colors self-start cursor-pointer"
           >
-            <ArrowLeft className="w-4 h-4 text-emerald-700" />
+            <ArrowLeft className="w-4 h-4 text-emerald-700 shrink-0" />
             <span>Back to Storefront / শপে ফিরে যান</span>
           </button>
 
-          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg self-start sm:self-auto">
-            <Building2 className="w-3.5 h-3.5" />
-            <span>Paikgacha Online Shopping (POS) · Sister Concern of MSI Vertex</span>
+          <div className="inline-flex items-center gap-1.5 max-w-full text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg self-start sm:self-auto">
+            <Building2 className="w-3.5 h-3.5 shrink-0" />
+            <span className="break-words">Paikgacha Online Shopping (POS) · Sister Concern of MSI Vertex</span>
           </div>
         </div>
 
@@ -542,18 +542,18 @@ export const TrustPolicyPage: React.FC<TrustPolicyPageProps> = ({
         )}
 
         {/* Bottom Store Hub & MSI Vertex Assurance Card */}
-        <div className="rounded-2xl bg-white border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
-          <div className="flex items-start gap-3">
+        <div className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
+          <div className="flex items-start gap-3 min-w-0">
             <MapPin className="w-4 h-4 text-emerald-700 flex-shrink-0 mt-0.5" />
-            <div className="space-y-0.5">
-              <p className="font-extrabold text-slate-900">
+            <div className="space-y-0.5 min-w-0">
+              <p className="font-extrabold text-slate-900 break-words">
                 Paikgacha Online Shopping (POS) — A Sister Concern of MSI Vertex
               </p>
-              <p className="text-slate-600">
+              <p className="text-slate-600 break-words">
                 Main Hub: Paikgacha Zero Point, Paikgacha, Khulna-9280, Bangladesh · Email:{' '}
                 <a
                   href="mailto:paikgachaonlineshopping@gmail.com"
-                  className="font-bold text-emerald-700 hover:underline"
+                  className="font-bold text-emerald-700 hover:underline break-all"
                 >
                   paikgachaonlineshopping@gmail.com
                 </a>
@@ -564,7 +564,7 @@ export const TrustPolicyPage: React.FC<TrustPolicyPageProps> = ({
           <button
             type="button"
             onClick={onBackToStore}
-            className="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold transition-colors whitespace-nowrap self-start sm:self-auto cursor-pointer"
+            className="min-h-[44px] px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold transition-colors whitespace-nowrap self-start sm:self-auto cursor-pointer"
           >
             Continue Shopping
           </button>

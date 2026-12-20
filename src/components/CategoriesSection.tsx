@@ -101,7 +101,7 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
         </div>
 
         {/* Categories Interactive Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-5">
           {categories.map((category) => {
             const isSelected = selectedCategory === category.id;
             return (
@@ -112,14 +112,14 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
                   onSelectCategory(category.id);
                   document.getElementById('products-section')?.scrollIntoView({ behavior: 'smooth' });
                 }}
-                className={`group relative overflow-hidden rounded-2xl cursor-pointer transition-all duration-300 flex flex-col justify-between border ${
+                className={`group relative min-w-0 overflow-hidden rounded-xl sm:rounded-2xl cursor-pointer transition-all duration-300 flex flex-col justify-between border ${
                   isSelected
                     ? 'ring-2 ring-emerald-700 border-emerald-700 shadow-lg bg-white scale-[1.01]'
                     : 'bg-white border-slate-200/90 hover:border-emerald-400 hover:shadow-md hover:-translate-y-0.5'
                 }`}
               >
                 {/* Image Header with Gradient Overlay */}
-                <div className="relative h-36 w-full overflow-hidden bg-slate-100">
+                <div className="relative h-28 sm:h-36 w-full overflow-hidden bg-slate-100">
                   <img
                     src={category.image}
                     alt={category.name}
@@ -129,47 +129,47 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/30 to-transparent" />
 
                   {/* Icon badge */}
-                  <div className={`absolute top-2.5 left-2.5 w-8 h-8 rounded-xl flex items-center justify-center shadow-md ${
+                  <div className={`absolute top-2 left-2 sm:top-2.5 sm:left-2.5 w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl flex items-center justify-center shadow-md ${
                     isSelected
                       ? 'bg-emerald-700 text-white'
                       : 'bg-white/95 backdrop-blur-xs text-slate-900'
                   }`}>
-                    {getCategoryIcon(category.iconName, 'w-4 h-4')}
+                    {getCategoryIcon(category.iconName, 'w-3.5 h-3.5 sm:w-4 sm:h-4')}
                   </div>
 
                   {/* Item Count */}
-                  <div className="absolute top-2.5 right-2.5 bg-slate-950/75 backdrop-blur-xs text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                  <div className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 bg-slate-950/75 backdrop-blur-xs text-white text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full">
                     {category.itemCount} items
                   </div>
 
                   {/* Bangla Subtitle Overlay */}
-                  <div className="absolute bottom-2 left-3 right-3 text-white">
-                    <span className="text-[11px] font-bold text-emerald-300 drop-shadow-xs block leading-tight line-clamp-1">
+                  <div className="absolute bottom-1.5 left-2 right-2 sm:bottom-2 sm:left-3 sm:right-3 text-white">
+                    <span className="text-[10px] sm:text-[11px] font-bold text-emerald-300 drop-shadow-xs block leading-tight line-clamp-1">
                       {category.banglaName}
                     </span>
                   </div>
                 </div>
 
                 {/* Card Body */}
-                <div className="p-3.5 flex-1 flex flex-col justify-between space-y-2.5">
-                  <div>
-                    <h3 className="font-bold text-slate-900 text-xs sm:text-sm leading-snug group-hover:text-emerald-800 transition-colors line-clamp-2">
+                <div className="p-2.5 sm:p-3.5 flex-1 flex flex-col justify-between space-y-2 sm:space-y-2.5 min-w-0">
+                  <div className="min-w-0">
+                    <h3 className="font-bold text-slate-900 text-xs sm:text-sm leading-snug group-hover:text-emerald-800 transition-colors line-clamp-2 break-words">
                       {category.name}
                     </h3>
-                    <p className="text-[11px] text-slate-500 mt-1 line-clamp-2 leading-relaxed">
+                    <p className="text-[10px] sm:text-[11px] text-slate-500 mt-1 line-clamp-2 leading-relaxed">
                       {category.description}
                     </p>
                   </div>
 
-                  <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
-                    <span className={`text-[11px] font-bold flex items-center gap-1 ${
+                  <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-1">
+                    <span className={`text-[10px] sm:text-[11px] font-bold flex items-center gap-1 shrink-0 ${
                       isSelected ? 'text-emerald-800' : 'text-slate-600 group-hover:text-emerald-800'
                     }`}>
                       {isSelected ? 'Viewing' : 'Explore'}
                       <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
                     </span>
                     {category.featuredTag && (
-                      <span className="text-[10px] font-semibold text-emerald-700">
+                      <span className="hidden sm:inline text-[10px] font-semibold text-emerald-700 truncate">
                         {category.featuredTag}
                       </span>
                     )}

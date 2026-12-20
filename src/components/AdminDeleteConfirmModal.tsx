@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import type { User } from 'firebase/auth';
 import { Trash2, AlertTriangle, X, Loader2, AlertCircle } from 'lucide-react';
 import { Product } from '../types';
 import { deleteCatalogProduct } from '../utils/firestoreCatalog';
 import { handleProductImageError, resolveProductImageUrl } from '../utils/productImages';
+import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
 
 interface AdminDeleteConfirmModalProps {
   product: Product | null;
@@ -20,6 +21,20 @@ export const AdminDeleteConfirmModal: React.FC<AdminDeleteConfirmModalProps> = (
 }) => {
   const [isDeleting, setIsDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useBodyScrollLock(Boolean(product));
+
+  useEffect(() => {
+    if (!product) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isDeleting) {
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [product, isDeleting, onClose]);
 
   if (!product) return null;
 
@@ -42,24 +57,24 @@ export const AdminDeleteConfirmModal: React.FC<AdminDeleteConfirmModalProps> = (
   return (
     <div
       id="admin-delete-confirm-modal"
-      className="fixed inset-0 z-[75] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4"
+      className="fixed inset-0 z-[75] bg-slate-950/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-2 sm:p-4 overflow-hidden"
       role="dialog"
       aria-modal="true"
       aria-label="Confirm Product Deletion"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden"
+        className="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden max-h-[calc(100dvh-1rem)] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-5 py-4 bg-rose-50 border-b border-rose-200 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
+        <div className="sticky top-0 z-20 shrink-0 px-4 sm:px-5 py-3.5 sm:py-4 bg-rose-50 border-b border-rose-200 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-rose-600 text-white flex items-center justify-center flex-shrink-0">
               <AlertTriangle className="w-5 h-5" />
             </div>
-            <div>
+            <div className="min-w-0">
               <h2 className="text-sm font-extrabold text-rose-950">Delete Product</h2>
-              <p className="text-[11px] text-rose-700">
+              <p className="text-[11px] text-rose-700 break-words">
                 This removes the item from the storefront catalog.
               </p>
             </div>
@@ -67,14 +82,14 @@ export const AdminDeleteConfirmModal: React.FC<AdminDeleteConfirmModalProps> = (
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-lg hover:bg-rose-100 text-rose-700 flex items-center justify-center cursor-pointer"
+            className="min-w-[44px] min-h-[44px] w-11 h-11 rounded-xl hover:bg-rose-100 text-rose-700 flex items-center justify-center cursor-pointer shrink-0"
             aria-label="Cancel deletion"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="p-5 space-y-4">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-5 space-y-4">
           <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
             <img
               src={resolveProductImageUrl(product.image, product)}

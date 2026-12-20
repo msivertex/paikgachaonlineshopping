@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import type { User } from 'firebase/auth';
 import {
   X,
+  ArrowLeft,
   Plus,
   Pencil,
   Layers,
@@ -10,6 +11,7 @@ import {
   Image as ImageIcon,
 } from 'lucide-react';
 import { Category } from '../types';
+import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
 import { CATEGORIES } from '../data/products';
 import {
   sanitizeSlugId,
@@ -69,6 +71,20 @@ export const AdminCategoryFormModal: React.FC<AdminCategoryFormModalProps> = ({
 
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useBodyScrollLock(isOpen);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -140,41 +156,49 @@ export const AdminCategoryFormModal: React.FC<AdminCategoryFormModalProps> = ({
   return (
     <div
       id="admin-category-form-modal"
-      className="fixed inset-0 z-[70] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
+      className="fixed inset-0 z-[70] bg-slate-950/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-2 sm:p-4 overflow-hidden"
       role="dialog"
       aria-modal="true"
       aria-label={isEditing ? 'Edit Category' : 'Add Category'}
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden my-6"
+        className="w-full max-w-xl bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden max-h-[calc(100dvh-1rem)] sm:max-h-[90dvh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="bg-slate-950 text-white px-5 py-4 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center flex-shrink-0">
+        <div className="sticky top-0 z-20 shrink-0 bg-slate-950 text-white px-3.5 sm:px-5 py-3 sm:py-4 flex items-center justify-between gap-2.5 border-b border-slate-800">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <button
+              type="button"
+              onClick={onClose}
+              className="min-w-[44px] min-h-[44px] w-11 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              aria-label="Back to Command Center"
+            >
+              <ArrowLeft className="w-5 h-5" />
+            </button>
+            <div className="hidden sm:flex w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-300 items-center justify-center flex-shrink-0">
               {isEditing ? <Pencil className="w-4 h-4" /> : <Plus className="w-5 h-5" />}
             </div>
-            <div className="min-w-0">
-              <h2 className="text-sm sm:text-base font-extrabold truncate">
+            <div className="min-w-0 flex-1">
+              <h2 className="text-sm sm:text-base font-extrabold break-words line-clamp-1">
                 {isEditing ? `Edit Category — ${editingCategory?.name}` : 'Add New Category'}
               </h2>
-              <p className="text-[11px] text-slate-400">
-                Updates storefront category navigation, filters, and product assignments live.
+              <p className="text-[11px] text-slate-400 truncate">
+                Updates storefront categories &amp; filters live.
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer flex-shrink-0"
+            className="min-w-[44px] min-h-[44px] w-11 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
             aria-label="Close category form"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
+        <form onSubmit={handleSubmit} className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-5 space-y-4">
           {error && (
             <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex items-start gap-2">
               <AlertCircle className="w-4 h-4 text-rose-600 flex-shrink-0 mt-0.5" />

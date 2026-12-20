@@ -1070,6 +1070,10 @@ export default function App() {
       <CheckoutModal
         isOpen={isCheckoutOpen}
         onClose={() => setIsCheckoutOpen(false)}
+        onBackToCart={() => {
+          setIsCheckoutOpen(false);
+          setIsCartOpen(true);
+        }}
         items={cartItems}
         discount={appliedDiscount}
         deliveryFee={deliveryFee}
@@ -1108,12 +1112,13 @@ export default function App() {
       />
 
       {/* Floating WhatsApp Quick Chat & Order Button */}
-      <div className="fixed bottom-5 right-5 z-40 flex flex-col gap-2.5 items-end">
+      <div className="fixed bottom-4 right-3 sm:bottom-5 sm:right-5 z-40 flex flex-col gap-2 items-end">
         {showScrollTop && (
           <button
             id="scroll-to-top-btn"
+            type="button"
             onClick={scrollToTop}
-            className="w-10 h-10 rounded-full bg-white text-slate-700 shadow-lg border border-slate-200 hover:bg-slate-50 flex items-center justify-center transition-all hover:scale-105"
+            className="min-w-[44px] min-h-[44px] rounded-full bg-white text-slate-700 shadow-lg border border-slate-200 hover:bg-slate-50 flex items-center justify-center transition-all hover:scale-105 cursor-pointer"
             aria-label="Scroll to top"
           >
             <ArrowUp className="w-4 h-4" />
@@ -1125,8 +1130,9 @@ export default function App() {
           href="https://wa.me/8801614261129?text=Hello%20Paikgacha%20Online%20Shopping,%20I%20have%20an%20order%20inquiry."
           target="_blank"
           rel="noreferrer"
-          className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xl transition-all hover:scale-105 active:scale-95 group"
+          className="flex items-center justify-center gap-2 min-w-[44px] min-h-[44px] px-3 sm:px-4 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xl transition-all hover:scale-105 active:scale-95 group"
           title="Direct WhatsApp Order (+880 1614-261129)"
+          aria-label="WhatsApp Order"
         >
           <MessageSquare className="w-4 h-4 text-emerald-200 group-hover:rotate-6 transition-transform" />
           <span className="hidden sm:inline">WhatsApp Order</span>

@@ -6,6 +6,7 @@ import {
   Image as ImageIcon,
   LogOut,
   X,
+  ArrowLeft,
   ShoppingBag,
   Users,
   Cloud,
@@ -561,12 +562,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {/* 1. COMMAND CENTER HEADER */}
       <header
         id="command-center-header"
-        className="sticky top-0 z-30 bg-slate-950 text-white border-b border-slate-800 px-4 sm:px-6 py-4"
+        className="sticky top-0 z-30 bg-slate-950 text-white border-b border-slate-800 px-3 sm:px-6 py-3 sm:py-4"
       >
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5 min-w-0">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0 flex-1">
+            <button
+              id="admin-back-btn"
+              type="button"
+              onClick={onExitAdmin}
+              className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] w-11 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white border border-slate-700 transition-colors shrink-0 cursor-pointer"
+              aria-label="Back to Storefront"
+              title="Back to Storefront"
+            >
+              <ArrowLeft className="w-5 h-5" />
+            </button>
             <div
-              className={`w-10 h-10 rounded-xl border flex items-center justify-center flex-shrink-0 ${
+              className={`hidden sm:flex w-10 h-10 rounded-xl border items-center justify-center flex-shrink-0 ${
                 isMaster
                   ? 'bg-amber-400/15 border-amber-400/40 text-amber-400'
                   : 'bg-emerald-500/15 border-emerald-400/40 text-emerald-300'
@@ -574,15 +585,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             >
               {isMaster ? <Crown className="w-5 h-5" /> : <ShieldCheck className="w-5 h-5" />}
             </div>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="text-base sm:text-lg font-extrabold tracking-tight text-white">
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2.5">
+                <h1 className="text-sm sm:text-lg font-extrabold tracking-tight text-white break-words">
                   {isMaster ? 'Master Admin Command Center' : 'Super Admin Command Center'}
                 </h1>
                 {adminRoleLabel && (
                   <span
                     id="admin-header-role-badge"
-                    className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider whitespace-nowrap shrink-0 ${
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider shrink-0 ${
                       isMaster
                         ? 'bg-amber-400 text-slate-950'
                         : 'bg-emerald-500 text-slate-950'
@@ -597,19 +608,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </span>
                 )}
               </div>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5 break-words">
                 MSI VERTEX Administration • Paikgacha, Khulna
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 flex-shrink-0">
+          <div className="flex items-center gap-2 flex-shrink-0">
             <button
               id="admin-logout-btn"
               type="button"
               onClick={handleSignOut}
               disabled={isSigningOut}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-[44px] px-3 sm:px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>{isSigningOut ? 'Logging out...' : 'Logout'}</span>
@@ -619,11 +630,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               id="admin-close-btn"
               type="button"
               onClick={onExitAdmin}
-              className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white border border-slate-700 transition-colors shrink-0 cursor-pointer"
+              className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] w-11 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white border border-slate-700 transition-colors shrink-0 cursor-pointer"
               aria-label="Close Command Center and return to Storefront"
               title="Close Command Center"
             >
-              <X className="w-4 h-4" />
+              <X className="w-5 h-5" />
             </button>
           </div>
         </div>
@@ -635,59 +646,59 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         <section
           id="admin-profile-card"
           aria-label="Administrator Profile"
-          className="rounded-2xl bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-950 border border-emerald-800/80 text-white p-5 sm:p-6 shadow-md"
+          className="rounded-2xl bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-950 border border-emerald-800/80 text-white p-4 sm:p-6 shadow-md"
         >
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-            <div className="flex items-center gap-4 min-w-0">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-5">
+            <div className="flex items-start sm:items-center gap-3.5 sm:gap-4 min-w-0">
               <div
-                className={`w-14 h-14 rounded-2xl border flex items-center justify-center flex-shrink-0 ${
+                className={`w-12 h-12 sm:w-14 sm:h-14 rounded-2xl border flex items-center justify-center flex-shrink-0 ${
                   isMaster
                     ? 'bg-amber-400/15 border-amber-400/40 text-amber-300'
                     : 'bg-emerald-400/15 border-emerald-400/40 text-emerald-200'
                 }`}
               >
-                {isMaster ? <Crown className="w-7 h-7" /> : <ShieldCheck className="w-7 h-7" />}
+                {isMaster ? <Crown className="w-6 h-6 sm:w-7 sm:h-7" /> : <ShieldCheck className="w-6 h-6 sm:w-7 sm:h-7" />}
               </div>
 
-              <div className="min-w-0 space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
+              <div className="min-w-0 flex-1 space-y-1">
+                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                   <h2
                     id="admin-profile-name"
-                    className="text-lg sm:text-xl font-extrabold text-white tracking-tight truncate"
+                    className="text-base sm:text-xl font-extrabold text-white tracking-tight break-words"
                   >
                     {adminDisplayName}
                   </h2>
                   <span
-                    className={`text-xs font-bold whitespace-nowrap ${
+                    className={`text-xs font-bold break-words whitespace-normal ${
                       isMaster ? 'text-amber-300' : 'text-emerald-200'
                     }`}
                   >
                     {isMaster
-                      ? '· Authorized Master Administrator (Full Control)'
-                      : '· Authorized Super Administrator (Daily Shop Operations)'}
+                      ? 'Authorized Master Admin · Full Control Access'
+                      : 'Authorized Super Admin · Daily Shop Access'}
                   </span>
                 </div>
                 <p
                   id="admin-profile-email"
-                  className="text-xs sm:text-sm font-mono text-emerald-200 truncate"
+                  className="text-xs sm:text-sm font-mono text-emerald-200 break-all"
                 >
                   {firebaseUser.email}
                 </p>
-                <p className="text-xs text-emerald-300/85">
+                <p className="text-xs text-emerald-300/85 break-words">
                   Verified Google {adminRoleLabel || 'Admin'} Session · Paikgacha Online Shopping ({catalogProducts.length} Catalog Products · {catalogCategories.length} Categories)
                 </p>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 flex-shrink-0">
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 flex-shrink-0">
               <button
                 id="admin-add-new-product-btn"
                 type="button"
                 onClick={openAddProductModal}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-extrabold shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-extrabold shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Plus className="w-4 h-4 stroke-[2.5]" />
-                <span>+ Add New Product</span>
+                <span>Add New Product</span>
               </button>
 
               {isMaster && (
@@ -695,7 +706,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   id="admin-brand-logos-btn"
                   type="button"
                   onClick={() => setIsBrandLogosOpen(true)}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold border border-emerald-400/40 shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold border border-emerald-400/40 shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <ImageIcon className="w-4 h-4" />
                   <span>Brand Logos</span>
@@ -786,7 +797,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <div
               role="tablist"
               aria-label="Command Center Sections"
-              className="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0"
+              className="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0 no-scrollbar"
             >
               {/* Tab 1: Orders Management */}
               <button

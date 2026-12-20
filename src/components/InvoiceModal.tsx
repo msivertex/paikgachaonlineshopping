@@ -3,6 +3,7 @@ import {
   Printer,
   Download,
   X,
+  ArrowLeft,
   CheckCircle2,
   Truck,
   Phone,
@@ -21,6 +22,7 @@ import { downloadInvoicePdf } from '../utils/pdfGenerator';
 import { triggerPrintInvoice } from '../utils/printHelper';
 import { BrandLogo } from './BrandLogo';
 import { getCartItemUnitPrice } from '../utils/pricing';
+import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
 
 const MSI_VERTEX_LOGO = '/assets/aistudio/msi-vertex-logo_1b281246.png';
 
@@ -38,6 +40,20 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
   autoPrint = false,
 }) => {
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
+
+  useBodyScrollLock(Boolean(isOpen && order));
+
+  useEffect(() => {
+    if (!isOpen || !order) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, order, onClose]);
 
   useEffect(() => {
     if (isOpen && autoPrint && order) {
@@ -94,37 +110,63 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
   return (
     <div
       id="invoice-modal-overlay"
-      className="fixed inset-0 z-[70] overflow-y-auto bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 print:p-0 print:bg-white print:static print:overflow-visible"
+      className="fixed inset-0 z-[70] overflow-hidden bg-slate-950/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-2 sm:p-4 print:p-0 print:bg-white print:static print:overflow-visible"
       role="dialog"
       aria-modal="true"
+      aria-label={`Invoice ${order.orderId}`}
+      onClick={(e) => {
+        e.stopPropagation();
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
-      <div className="relative w-full max-w-3xl bg-white rounded-3xl shadow-2xl overflow-hidden my-4 sm:my-8 border border-slate-200 print:border-none print:shadow-none print:my-0 print:rounded-none">
+      <div className="relative w-full max-w-3xl max-h-[calc(100dvh-1rem)] sm:max-h-[92dvh] bg-white rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden border border-slate-200 flex flex-col print:max-h-none print:border-none print:shadow-none print:my-0 print:rounded-none">
         
-        {/* On-Screen Action Header (Hidden during browser print) */}
-        <div className="p-4 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 print:hidden">
-          <div className="flex items-center gap-2.5">
-            <BrandLogo variant="sidebar" imgClassName="h-9 w-auto rounded-lg bg-white p-0.5" />
-            <div>
-              <h3 className="text-xs sm:text-sm font-bold tracking-tight flex items-center gap-1.5">
-                <span>Official Order Invoice & Receipt</span>
-                <span className="text-[10px] bg-emerald-950 text-emerald-300 border border-emerald-800/80 px-2 py-0.5 rounded-full font-mono">
-                  PDF / Print Ready
-                </span>
-              </h3>
-              <p className="text-[10px] text-slate-400">
-                Order ID: <span className="font-mono text-emerald-400 font-bold">{order.orderId}</span>
-              </p>
+        {/* Sticky On-Screen Action Header with 44px Back & Close Buttons (Hidden during print) */}
+        <div className="sticky top-0 z-20 px-3 py-2.5 sm:px-4 sm:py-3.5 bg-slate-900 text-white border-b border-slate-800 space-y-2.5 shrink-0 print:hidden">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0 flex-1">
+              <button
+                id="back-invoice-modal-btn"
+                type="button"
+                onClick={onClose}
+                className="min-w-[44px] min-h-[44px] rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors border border-white/15 cursor-pointer shrink-0"
+                aria-label="Back from invoice"
+                title="Back"
+              >
+                <ArrowLeft className="w-4 h-4" />
+              </button>
+              <div className="hidden sm:block shrink-0">
+                <BrandLogo variant="sidebar" imgClassName="h-9 w-auto rounded-lg bg-white p-0.5" />
+              </div>
+              <div className="min-w-0">
+                <h3 className="text-xs sm:text-sm font-bold tracking-tight truncate">
+                  Official Order Invoice &amp; Receipt
+                </h3>
+                <p className="text-[11px] text-slate-400 truncate">
+                  Order ID: <span className="font-mono text-emerald-400 font-bold">{order.orderId}</span>
+                </p>
+              </div>
             </div>
+
+            <button
+              id="close-invoice-modal-btn"
+              type="button"
+              onClick={onClose}
+              className="min-w-[44px] min-h-[44px] rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors border border-white/15 cursor-pointer shrink-0"
+              aria-label="Close invoice"
+            >
+              <X className="w-5 h-5" />
+            </button>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {/* Download PDF Button */}
             <button
               id="download-pdf-invoice-btn"
               type="button"
               onClick={handleDownloadPdf}
               disabled={isGeneratingPdf}
-              className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl flex items-center gap-1.5 shadow-sm transition-all active:scale-95 cursor-pointer disabled:opacity-60"
+              className="min-h-[40px] px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl flex items-center gap-1.5 shadow-sm transition-all active:scale-95 cursor-pointer disabled:opacity-60"
               title="Download PDF file directly to your device"
             >
               {isGeneratingPdf ? (
@@ -145,40 +187,34 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
               id="print-invoice-btn"
               type="button"
               onClick={handlePrint}
-              className="px-3.5 py-2 bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs rounded-xl flex items-center gap-1.5 shadow-sm transition-all active:scale-95 cursor-pointer"
+              className="min-h-[40px] px-3.5 py-2 bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs rounded-xl flex items-center gap-1.5 shadow-sm transition-all active:scale-95 cursor-pointer"
               title="Open Print dialog or Save as PDF"
             >
               <Printer className="w-3.5 h-3.5 text-emerald-400" />
               <span>Print</span>
             </button>
 
-            {/* Close Button */}
-            <button
-              id="close-invoice-modal-btn"
-              type="button"
-              onClick={onClose}
-              className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer ml-1"
-              aria-label="Close invoice"
-            >
-              <X className="w-4 h-4" />
-            </button>
+            <span className="text-[10px] bg-emerald-950 text-emerald-300 border border-emerald-800/80 px-2.5 py-1 rounded-full font-mono ml-auto hidden sm:inline-block">
+              PDF / Print Ready
+            </span>
           </div>
         </div>
 
         {/* ======================================================== */}
         {/* PRINTABLE INVOICE CONTENT CANVAS (#printable-invoice)     */}
         {/* ======================================================== */}
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain print:overflow-visible">
         <div
           id="printable-invoice"
-          className="p-6 sm:p-8 bg-white text-slate-900 font-sans space-y-6 print:p-4 print:space-y-4"
+          className="p-4 sm:p-8 bg-white text-slate-900 font-sans space-y-6 print:p-4 print:space-y-4"
         >
           {/* 1. Header Banner & Store Identity */}
           <div className="flex flex-col sm:flex-row justify-between items-start gap-4 pb-6 border-b-2 border-emerald-700">
-            <div className="space-y-1">
+            <div className="space-y-1 min-w-0">
               <div className="flex items-center gap-3">
                 <BrandLogo variant="invoice" imgClassName="h-12 sm:h-14 w-auto object-contain" />
               </div>
-              <p className="text-[11px] text-slate-600 pt-1 leading-relaxed max-w-sm">
+              <p className="text-[11px] text-slate-600 pt-1 leading-relaxed max-w-sm break-words">
                 Paikgacha Zero Point, Paikgacha, Khulna-9280, Bangladesh
                 <br />
                 <strong>Direct Hotline / WhatsApp:</strong> +880 1614-261129
@@ -189,7 +225,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
             </div>
 
             {/* Invoice Meta details */}
-            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 min-w-[220px] text-right space-y-1 print:bg-transparent print:border-slate-300">
+            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 sm:p-4 w-full sm:w-auto sm:min-w-[220px] text-left sm:text-right space-y-1 print:bg-transparent print:border-slate-300">
               <div className="inline-block px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-900 font-extrabold text-[11px] uppercase tracking-wider mb-1">
                 Tax Invoice / Receipt
               </div>
@@ -265,8 +301,8 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
           </div>
 
           {/* 3. Itemized Product Table */}
-          <div className="overflow-hidden border border-slate-200 rounded-2xl print:border-slate-300">
-            <table className="w-full text-left text-xs border-collapse">
+          <div className="overflow-x-auto border border-slate-200 rounded-2xl print:overflow-visible print:border-slate-300">
+            <table className="w-full min-w-[520px] text-left text-xs border-collapse">
               <thead>
                 <tr className="bg-slate-100/90 text-slate-800 uppercase tracking-wider font-extrabold text-[10px] border-b border-slate-200 print:bg-slate-200/60">
                   <th className="py-2.5 px-3.5 w-10 text-center">#</th>
@@ -381,18 +417,19 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
           </div>
 
         </div>
+        </div>
 
         {/* Modal Bottom Close bar for screen view */}
-        <div className="p-4 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 print:hidden">
-          <div className="text-[11px] text-slate-500 flex items-center gap-1.5">
-            <ShieldCheck className="w-4 h-4 text-emerald-600" />
-            <span>Paikgacha Online Shopping • Official Computerized Receipt</span>
+        <div className="px-3.5 py-3 sm:p-4 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2.5 shrink-0 print:hidden">
+          <div className="text-[11px] text-slate-500 flex items-center gap-1.5 min-w-0">
+            <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span className="break-words">Paikgacha Online Shopping • Official Computerized Receipt</span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs transition-colors cursor-pointer"
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs transition-colors cursor-pointer"
             >
               Close
             </button>
@@ -400,7 +437,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
               id="bottom-download-pdf-btn"
               onClick={handleDownloadPdf}
               disabled={isGeneratingPdf}
-              className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition-all active:scale-95 cursor-pointer disabled:opacity-60"
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition-all active:scale-95 cursor-pointer disabled:opacity-60"
             >
               {isGeneratingPdf ? (
                 <>
@@ -416,7 +453,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
             </button>
             <button
               onClick={handlePrint}
-              className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition-all active:scale-95 cursor-pointer"
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition-all active:scale-95 cursor-pointer"
             >
               <Printer className="w-3.5 h-3.5 text-emerald-400" />
               <span>Print Invoice</span>
