@@ -26,6 +26,11 @@ import {
   subscribeToSupabaseProducts,
   type RealtimeSyncMode,
 } from './utils/supabaseProducts';
+import {
+  loadGoogleCustomerProfile,
+  restoreActiveCustomerProfile,
+  signOutCustomerSession,
+} from './utils/customerAccounts';
 import { auth, isAuthorizedAdminUser } from './firebase';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { AdminPortal, type AdminSubRoute } from './components/AdminPortal';
@@ -88,15 +93,8 @@ export default function App() {
   // Cart state with resilient localStorage persistence
   const [cartItems, setCartItems] = useState<CartItem[]>(() => loadCartItems());
 
-  // User state
-  const [user, setUser] = useState<UserProfile | null>(() => {
-    try {
-      const saved = localStorage.getItem('pos_user');
-      return saved ? JSON.parse(saved) : null;
-    } catch {
-      return null;
-    }
-  });
+  // Customer account state (strictly isolated per account via customerAccounts)
+  const [user, setUser] = useState<UserProfile | null>(() => restoreActiveCustomerProfile());
 
   // Orders state
   const [orders, setOrders] = useState<OrderDetails[]>(() => {
@@ -157,6 +155,19 @@ export default function App() {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (nextUser) => {
       setFirebaseAuthUser(nextUser);
+      if (nextUser) {
+        // Hydrate ONLY this Google user's isolated customer profile & saved address
+        void loadGoogleCustomerProfile(nextUser)
+          .then((loadedProfile) => {
+            setUser(loadedProfile);
+          })
+          .catch(() => {
+            // Keep existing state if transient error occurs
+          });
+      } else {
+        // If previous customer session was Google-backed, clear it cleanly on sign-out
+        setUser((prev) => (prev?.authProvider === 'google' ? null : prev));
+      }
     });
     return () => unsubscribe();
   }, []);
@@ -240,16 +251,10 @@ export default function App() {
     return () => window.removeEventListener('storage', handleStorage);
   }, []);
 
-  useEffect(() => {
-    try {
-      if (user) {
-        localStorage.setItem('pos_user', JSON.stringify(user));
-      } else {
-        localStorage.removeItem('pos_user');
-      }
-    } catch {
-      // ignore storage errors
-    }
+  // Customer profiles are persisted strictly per-account inside utils/customerAccounts.ts
+  const handleCustomerLogout = useCallback(async () => {
+    await signOutCustomerSession(user);
+    setUser(null);
   }, [user]);
 
   useEffect(() => {
@@ -651,6 +656,10 @@ export default function App() {
         discount={appliedDiscount}
         deliveryFee={deliveryFee}
         user={user}
+        onOpenAuth={() => {
+          setIsCheckoutOpen(false);
+          setIsAuthOpen(true);
+        }}
         onOrderPlaced={handleOrderPlaced}
       />
 
@@ -659,13 +668,15 @@ export default function App() {
         isOpen={isAuthOpen}
         onClose={() => setIsAuthOpen(false)}
         user={user}
+        firebaseUser={firebaseAuthUser}
         onLogin={(profile) => {
           setUser(profile);
           setIsAuthOpen(false);
         }}
-        onLogout={() => {
-          setUser(null);
+        onUpdateProfile={(updatedProfile) => {
+          setUser(updatedProfile);
         }}
+        onLogout={handleCustomerLogout}
         orders={orders}
       />
 

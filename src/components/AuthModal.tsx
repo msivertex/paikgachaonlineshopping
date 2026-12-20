@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import type { User as FirebaseAuthUser } from 'firebase/auth';
 import {
   X,
   User,
@@ -9,7 +10,6 @@ import {
   CheckCircle2,
   Package,
   LogOut,
-  Sparkles,
   Eye,
   EyeOff,
   Home,
@@ -18,6 +18,9 @@ import {
   Clock,
   ArrowLeft,
   Loader2,
+  Pencil,
+  Save,
+  ShieldCheck,
 } from 'lucide-react';
 import { UserProfile, OrderDetails } from '../types';
 import { PAIKGACHA_UNIONS } from '../data/products';
@@ -28,6 +31,14 @@ import {
   sha256Hex,
   verifyForgotPasswordOtp,
 } from '../utils/emailjsService';
+import {
+  buildLocalAccountKey,
+  CUSTOMER_DISTRICTS,
+  filterOrdersForCustomer,
+  readIsolatedProfile,
+  saveCustomerProfile,
+  signInCustomerWithGoogle,
+} from '../utils/customerAccounts';
 
 const PASSWORD_HASH_STORAGE_KEY = 'pos_customer_pwd_hashes';
 
@@ -54,8 +65,10 @@ interface AuthModalProps {
   isOpen: boolean;
   onClose: () => void;
   user: UserProfile | null;
+  firebaseUser?: FirebaseAuthUser | null;
   onLogin: (profile: UserProfile) => void;
-  onLogout: () => void;
+  onUpdateProfile: (profile: UserProfile) => void;
+  onLogout: () => Promise<void> | void;
   orders: OrderDetails[];
 }
 
@@ -63,22 +76,39 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   isOpen,
   onClose,
   user,
+  firebaseUser,
   onLogin,
+  onUpdateProfile,
   onLogout,
   orders,
 }) => {
   const [activeTab, setActiveTab] = useState<'login' | 'signup' | 'forgot'>('login');
-  
-  // Form fields
+
+  // Login / Signup fields
   const [name, setName] = useState('');
   const [phoneOrEmail, setPhoneOrEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [districtThana, setDistrictThana] = useState<string>(CUSTOMER_DISTRICTS[0]);
   const [unionArea, setUnionArea] = useState(PAIKGACHA_UNIONS[0]);
   const [address, setAddress] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
   const [selectedOrderToPrint, setSelectedOrderToPrint] = useState<OrderDetails | null>(null);
+  const [isGoogleSigningIn, setIsGoogleSigningIn] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [avatarLoadError, setAvatarLoadError] = useState(false);
+
+  // Per-account Profile & Address Editing state (when logged in)
+  const [isEditingProfile, setIsEditingProfile] = useState(false);
+  const [editName, setEditName] = useState('');
+  const [editPhone, setEditPhone] = useState('');
+  const [editDistrict, setEditDistrict] = useState<string>(CUSTOMER_DISTRICTS[0]);
+  const [editUnion, setEditUnion] = useState(PAIKGACHA_UNIONS[0]);
+  const [editAddress, setEditAddress] = useState('');
+  const [isSavingProfile, setIsSavingProfile] = useState(false);
+  const [profileFeedback, setProfileFeedback] = useState<string | null>(null);
+  const [profileError, setProfileError] = useState<string | null>(null);
 
   // Forgot Password OTP (5-minute validity) states
   const [resetEmail, setResetEmail] = useState('');
@@ -92,7 +122,30 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [isSendingOtp, setIsSendingOtp] = useState(false);
   const [isVerifyingOtp, setIsVerifyingOtp] = useState(false);
 
-  React.useEffect(() => {
+  // Sync editable profile form strictly to the currently active account
+  useEffect(() => {
+    setAvatarLoadError(false);
+    setProfileFeedback(null);
+    setProfileError(null);
+    if (user) {
+      setEditName(user.name || '');
+      setEditPhone(user.phone || '');
+      setEditDistrict(user.districtThana || CUSTOMER_DISTRICTS[0]);
+      setEditUnion(user.unionArea || PAIKGACHA_UNIONS[0]);
+      setEditAddress(user.address || '');
+      // Prompt new Google users to complete address if empty, without forcing it
+      setIsEditingProfile(!user.phone && !user.address);
+    } else {
+      setEditName('');
+      setEditPhone('');
+      setEditDistrict(CUSTOMER_DISTRICTS[0]);
+      setEditUnion(PAIKGACHA_UNIONS[0]);
+      setEditAddress('');
+      setIsEditingProfile(false);
+    }
+  }, [user?.accountKey, user?.uid, user?.email, user?.photoUrl]);
+
+  useEffect(() => {
     if (!otpExpiresAt || otpStep !== 'verify') {
       setRemainingSeconds(0);
       return;
@@ -110,10 +163,93 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   if (!isOpen) return null;
 
+  const accountOrders = filterOrdersForCustomer(orders, user);
+
   const formatCountdown = (totalSeconds: number) => {
     const mins = Math.floor(totalSeconds / 60);
     const secs = totalSeconds % 60;
     return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  };
+
+  const handleGoogleSignIn = async () => {
+    setErrorMsg('');
+    setSuccessMsg('');
+    setIsGoogleSigningIn(true);
+    try {
+      const googleProfile = await signInCustomerWithGoogle();
+      onLogin(googleProfile);
+    } catch (err) {
+      const code =
+        err && typeof err === 'object' && 'code' in err ? String((err as { code?: unknown }).code) : '';
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        setErrorMsg('Google sign-in popup was closed before completing.');
+      } else if (code === 'auth/popup-blocked') {
+        setErrorMsg('Popup was blocked by your browser. Please allow popups and try again.');
+      } else {
+        setErrorMsg(
+          err instanceof Error
+            ? `Google sign-in failed: ${err.message}`
+            : 'Could not sign in with Google. Please try again.'
+        );
+      }
+    } finally {
+      setIsGoogleSigningIn(false);
+    }
+  };
+
+  const handleSaveProfileAndAddress = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user) return;
+    setProfileFeedback(null);
+    setProfileError(null);
+
+    if (!editName.trim()) {
+      setProfileError('Please enter your full name.');
+      return;
+    }
+
+    setIsSavingProfile(true);
+    try {
+      const { profile: saved, syncedToCloud } = await saveCustomerProfile(
+        {
+          ...user,
+          name: editName.trim(),
+          phone: editPhone.trim(),
+          districtThana: editDistrict,
+          unionArea: editUnion,
+          address: editAddress.trim(),
+        },
+        firebaseUser
+      );
+      onUpdateProfile(saved);
+      setIsEditingProfile(false);
+      setProfileFeedback(
+        syncedToCloud
+          ? 'Profile & delivery address saved to your private account.'
+          : 'Profile & delivery address saved for your account on this device.'
+      );
+    } catch (err) {
+      setProfileError(
+        err instanceof Error
+          ? `Could not save profile: ${err.message}`
+          : 'Failed to save your profile and delivery address.'
+      );
+    } finally {
+      setIsSavingProfile(false);
+    }
+  };
+
+  const handleLogoutClick = async () => {
+    setIsLoggingOut(true);
+    try {
+      await onLogout();
+      setErrorMsg('');
+      setSuccessMsg('');
+      setProfileFeedback(null);
+      setProfileError(null);
+    } finally {
+      setIsLoggingOut(false);
+    }
   };
 
   const handleRequestResetOtp = async (e: React.FormEvent) => {
@@ -207,27 +343,34 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         return;
       }
 
-      const accountKey = phoneOrEmail.trim().toLowerCase();
+      const normalizedIdentifier = phoneOrEmail.trim().toLowerCase();
       const storedHashes = readStoredPasswordHashes();
-      if (storedHashes[accountKey]) {
-        const enteredHash = await sha256Hex(`${accountKey}:${password}`);
-        if (enteredHash !== storedHashes[accountKey]) {
+      if (storedHashes[normalizedIdentifier]) {
+        const enteredHash = await sha256Hex(`${normalizedIdentifier}:${password}`);
+        if (enteredHash !== storedHashes[normalizedIdentifier]) {
           setErrorMsg('Incorrect password for this account. Use Forgot Password to reset.');
           return;
         }
       }
 
+      const accountKey = buildLocalAccountKey(normalizedIdentifier);
+      const existingSaved = readIsolatedProfile(accountKey);
       const isEmail = phoneOrEmail.includes('@');
-      const profile: UserProfile = {
-        name: name.trim() || (isEmail ? phoneOrEmail.split('@')[0] : `Customer (${phoneOrEmail.slice(-4)})`),
-        phone: isEmail ? '+880 1614-261129' : phoneOrEmail.trim(),
-        email: isEmail ? phoneOrEmail.trim() : `${phoneOrEmail.replace(/[^0-9]/g, '') || 'user'}@paikgachashopping.com`,
-        unionArea: unionArea || PAIKGACHA_UNIONS[0],
-        address: address.trim() || 'Paikgacha Sadar, Khulna',
+
+      const profileToSave: UserProfile = existingSaved || {
+        accountKey,
+        authProvider: 'local',
+        name: isEmail ? phoneOrEmail.split('@')[0] : `Customer (${phoneOrEmail.slice(-4)})`,
+        phone: isEmail ? '' : phoneOrEmail.trim(),
+        email: isEmail ? phoneOrEmail.trim() : '',
+        districtThana: CUSTOMER_DISTRICTS[0],
+        unionArea: PAIKGACHA_UNIONS[0],
+        address: '',
       };
-      onLogin(profile);
+
+      const { profile: saved } = await saveCustomerProfile(profileToSave, null);
+      onLogin(saved);
     } else if (activeTab === 'signup') {
-      // Registration
       if (!name.trim()) {
         setErrorMsg('Please enter your full name.');
         return;
@@ -240,55 +383,75 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         setErrorMsg('Please enter your delivery address in Paikgacha / Khulna.');
         return;
       }
-      if (!password.trim()) {
-        setErrorMsg('Please choose a password.');
+      if (!password.trim() || password.trim().length < 6) {
+        setErrorMsg('Please choose a password (at least 6 characters).');
         return;
       }
 
-      const accountKey = phoneOrEmail.trim().toLowerCase();
-      const pwdHash = await sha256Hex(`${accountKey}:${password}`);
-      saveStoredPasswordHash(accountKey, pwdHash);
+      const normalizedIdentifier = phoneOrEmail.trim().toLowerCase();
+      const pwdHash = await sha256Hex(`${normalizedIdentifier}:${password}`);
+      saveStoredPasswordHash(normalizedIdentifier, pwdHash);
 
       const isEmail = phoneOrEmail.includes('@');
-      const newProfile: UserProfile = {
-        name: name.trim(),
-        phone: isEmail ? '+880 1614-261129' : phoneOrEmail.trim(),
-        email: isEmail ? phoneOrEmail.trim() : `${phoneOrEmail.replace(/[^0-9]/g, '') || 'user'}@paikgachashopping.com`,
-        unionArea,
-        address: address.trim(),
-      };
-      onLogin(newProfile);
+      const accountKey = buildLocalAccountKey(normalizedIdentifier);
+      const { profile: saved } = await saveCustomerProfile(
+        {
+          accountKey,
+          authProvider: 'local',
+          name: name.trim(),
+          phone: isEmail ? '' : phoneOrEmail.trim(),
+          email: isEmail ? phoneOrEmail.trim() : '',
+          districtThana,
+          unionArea,
+          address: address.trim(),
+        },
+        null
+      );
+      onLogin(saved);
     }
   };
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 border border-slate-100">
-        
+      <div
+        id="customer-auth-modal"
+        className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 border border-slate-100"
+      >
         {/* Header */}
         <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-emerald-50 via-teal-50 to-slate-50">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-bold shadow-xs">
-              <User className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="font-extrabold text-slate-900 text-base">
+          <div className="flex items-center gap-2.5 min-w-0">
+            {user?.photoUrl && !avatarLoadError ? (
+              <img
+                id="customer-modal-google-photo"
+                src={user.photoUrl}
+                alt={user.name}
+                referrerPolicy="no-referrer"
+                onError={() => setAvatarLoadError(true)}
+                className="w-10 h-10 rounded-full object-cover border-2 border-emerald-500 shadow-xs flex-shrink-0"
+              />
+            ) : (
+              <div className="w-9 h-9 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-bold shadow-xs flex-shrink-0">
+                {user ? user.name.charAt(0).toUpperCase() : <User className="w-5 h-5" />}
+              </div>
+            )}
+            <div className="min-w-0">
+              <h2 className="font-extrabold text-slate-900 text-base truncate">
                 {user
-                  ? 'Customer Dashboard'
+                  ? 'Customer Account'
                   : activeTab === 'forgot'
                   ? 'Reset Password (OTP)'
                   : activeTab === 'login'
                   ? 'Customer Login'
                   : 'Register New Account'}
               </h2>
-              <p className="text-[11px] text-slate-500 font-medium">
-                {user ? `Welcome back, ${user.name}` : 'Paikgacha Online Shopping'}
+              <p className="text-[11px] text-slate-500 font-medium truncate">
+                {user ? `Signed in as ${user.name}` : 'Paikgacha Online Shopping'}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-white hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors border border-slate-200"
+            className="w-8 h-8 rounded-full bg-white hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors border border-slate-200 cursor-pointer flex-shrink-0"
             aria-label="Close"
           >
             <X className="w-4 h-4" />
@@ -297,63 +460,273 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
         {/* User Logged In View */}
         {user ? (
-          <div className="p-5 sm:p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+          <div className="p-5 sm:p-6 space-y-4 max-h-[82vh] overflow-y-auto">
             {/* Profile Info Card */}
-            <div className="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200/80 space-y-2">
-              <div className="flex items-start justify-between">
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">
-                    Verified Customer
-                  </span>
-                  <h3 className="font-extrabold text-emerald-950 text-base mt-1">{user.name}</h3>
+            <div className="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200/80 space-y-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  {user.photoUrl && !avatarLoadError ? (
+                    <img
+                      src={user.photoUrl}
+                      alt={user.name}
+                      referrerPolicy="no-referrer"
+                      onError={() => setAvatarLoadError(true)}
+                      className="w-12 h-12 rounded-full object-cover border-2 border-white shadow-sm flex-shrink-0"
+                    />
+                  ) : (
+                    <div className="w-12 h-12 rounded-full bg-emerald-700 text-white font-extrabold text-lg flex items-center justify-center border-2 border-white shadow-sm flex-shrink-0">
+                      {user.name.charAt(0).toUpperCase()}
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full inline-block">
+                      {user.authProvider === 'google' ? 'Google Account' : 'Customer Account'}
+                    </span>
+                    <h3 className="font-extrabold text-emerald-950 text-base mt-0.5 truncate">
+                      {user.name}
+                    </h3>
+                    {user.email && (
+                      <p className="text-[11px] text-slate-600 truncate">{user.email}</p>
+                    )}
+                  </div>
                 </div>
+
                 <button
-                  onClick={onLogout}
-                  className="px-3 py-1.5 rounded-xl bg-white text-rose-600 border border-rose-200 hover:bg-rose-50 text-xs font-bold flex items-center gap-1 transition-colors shadow-2xs"
+                  id="customer-logout-btn"
+                  type="button"
+                  disabled={isLoggingOut}
+                  onClick={() => void handleLogoutClick()}
+                  className="px-3 py-1.5 rounded-xl bg-white text-rose-600 border border-rose-200 hover:bg-rose-50 text-xs font-bold flex items-center gap-1 transition-colors shadow-2xs cursor-pointer flex-shrink-0 disabled:opacity-50"
                 >
                   <LogOut className="w-3.5 h-3.5" />
-                  <span>Logout</span>
+                  <span>{isLoggingOut ? '...' : 'Logout'}</span>
                 </button>
               </div>
 
-              <div className="pt-2 border-t border-emerald-200/60 text-xs text-slate-700 space-y-1">
-                <div className="flex items-center gap-2">
-                  <Phone className="w-3.5 h-3.5 text-emerald-700" />
-                  <span>{user.phone}</span>
+              {profileFeedback && (
+                <div className="p-2.5 rounded-xl bg-white border border-emerald-200 text-emerald-800 text-[11px] font-semibold flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
+                  <span>{profileFeedback}</span>
                 </div>
-                {user.email && (
-                  <div className="flex items-center gap-2">
-                    <Mail className="w-3.5 h-3.5 text-emerald-700" />
-                    <span>{user.email}</span>
+              )}
+
+              {profileError && (
+                <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-semibold">
+                  {profileError}
+                </div>
+              )}
+
+              {/* Saved Profile & Address View / Edit Form */}
+              {isEditingProfile ? (
+                <form
+                  id="customer-profile-edit-form"
+                  onSubmit={(e) => void handleSaveProfileAndAddress(e)}
+                  className="pt-3 border-t border-emerald-200/70 space-y-2.5"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-900">
+                      Edit Saved Profile &amp; Delivery Address
+                    </span>
+                    {(user.phone || user.address) && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsEditingProfile(false);
+                          setEditName(user.name || '');
+                          setEditPhone(user.phone || '');
+                          setEditDistrict(user.districtThana || CUSTOMER_DISTRICTS[0]);
+                          setEditUnion(user.unionArea || PAIKGACHA_UNIONS[0]);
+                          setEditAddress(user.address || '');
+                        }}
+                        className="text-[11px] font-bold text-slate-500 hover:text-slate-700 cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                    )}
                   </div>
-                )}
-                <div className="flex items-start gap-2">
-                  <MapPin className="w-3.5 h-3.5 text-emerald-700 mt-0.5 flex-shrink-0" />
-                  <span>{user.unionArea}, {user.address}</span>
+
+                  <div>
+                    <label
+                      htmlFor="profile-edit-name"
+                      className="block text-[11px] font-bold text-slate-700 mb-1"
+                    >
+                      Full Name (আপনার নাম) <span className="text-rose-500">*</span>
+                    </label>
+                    <input
+                      id="profile-edit-name"
+                      type="text"
+                      required
+                      maxLength={120}
+                      value={editName}
+                      onChange={(e) => setEditName(e.target.value)}
+                      className="w-full px-3 py-2 bg-white border border-emerald-200 rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:border-emerald-600"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="profile-edit-phone"
+                      className="block text-[11px] font-bold text-slate-700 mb-1"
+                    >
+                      Mobile Number (মোবাইল নম্বর)
+                    </label>
+                    <input
+                      id="profile-edit-phone"
+                      type="tel"
+                      maxLength={40}
+                      value={editPhone}
+                      onChange={(e) => setEditPhone(e.target.value)}
+                      placeholder="e.g. 017XX-XXXXXX"
+                      className="w-full px-3 py-2 bg-white border border-emerald-200 rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:border-emerald-600"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div>
+                      <label
+                        htmlFor="profile-edit-district"
+                        className="block text-[11px] font-bold text-slate-700 mb-1"
+                      >
+                        District &amp; Thana (জেলা / থানা)
+                      </label>
+                      <select
+                        id="profile-edit-district"
+                        value={editDistrict}
+                        onChange={(e) => setEditDistrict(e.target.value)}
+                        className="w-full px-2.5 py-2 bg-white border border-emerald-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:border-emerald-600 cursor-pointer"
+                      >
+                        {CUSTOMER_DISTRICTS.map((dist) => (
+                          <option key={dist} value={dist}>
+                            {dist}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="profile-edit-union"
+                        className="block text-[11px] font-bold text-slate-700 mb-1"
+                      >
+                        Union / Area (ইউনিয়ন / এলাকা)
+                      </label>
+                      <select
+                        id="profile-edit-union"
+                        value={editUnion}
+                        onChange={(e) => setEditUnion(e.target.value)}
+                        className="w-full px-2.5 py-2 bg-white border border-emerald-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:border-emerald-600 cursor-pointer"
+                      >
+                        {PAIKGACHA_UNIONS.map((u) => (
+                          <option key={u} value={u}>
+                            {u}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="profile-edit-address"
+                      className="block text-[11px] font-bold text-slate-700 mb-1"
+                    >
+                      Delivery Address (গ্রাম / রোড / বাড়ি / ল্যান্ডমার্ক)
+                    </label>
+                    <textarea
+                      id="profile-edit-address"
+                      rows={2}
+                      maxLength={500}
+                      value={editAddress}
+                      onChange={(e) => setEditAddress(e.target.value)}
+                      placeholder="House, road, village or landmark for faster checkout..."
+                      className="w-full px-3 py-2 bg-white border border-emerald-200 rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:border-emerald-600"
+                    />
+                  </div>
+
+                  <button
+                    id="customer-save-profile-btn"
+                    type="submit"
+                    disabled={isSavingProfile}
+                    className="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors disabled:opacity-60 cursor-pointer"
+                  >
+                    {isSavingProfile ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <span>Saving to Your Account...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Save className="w-3.5 h-3.5" />
+                        <span>Save Profile &amp; Address</span>
+                      </>
+                    )}
+                  </button>
+                </form>
+              ) : (
+                <div className="pt-2.5 border-t border-emerald-200/60 text-xs text-slate-700 space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800">
+                      Private Saved Delivery Profile
+                    </span>
+                    <button
+                      id="customer-edit-profile-btn"
+                      type="button"
+                      onClick={() => {
+                        setProfileFeedback(null);
+                        setProfileError(null);
+                        setIsEditingProfile(true);
+                      }}
+                      className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 hover:text-emerald-950 bg-white border border-emerald-200 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
+                    >
+                      <Pencil className="w-3 h-3" />
+                      <span>Edit Profile / Address</span>
+                    </button>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <Phone className="w-3.5 h-3.5 text-emerald-700 flex-shrink-0" />
+                    <span>{user.phone || 'No mobile number saved yet'}</span>
+                  </div>
+                  {user.email && (
+                    <div className="flex items-center gap-2">
+                      <Mail className="w-3.5 h-3.5 text-emerald-700 flex-shrink-0" />
+                      <span className="truncate">{user.email}</span>
+                    </div>
+                  )}
+                  <div className="flex items-start gap-2">
+                    <MapPin className="w-3.5 h-3.5 text-emerald-700 mt-0.5 flex-shrink-0" />
+                    <span>
+                      {user.address
+                        ? `${user.address}, ${user.unionArea}${
+                            user.districtThana ? `, ${user.districtThana}` : ''
+                          }`
+                        : 'No delivery address saved yet — click Edit to save for faster checkout.'}
+                    </span>
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
 
-            {/* Order History */}
+            {/* Per-Account Order History */}
             <div>
               <div className="flex items-center justify-between mb-2.5">
                 <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
                   <Package className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>Recent Orders ({orders.length})</span>
+                  <span>Your Orders ({accountOrders.length})</span>
                 </h4>
-                {orders.length > 0 && (
-                  <span className="text-[11px] font-semibold text-emerald-700">All Saved</span>
+                {accountOrders.length > 0 && (
+                  <span className="text-[11px] font-semibold text-emerald-700">Account Only</span>
                 )}
               </div>
 
-              {orders.length === 0 ? (
-                <div className="text-center py-6 px-4 bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-xs text-slate-500">
+              {accountOrders.length === 0 ? (
+                <div className="text-center py-5 px-4 bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-xs text-slate-500">
                   <Package className="w-6 h-6 text-slate-300 mx-auto mb-1" />
-                  <span>No orders placed in this browser session yet.</span>
+                  <span>No orders placed under this account yet.</span>
                 </div>
               ) : (
-                <div className="space-y-2.5 max-h-60 overflow-y-auto pr-1">
-                  {orders.map((o) => (
+                <div className="space-y-2.5 max-h-52 overflow-y-auto pr-1">
+                  {accountOrders.map((o) => (
                     <div
                       key={o.orderId}
                       className="p-3 bg-slate-50 hover:bg-slate-100/80 rounded-2xl border border-slate-200 text-xs space-y-1.5 transition-colors"
@@ -390,7 +763,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
             <button
               onClick={onClose}
-              className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl text-xs font-bold transition-all shadow-md active:scale-98"
+              className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl text-xs font-bold transition-all shadow-md active:scale-98 cursor-pointer"
             >
               Continue Shopping in Paikgacha
             </button>
@@ -399,38 +772,88 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           /* Login / Signup / Forgot Password OTP Forms */
           <div className="p-5 sm:p-6 space-y-4 max-h-[82vh] overflow-y-auto">
             {activeTab !== 'forgot' ? (
-              <div className="grid grid-cols-2 p-1 bg-slate-100 rounded-2xl">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveTab('login');
-                    setErrorMsg('');
-                    setSuccessMsg('');
-                  }}
-                  className={`py-2 text-xs font-bold rounded-xl transition-all cursor-pointer ${
-                    activeTab === 'login'
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-500 hover:text-slate-800'
-                  }`}
-                >
-                  Login (লগইন)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveTab('signup');
-                    setErrorMsg('');
-                    setSuccessMsg('');
-                  }}
-                  className={`py-2 text-xs font-bold rounded-xl transition-all cursor-pointer ${
-                    activeTab === 'signup'
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-500 hover:text-slate-800'
-                  }`}
-                >
-                  Register (নিবন্ধন)
-                </button>
-              </div>
+              <>
+                {/* Customer Google Sign-In CTA */}
+                <div className="space-y-2.5">
+                  <button
+                    id="customer-google-signin-btn"
+                    type="button"
+                    disabled={isGoogleSigningIn}
+                    onClick={() => void handleGoogleSignIn()}
+                    className="w-full py-2.5 px-4 rounded-2xl bg-white hover:bg-slate-50 text-slate-800 font-bold text-xs border border-slate-300 shadow-2xs transition-all flex items-center justify-center gap-2.5 disabled:opacity-60 cursor-pointer"
+                  >
+                    {isGoogleSigningIn ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin text-emerald-600" />
+                        <span>Signing in with Google...</span>
+                      </>
+                    ) : (
+                      <>
+                        <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
+                          <path
+                            fill="#4285F4"
+                            d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.65z"
+                          />
+                          <path
+                            fill="#34A853"
+                            d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.44 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.28v3.1A12 12 0 0 0 12 24z"
+                          />
+                          <path
+                            fill="#FBBC05"
+                            d="M5.28 14.29A7.19 7.19 0 0 1 4.9 12c0-.79.14-1.56.38-2.29v-3.1H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.39l4-3.1z"
+                          />
+                          <path
+                            fill="#EA4335"
+                            d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.61l4 3.1c.95-2.84 3.6-4.95 6.72-4.95z"
+                          />
+                        </svg>
+                        <span>Continue with Google (গুগল দিয়ে লগইন)</span>
+                      </>
+                    )}
+                  </button>
+
+                  <div className="relative flex items-center justify-center">
+                    <div className="border-t border-slate-200 w-full" />
+                    <span className="bg-white px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap">
+                      or use email / mobile
+                    </span>
+                    <div className="border-t border-slate-200 w-full" />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 p-1 bg-slate-100 rounded-2xl">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab('login');
+                      setErrorMsg('');
+                      setSuccessMsg('');
+                    }}
+                    className={`py-2 text-xs font-bold rounded-xl transition-all cursor-pointer ${
+                      activeTab === 'login'
+                        ? 'bg-white text-slate-900 shadow-xs'
+                        : 'text-slate-500 hover:text-slate-800'
+                    }`}
+                  >
+                    Login (লগইন)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab('signup');
+                      setErrorMsg('');
+                      setSuccessMsg('');
+                    }}
+                    className={`py-2 text-xs font-bold rounded-xl transition-all cursor-pointer ${
+                      activeTab === 'signup'
+                        ? 'bg-white text-slate-900 shadow-xs'
+                        : 'text-slate-500 hover:text-slate-800'
+                    }`}
+                  >
+                    Register (নিবন্ধন)
+                  </button>
+                </div>
+              </>
             ) : (
               <button
                 type="button"
@@ -561,7 +984,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       maxLength={6}
                       required
                       value={resetOtpCode}
-                      onChange={(e) => setResetOtpCode(e.target.value.replace(/[^0-9]/g, '').slice(0, 6))}
+                      onChange={(e) =>
+                        setResetOtpCode(e.target.value.replace(/[^0-9]/g, '').slice(0, 6))
+                      }
                       placeholder="123456"
                       className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono font-bold tracking-[0.35em] text-center focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
                     />
@@ -661,7 +1086,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 {/* Single Unified Mobile Number or Email Address Field */}
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Mobile Number or Email Address (মোবাইল নম্বর অথবা ইমেইল) <span className="text-rose-500">*</span>
+                    Mobile Number or Email Address (মোবাইল নম্বর অথবা ইমেইল){' '}
+                    <span className="text-rose-500">*</span>
                   </label>
                   <div className="relative">
                     <Phone className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-3" />
@@ -675,12 +1101,29 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   </div>
                 </div>
 
-                {/* Registration: Delivery Address in Paikgacha / Khulna */}
+                {/* Registration: Delivery Address in Paikgacha / Regional Khulna */}
                 {activeTab === 'signup' && (
                   <>
                     <div>
                       <label className="block text-xs font-bold text-slate-700 mb-1">
-                        Union / Area in Paikgacha (ইউনিয়ন / এলাকা)
+                        District &amp; Thana (জেলা / থানা)
+                      </label>
+                      <select
+                        value={districtThana}
+                        onChange={(e) => setDistrictThana(e.target.value)}
+                        className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 cursor-pointer"
+                      >
+                        {CUSTOMER_DISTRICTS.map((dist) => (
+                          <option key={dist} value={dist}>
+                            {dist}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                        Union / Area (ইউনিয়ন / এলাকা)
                       </label>
                       <div className="relative">
                         <MapPin className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-3" />
@@ -700,7 +1143,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
                     <div>
                       <label className="block text-xs font-bold text-slate-700 mb-1">
-                        Delivery Address (গ্রাম / রোড / বাড়ি / ল্যান্ডমার্ক) <span className="text-rose-500">*</span>
+                        Delivery Address (গ্রাম / রোড / বাড়ি / ল্যান্ডমার্ক){' '}
+                        <span className="text-rose-500">*</span>
                       </label>
                       <div className="relative">
                         <Home className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-3" />
@@ -755,7 +1199,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       onClick={() => setShowPassword(!showPassword)}
                       className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 cursor-pointer"
                     >
-                      {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                      {showPassword ? (
+                        <EyeOff className="w-3.5 h-3.5" />
+                      ) : (
+                        <Eye className="w-3.5 h-3.5" />
+                      )}
                     </button>
                   </div>
                 </div>
@@ -769,6 +1217,22 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 </button>
               </form>
             )}
+
+            {/* Guest Checkout Availability Reassurance */}
+            <div className="pt-2 border-t border-slate-100 text-center space-y-1">
+              <p className="text-[11px] text-slate-500 flex items-center justify-center gap-1">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                <span>Your profile &amp; saved address stay strictly private to your account.</span>
+              </p>
+              <button
+                id="continue-as-guest-btn"
+                type="button"
+                onClick={onClose}
+                className="text-[11px] font-bold text-slate-600 hover:text-emerald-700 underline underline-offset-2 cursor-pointer"
+              >
+                Continue as Guest (No account required to checkout)
+              </button>
+            </div>
           </div>
         )}
       </div>

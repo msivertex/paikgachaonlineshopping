@@ -37,6 +37,7 @@ interface CheckoutModalProps {
   discount: number;
   deliveryFee: number;
   user?: UserProfile | null;
+  onOpenAuth?: () => void;
   onOrderPlaced: (order: OrderDetails) => void;
 }
 
@@ -47,12 +48,13 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   discount,
   deliveryFee,
   user,
+  onOpenAuth,
   onOrderPlaced,
 }) => {
   const [customerName, setCustomerName] = useState(user?.name || '');
   const [phone, setPhone] = useState(user?.phone || '');
   const [email, setEmail] = useState(user?.email || '');
-  const [districtThana, setDistrictThana] = useState('Paikgacha, Khulna');
+  const [districtThana, setDistrictThana] = useState(user?.districtThana || 'Paikgacha, Khulna');
   const [unionArea, setUnionArea] = useState(user?.unionArea || PAIKGACHA_UNIONS[0]);
   const [address, setAddress] = useState(user?.address || '');
   const [courierService, setCourierService] = useState('POS Express Home Delivery (পাইকগাছা নিজস্ব রাইডার)');
@@ -69,16 +71,35 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const [completedOrder, setCompletedOrder] = useState<OrderDetails | null>(null);
   const [isInvoiceOpen, setIsInvoiceOpen] = useState(false);
 
-  // Sync with user prop if user logs in
+  // Strictly isolate checkout form fields to the active customer account (or reset cleanly for Guest Checkout)
   useEffect(() => {
     if (user) {
-      if (!customerName) setCustomerName(user.name);
-      if (!phone) setPhone(user.phone);
-      if (!email) setEmail(user.email);
-      if (!address) setAddress(user.address);
-      if (user.unionArea) setUnionArea(user.unionArea);
+      setCustomerName(user.name || '');
+      setPhone(user.phone || '');
+      setEmail(user.email || '');
+      setAddress(user.address || '');
+      setUnionArea(user.unionArea || PAIKGACHA_UNIONS[0]);
+      if (user.districtThana) {
+        setDistrictThana(user.districtThana);
+      }
+    } else {
+      setCustomerName('');
+      setPhone('');
+      setEmail('');
+      setAddress('');
+      setUnionArea(PAIKGACHA_UNIONS[0]);
+      setDistrictThana('Paikgacha, Khulna');
     }
-  }, [user]);
+  }, [
+    user?.accountKey,
+    user?.uid,
+    user?.name,
+    user?.phone,
+    user?.email,
+    user?.address,
+    user?.unionArea,
+    user?.districtThana,
+  ]);
 
   // Keep district selection aligned with deliveryFee chosen in CartDrawer when modal opens
   useEffect(() => {
@@ -140,6 +161,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         minute: '2-digit',
       }),
       createdAtIso: new Date().toISOString(),
+      customerAccountKey: user?.accountKey,
+      customerUid: user?.uid,
     };
 
     setTimeout(() => {
@@ -418,6 +441,33 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               </div>
 
               <form onSubmit={handleSubmitOrder} className="p-5 sm:p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+                {/* Guest Checkout vs Saved Account Indicator */}
+                {user ? (
+                  <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs flex items-center justify-between gap-2">
+                    <span className="text-emerald-900 font-semibold truncate">
+                      Checking out as <strong>{user.name}</strong> (using your private saved details)
+                    </span>
+                  </div>
+                ) : (
+                  <div
+                    id="guest-checkout-banner"
+                    className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs flex flex-wrap items-center justify-between gap-2"
+                  >
+                    <span className="text-slate-700 font-semibold">
+                      Guest Checkout — No login required to order
+                    </span>
+                    {onOpenAuth && (
+                      <button
+                        type="button"
+                        onClick={onOpenAuth}
+                        className="text-emerald-700 hover:text-emerald-900 font-bold underline underline-offset-2 cursor-pointer"
+                      >
+                        Sign in for saved address
+                      </button>
+                    )}
+                  </div>
+                )}
+
                 {formError && (
                   <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
                     {formError}

@@ -57,7 +57,12 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const [avatarError, setAvatarError] = useState(false);
   const searchContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setAvatarError(false);
+  }, [user?.photoUrl]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -237,10 +242,21 @@ export const Header: React.FC<HeaderProps> = ({
               onClick={onOpenAuth}
               className="flex items-center gap-2 px-3 py-2 rounded-full border border-slate-200 hover:border-emerald-300 bg-white text-slate-700 hover:text-emerald-800 hover:bg-emerald-50/50 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap"
             >
-              <div className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
-                {user ? user.name.charAt(0).toUpperCase() : <User className="w-3.5 h-3.5" />}
-              </div>
-              <span className="hidden sm:inline">
+              {user?.photoUrl && !avatarError ? (
+                <img
+                  id="header-user-avatar-img"
+                  src={user.photoUrl}
+                  alt={user.name}
+                  referrerPolicy="no-referrer"
+                  onError={() => setAvatarError(true)}
+                  className="w-6 h-6 rounded-full object-cover border border-emerald-200"
+                />
+              ) : (
+                <div className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
+                  {user ? user.name.charAt(0).toUpperCase() : <User className="w-3.5 h-3.5" />}
+                </div>
+              )}
+              <span className="hidden sm:inline max-w-[110px] truncate">
                 {user ? user.name.split(' ')[0] : 'Account'}
               </span>
             </button>

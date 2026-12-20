@@ -280,6 +280,66 @@
         }
       },
       "required": ["email", "displayName", "role", "lastLoginAt"]
+    },
+    "CustomerProfile": {
+      "title": "CustomerProfile",
+      "description": "Per-account isolated customer profile and saved delivery address belonging strictly to the authenticated customer.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "Firebase Auth UID of the owning customer."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "description": "Verified Google email address of the customer."
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Customer display name."
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Optional Google profile photo URL."
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Optional saved customer mobile number."
+        },
+        "districtThana": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Optional saved delivery district or thana."
+        },
+        "unionArea": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Optional saved delivery union or area."
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional saved full delivery address."
+        },
+        "authProvider": {
+          "type": "string",
+          "enum": ["google"],
+          "description": "Authentication provider for this cloud customer profile."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore server timestamp of the last profile update."
+        }
+      },
+      "required": ["uid", "email", "name", "authProvider", "updatedAt"]
     }
   },
   "firestore": {
@@ -306,6 +366,12 @@
         "$ref": "#/entities/AdminAccount"
       },
       "description": "Admin session records restricted strictly to the owning verified admin."
+    },
+    "/customers/{uid}": {
+      "schema": {
+        "$ref": "#/entities/CustomerProfile"
+      },
+      "description": "Customer profile and saved delivery address restricted strictly to the owning verified customer."
     }
   }
 }

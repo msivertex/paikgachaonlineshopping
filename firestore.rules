@@ -235,6 +235,38 @@ service cloud.firestore {
         data.lastLoginAt is timestamp;
     }
 
+    function isValidCustomerProfile(data) {
+      return data.keys().hasOnly([
+          'uid',
+          'email',
+          'name',
+          'photoUrl',
+          'phone',
+          'districtThana',
+          'unionArea',
+          'address',
+          'authProvider',
+          'updatedAt'
+        ]) &&
+        data.keys().hasAll([
+          'uid',
+          'email',
+          'name',
+          'authProvider',
+          'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        isNonEmptyString(data.email, 160) &&
+        isNonEmptyString(data.name, 120) &&
+        isOptionalString(data, 'photoUrl', 1000) &&
+        isOptionalString(data, 'phone', 40) &&
+        isOptionalString(data, 'districtThana', 120) &&
+        isOptionalString(data, 'unionArea', 160) &&
+        isOptionalString(data, 'address', 500) &&
+        data.authProvider == 'google' &&
+        data.updatedAt is timestamp;
+    }
+
     // ===============================================================
     // Collection Rules
     // ===============================================================
@@ -359,6 +391,42 @@ service cloud.firestore {
         request.resource.data.email == resource.data.email &&
         request.resource.data.role == resource.data.role &&
         request.resource.data.lastLoginAt == request.time;
+
+      allow delete: if false;
+    }
+
+    match /customers/{uid} {
+      // Strictly per-account isolation: each verified customer can only read/write their own profile & address
+      allow get: if isVerifiedEmail() &&
+        isValidId(uid) &&
+        request.auth.uid == uid;
+      allow list: if false;
+
+      allow create: if isVerifiedEmail() &&
+        request.auth.uid == uid &&
+        isValidId(uid) &&
+        isValidCustomerProfile(request.resource.data) &&
+        request.resource.data.uid == uid &&
+        request.resource.data.email == request.auth.token.email &&
+        request.resource.data.updatedAt == request.time;
+
+      allow update: if isVerifiedEmail() &&
+        request.auth.uid == uid &&
+        isValidId(uid) &&
+        isValidCustomerProfile(request.resource.data) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'name',
+          'photoUrl',
+          'phone',
+          'districtThana',
+          'unionArea',
+          'address',
+          'updatedAt'
+        ]) &&
+        request.resource.data.uid == resource.data.uid &&
+        request.resource.data.email == resource.data.email &&
+        request.resource.data.authProvider == resource.data.authProvider &&
+        request.resource.data.updatedAt == request.time;
 
       allow delete: if false;
     }

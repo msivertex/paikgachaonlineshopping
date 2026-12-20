@@ -95,12 +95,19 @@ export interface OrderDetails {
   status: OrderStatus;
   createdAt: string;
   createdAtIso?: string;
+  customerAccountKey?: string;
+  customerUid?: string;
 }
 
 export interface UserProfile {
+  accountKey?: string;
+  uid?: string;
+  authProvider?: 'google' | 'local';
+  photoUrl?: string;
   name: string;
   phone: string;
   email: string;
+  districtThana?: string;
   address: string;
   unionArea: string;
 }
