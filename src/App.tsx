@@ -51,6 +51,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { AdminPortal, type AdminSubRoute } from './components/AdminPortal';
 import { AdminProductFormModal } from './components/AdminProductFormModal';
 import { AdminDeleteConfirmModal } from './components/AdminDeleteConfirmModal';
+import { parseProductIdFromUrl } from './utils/productDetailHelpers';
 
 function resolveAdminRoute(): AdminSubRoute | null {
   if (typeof window === 'undefined') return null;
@@ -186,8 +187,14 @@ export default function App() {
     }
   }, [isCurrentUserAdmin, firebaseAuthUser?.uid]);
 
-  // Modals & Drawers state
-  const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
+  // Modals & Drawers state (supports ?product=<id> deep link on initial load)
+  const [pendingDeepLinkProductId, setPendingDeepLinkProductId] = useState<string | null>(() =>
+    parseProductIdFromUrl()
+  );
+  const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(() => {
+    const deepId = parseProductIdFromUrl();
+    return deepId ? PRODUCTS.find((p) => p.id === deepId) || null : null;
+  });
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
@@ -197,14 +204,50 @@ export default function App() {
   const [deliveryFee, setDeliveryFee] = useState(40);
   const [showScrollTop, setShowScrollTop] = useState(false);
 
+  const handleOpenProductDetail = useCallback((prod: Product) => {
+    setQuickViewProduct(prod);
+    setPendingDeepLinkProductId(null);
+    if (typeof window !== 'undefined' && !window.location.hash.toLowerCase().startsWith('#/admin')) {
+      const nextUrl = `/?product=${encodeURIComponent(prod.id)}`;
+      if (`${window.location.pathname}${window.location.search}` !== nextUrl) {
+        window.history.replaceState(null, '', nextUrl);
+      }
+    }
+  }, []);
+
+  const handleCloseProductDetail = useCallback(() => {
+    setQuickViewProduct(null);
+    setPendingDeepLinkProductId(null);
+    if (typeof window !== 'undefined' && window.location.search.includes('product=')) {
+      const nextHash = window.location.hash || '';
+      window.history.replaceState(null, '', `/${nextHash}`);
+    }
+  }, []);
+
   const refreshCatalog = useCallback(async () => {
     const live = await fetchLiveCatalog();
     setCatalogProducts(live.products);
     setCatalogCategories(live.categories);
-    setQuickViewProduct((current) =>
-      current ? live.products.find((p) => p.id === current.id) || null : null
-    );
+    setQuickViewProduct((current) => {
+      if (current) {
+        return live.products.find((p) => p.id === current.id) || null;
+      }
+      const deepId = parseProductIdFromUrl();
+      if (deepId) {
+        return live.products.find((p) => p.id === deepId) || null;
+      }
+      return null;
+    });
   }, []);
+
+  useEffect(() => {
+    if (!pendingDeepLinkProductId) return;
+    const matched = catalogProducts.find((p) => p.id === pendingDeepLinkProductId);
+    if (matched) {
+      setQuickViewProduct(matched);
+      setPendingDeepLinkProductId(null);
+    }
+  }, [pendingDeepLinkProductId, catalogProducts]);
 
   useEffect(() => {
     void refreshCatalog();
@@ -458,6 +501,15 @@ export default function App() {
         setIsAuthOpen(true);
       } else if (hash === '#/wishlist') {
         setIsWishlistOpen(true);
+      }
+      const deepProductId = parseProductIdFromUrl();
+      if (deepProductId) {
+        const matched = catalogProductsRef.current.find((p) => p.id === deepProductId);
+        if (matched) {
+          setQuickViewProduct(matched);
+        } else {
+          setPendingDeepLinkProductId(deepProductId);
+        }
       }
     };
     syncRoute();
@@ -775,7 +827,7 @@ export default function App() {
         onOpenMyOrders={handleOpenMyOrders}
         customerOrderCount={customerOrders.length}
         user={user}
-        onQuickViewProduct={(prod) => setQuickViewProduct(prod)}
+        onQuickViewProduct={handleOpenProductDetail}
         onOpenAboutUs={() => setIsAboutUsOpen(true)}
       />
 
@@ -830,7 +882,7 @@ export default function App() {
               searchQuery={searchQuery}
               onSearchChange={setSearchQuery}
               onAddToCart={handleAddToCart}
-              onQuickView={(prod) => setQuickViewProduct(prod)}
+              onQuickView={handleOpenProductDetail}
               cartItems={cartItems}
               wishlistIds={wishlistIds}
               onToggleWishlist={handleToggleWishlist}
@@ -905,13 +957,16 @@ export default function App() {
         onClose={() => setIsAboutUsOpen(false)}
       />
 
-      {/* Quick View Product Modal */}
+      {/* Quick View Product Modal with Gallery Zoom, Related Products & Share */}
       <ProductDetailModal
         product={quickViewProduct}
-        onClose={() => setQuickViewProduct(null)}
+        allProducts={catalogProducts}
+        onClose={handleCloseProductDetail}
+        onSelectProduct={handleOpenProductDetail}
         onAddToCart={handleAddToCart}
         onBuyNow={handleBuyNow}
         isWishlisted={Boolean(quickViewProduct && wishlistIds.includes(quickViewProduct.id))}
+        wishlistIds={wishlistIds}
         onToggleWishlist={handleToggleWishlist}
       />
 
@@ -927,7 +982,7 @@ export default function App() {
         onClearWishlist={handleClearWishlist}
         onMoveToCart={handleMoveWishlistItemToCart}
         onMoveAllToCart={handleMoveAllWishlistToCart}
-        onQuickViewProduct={(prod) => setQuickViewProduct(prod)}
+        onQuickViewProduct={handleOpenProductDetail}
         onOpenAuth={handleOpenAccountProfile}
         onOpenCart={() => setIsCartOpen(true)}
       />
