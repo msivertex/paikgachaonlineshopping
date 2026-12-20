@@ -406,3 +406,211 @@ export async function checkSupabaseProductsHealth(): Promise<{
     };
   }
 }
+
+export type RealtimeSyncMode = 'connecting' | 'realtime' | 'polling' | 'offline';
+
+export interface ProductRealtimeSubscriptionOptions {
+  getCategories: () => Category[];
+  fallbackProducts: Product[];
+  onUpsert: (product: Product) => void;
+  onDelete: (productId: string) => void;
+  onFullRefetch: () => Promise<void>;
+  onModeChange?: (mode: RealtimeSyncMode) => void;
+  pollIntervalMs?: number;
+}
+
+/**
+ * Subscribes to Supabase Realtime postgres_changes on public.products.
+ * Handles INSERT, UPDATE, and DELETE idempotently on open storefronts without refresh.
+ * Gracefully falls back to periodic polling & tab-focus refetch if Realtime is unavailable.
+ */
+export function subscribeToSupabaseProducts({
+  getCategories,
+  fallbackProducts,
+  onUpsert,
+  onDelete,
+  onFullRefetch,
+  onModeChange,
+  pollIntervalMs = 15000,
+}: ProductRealtimeSubscriptionOptions): () => void {
+  const fallbackProductById = new Map(fallbackProducts.map((p) => [p.id, p]));
+  let isDisposed = false;
+  let currentMode: RealtimeSyncMode = 'connecting';
+  let hadSubscribedOnce = false;
+  let needsReconnectSync = false;
+  let pollTimer: ReturnType<typeof setInterval> | null = null;
+  let connectGraceTimer: ReturnType<typeof setTimeout> | null = null;
+
+  const setMode = (nextMode: RealtimeSyncMode) => {
+    if (isDisposed || currentMode === nextMode) return;
+    currentMode = nextMode;
+    onModeChange?.(nextMode);
+  };
+
+  const stopPolling = () => {
+    if (pollTimer !== null) {
+      clearInterval(pollTimer);
+      pollTimer = null;
+    }
+  };
+
+  const triggerSafeRefetch = () => {
+    if (isDisposed) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      setMode('offline');
+      return;
+    }
+    void onFullRefetch().catch(() => {
+      // Keep current storefront state if transient network fetch fails
+    });
+  };
+
+  const startFallbackPolling = () => {
+    if (isDisposed) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      setMode('offline');
+    } else {
+      setMode('polling');
+    }
+    if (pollTimer !== null) return;
+    pollTimer = setInterval(() => {
+      if (isDisposed) return;
+      if (typeof document !== 'undefined' && document.visibilityState !== 'visible') {
+        return;
+      }
+      triggerSafeRefetch();
+    }, pollIntervalMs);
+  };
+
+  const mapRowWithLatestCategories = (row: SupabaseProductRow): Product => {
+    const categories = getCategories();
+    const categoryNameById = new Map(categories.map((c) => [String(c.id), c.name]));
+    const fallbackImageByCategory = new Map(categories.map((c) => [String(c.id), c.image]));
+    return supabaseRowToProduct(
+      row,
+      categoryNameById,
+      fallbackImageByCategory,
+      fallbackProductById
+    );
+  };
+
+  // Start a startup grace timer: if Realtime does not subscribe promptly (e.g., disabled publication
+  // or blocked WebSocket), seamlessly activate polling fallback while keeping channel open.
+  connectGraceTimer = setTimeout(() => {
+    if (!isDisposed && currentMode === 'connecting') {
+      startFallbackPolling();
+    }
+  }, 8000);
+
+  let channel: ReturnType<typeof supabase.channel> | null = null;
+  try {
+    channel = supabase
+      .channel(`public-products-sync-${Date.now()}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: INTEGRATION_CONFIG.supabase.productsTable,
+        },
+        (payload) => {
+          if (isDisposed) return;
+
+          if (payload.eventType === 'INSERT' || payload.eventType === 'UPDATE') {
+            const rawRow = payload.new as Partial<SupabaseProductRow> | null;
+            if (rawRow && typeof rawRow.id === 'string' && rawRow.id.trim().length > 0) {
+              const mapped = mapRowWithLatestCategories(rawRow as SupabaseProductRow);
+              onUpsert(mapped);
+            } else {
+              triggerSafeRefetch();
+            }
+            return;
+          }
+
+          if (payload.eventType === 'DELETE') {
+            const oldRow = payload.old as Partial<SupabaseProductRow> | null;
+            if (oldRow && typeof oldRow.id === 'string' && oldRow.id.trim().length > 0) {
+              onDelete(oldRow.id);
+            } else {
+              triggerSafeRefetch();
+            }
+          }
+        }
+      )
+      .subscribe((status) => {
+        if (isDisposed) return;
+
+        if (status === 'SUBSCRIBED') {
+          if (connectGraceTimer !== null) {
+            clearTimeout(connectGraceTimer);
+            connectGraceTimer = null;
+          }
+          stopPolling();
+          setMode('realtime');
+
+          // Reconcile state if we recovered after a disconnect or fallback window
+          if (hadSubscribedOnce || needsReconnectSync) {
+            needsReconnectSync = false;
+            triggerSafeRefetch();
+          }
+          hadSubscribedOnce = true;
+          return;
+        }
+
+        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+          needsReconnectSync = true;
+          startFallbackPolling();
+        }
+      });
+  } catch {
+    startFallbackPolling();
+  }
+
+  // Re-sync cleanly when user returns to an open storefront tab or regains connectivity
+  const handleVisibilityChange = () => {
+    if (isDisposed) return;
+    if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+      if (currentMode !== 'realtime') {
+        triggerSafeRefetch();
+      }
+    }
+  };
+
+  const handleOnline = () => {
+    if (isDisposed) return;
+    triggerSafeRefetch();
+  };
+
+  const handleOffline = () => {
+    if (isDisposed) return;
+    setMode('offline');
+  };
+
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+  }
+  if (typeof window !== 'undefined') {
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+  }
+
+  return () => {
+    isDisposed = true;
+    stopPolling();
+    if (connectGraceTimer !== null) {
+      clearTimeout(connectGraceTimer);
+      connectGraceTimer = null;
+    }
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    }
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    }
+    if (channel) {
+      void supabase.removeChannel(channel);
+    }
+  };
+}
+

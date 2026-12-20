@@ -5,6 +5,7 @@ import { auth, isAuthorizedAdminUser } from '../firebase';
 import { Category, OrderDetails, OrderStatus, Product, UserProfile } from '../types';
 import { AdminLoginPage } from './AdminLoginPage';
 import { AdminDashboard } from './AdminDashboard';
+import type { RealtimeSyncMode } from '../utils/supabaseProducts';
 
 export type AdminSubRoute = 'login' | 'dashboard';
 
@@ -14,6 +15,7 @@ interface AdminPortalProps {
   localUser: UserProfile | null;
   catalogProducts: Product[];
   catalogCategories: Category[];
+  realtimeSyncMode: RealtimeSyncMode;
   onRefreshCatalog: () => Promise<void>;
   onProductSaved: (product: Product) => void;
   onProductDeleted: (productId: string) => void;
@@ -29,6 +31,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   localUser,
   catalogProducts,
   catalogCategories,
+  realtimeSyncMode,
   onRefreshCatalog,
   onProductSaved,
   onProductDeleted,
@@ -98,6 +101,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
       localUser={localUser}
       catalogProducts={catalogProducts}
       catalogCategories={catalogCategories}
+      realtimeSyncMode={realtimeSyncMode}
       onRefreshCatalog={onRefreshCatalog}
       onProductSaved={onProductSaved}
       onProductDeleted={onProductDeleted}

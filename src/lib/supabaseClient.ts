@@ -10,5 +10,10 @@ export const supabase = createClient(
       autoRefreshToken: false,
       detectSessionInUrl: false,
     },
+    realtime: {
+      params: {
+        eventsPerSecond: 5,
+      },
+    },
   }
 );

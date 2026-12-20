@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { onAuthStateChanged, type User as FirebaseAuthUser } from 'firebase/auth';
 import { Category, CategoryId, Product, CartItem, OrderDetails, OrderStatus, UserProfile } from './types';
 import { CATEGORIES, PRODUCTS } from './data/products';
@@ -13,6 +13,7 @@ import { AuthModal } from './components/AuthModal';
 import { LocalSeafoodPromise } from './components/LocalSeafoodPromise';
 import { Footer } from './components/Footer';
 import { AboutUsModal } from './components/AboutUsModal';
+import { TrustPolicyPage, type TrustPageId } from './components/TrustPolicyPage';
 import { MessageSquare, ArrowUp } from 'lucide-react';
 import { getOptionPrice } from './utils/pricing';
 import { loadCartItems, saveCartItems } from './utils/cartStorage';
@@ -21,6 +22,10 @@ import {
   attachLiveCategoryCounts,
   fetchLiveCatalog,
 } from './utils/firestoreCatalog';
+import {
+  subscribeToSupabaseProducts,
+  type RealtimeSyncMode,
+} from './utils/supabaseProducts';
 import { auth, isAuthorizedAdminUser } from './firebase';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { AdminPortal, type AdminSubRoute } from './components/AdminPortal';
@@ -47,8 +52,35 @@ function resolveAdminRoute(): AdminSubRoute | null {
   return null;
 }
 
+function resolveTrustPageRoute(): TrustPageId | null {
+  if (typeof window === 'undefined') return null;
+  const hash = window.location.hash.toLowerCase().replace(/\/+$/, '');
+  const pathname = window.location.pathname.toLowerCase().replace(/\/+$/, '');
+
+  if (hash === '#/privacy' || hash === '#/privacy-policy' || pathname === '/privacy' || pathname === '/privacy-policy') {
+    return 'privacy';
+  }
+  if (hash === '#/terms' || hash === '#/terms-and-conditions' || pathname === '/terms' || pathname === '/terms-and-conditions') {
+    return 'terms';
+  }
+  if (
+    hash === '#/return-refund' ||
+    hash === '#/refund-policy' ||
+    hash === '#/return-policy' ||
+    pathname === '/return-refund' ||
+    pathname === '/refund-policy'
+  ) {
+    return 'return-refund';
+  }
+  if (hash === '#/faq' || pathname === '/faq') {
+    return 'faq';
+  }
+  return null;
+}
+
 export default function App() {
   const [adminRoute, setAdminRoute] = useState<AdminSubRoute | null>(() => resolveAdminRoute());
+  const [trustPage, setTrustPage] = useState<TrustPageId | null>(() => resolveTrustPageRoute());
   // Navigation & Filter states
   const [selectedCategory, setSelectedCategory] = useState<CategoryId>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -76,11 +108,17 @@ export default function App() {
     }
   });
 
-  // Live Catalog state (default 75 products + 15 categories merged with Firestore edits/additions)
+  // Live Catalog state (default 75 products + 15 categories synced with Supabase public.products)
   const [catalogProducts, setCatalogProducts] = useState<Product[]>(PRODUCTS);
   const [catalogCategories, setCatalogCategories] = useState<Category[]>(() =>
     attachLiveCategoryCounts(CATEGORIES, PRODUCTS)
   );
+  const [realtimeSyncMode, setRealtimeSyncMode] = useState<RealtimeSyncMode>('connecting');
+  const catalogCategoriesRef = useRef<Category[]>(catalogCategories);
+
+  useEffect(() => {
+    catalogCategoriesRef.current = catalogCategories;
+  }, [catalogCategories]);
 
   // Authorized Admin session detection for Storefront Admin Edit Mode (strictly hidden for normal visitors)
   const [firebaseAuthUser, setFirebaseAuthUser] = useState<FirebaseAuthUser | null>(
@@ -107,6 +145,9 @@ export default function App() {
     const live = await fetchLiveCatalog();
     setCatalogProducts(live.products);
     setCatalogCategories(live.categories);
+    setQuickViewProduct((current) =>
+      current ? live.products.find((p) => p.id === current.id) || null : null
+    );
   }, []);
 
   useEffect(() => {
@@ -132,6 +173,11 @@ export default function App() {
     setQuickViewProduct((current) =>
       current && current.id === savedProduct.id ? savedProduct : current
     );
+    setCartItems((prevCart) =>
+      prevCart.map((item) =>
+        item.product.id === savedProduct.id ? { ...item, product: savedProduct } : item
+      )
+    );
   }, []);
 
   const handleProductDeleted = useCallback((deletedProductId: string) => {
@@ -144,6 +190,21 @@ export default function App() {
       current && current.id === deletedProductId ? null : current
     );
   }, []);
+
+  // Real-Time Product Sync on Supabase public.products with graceful fallback to polling/refetch
+  useEffect(() => {
+    const unsubscribeRealtime = subscribeToSupabaseProducts({
+      getCategories: () => catalogCategoriesRef.current,
+      fallbackProducts: PRODUCTS,
+      onUpsert: handleProductSaved,
+      onDelete: handleProductDeleted,
+      onFullRefetch: refreshCatalog,
+      onModeChange: setRealtimeSyncMode,
+    });
+    return () => {
+      unsubscribeRealtime();
+    };
+  }, [handleProductSaved, handleProductDeleted, refreshCatalog]);
 
   const handleCategorySaved = useCallback((savedCategory: Category) => {
     setCatalogCategories((prevCats) => {
@@ -199,10 +260,11 @@ export default function App() {
     }
   }, [orders]);
 
-  // Sync admin route on hash or browser history navigation
+  // Sync admin & trust policy routes on hash or browser history navigation
   useEffect(() => {
     const syncRoute = () => {
       setAdminRoute(resolveAdminRoute());
+      setTrustPage(resolveTrustPageRoute());
     };
     window.addEventListener('hashchange', syncRoute);
     window.addEventListener('popstate', syncRoute);
@@ -213,8 +275,29 @@ export default function App() {
   }, []);
 
   const handleOpenAdmin = () => {
+    setTrustPage(null);
     window.location.hash = '#/admin';
     setAdminRoute('dashboard');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenTrustPage = (page: TrustPageId) => {
+    setAdminRoute(null);
+    setTrustPage(page);
+    const targetHash = `#/${page}`;
+    if (window.location.pathname !== '/') {
+      window.history.pushState(null, '', `/${targetHash}`);
+    } else if (window.location.hash !== targetHash) {
+      window.history.pushState(null, '', targetHash);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleBackToStore = () => {
+    setTrustPage(null);
+    if (window.location.hash || window.location.pathname !== '/') {
+      window.history.pushState(null, '', '/');
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -231,6 +314,7 @@ export default function App() {
   const handleExitAdmin = () => {
     window.history.pushState(null, '', '/');
     setAdminRoute(null);
+    setTrustPage(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -368,6 +452,9 @@ export default function App() {
   };
 
   const handleCategorySelect = (categoryId: CategoryId) => {
+    if (trustPage !== null) {
+      handleBackToStore();
+    }
     setSelectedCategory(categoryId);
     setSearchQuery('');
   };
@@ -387,6 +474,7 @@ export default function App() {
           localUser={user}
           catalogProducts={catalogProducts}
           catalogCategories={catalogCategories}
+          realtimeSyncMode={realtimeSyncMode}
           onRefreshCatalog={refreshCatalog}
           onProductSaved={handleProductSaved}
           onProductDeleted={handleProductDeleted}
@@ -409,7 +497,12 @@ export default function App() {
         selectedCategory={selectedCategory}
         onSelectCategory={handleCategorySelect}
         searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
+        onSearchChange={(q) => {
+          if (trustPage !== null && q.trim().length > 0) {
+            handleBackToStore();
+          }
+          setSearchQuery(q);
+        }}
         cartCount={totalCartCount}
         onOpenCart={() => setIsCartOpen(true)}
         onOpenAuth={() => setIsAuthOpen(true)}
@@ -421,73 +514,84 @@ export default function App() {
 
       {/* Main Content Area */}
       <main className="flex-1">
-        {/* 2. Hero Section: Southern Frontier Organics */}
-        <HeroSection
-          onExploreHoney={() => {
-            setSelectedCategory('sundarbans-honey');
-            document.getElementById('products-section')?.scrollIntoView({ behavior: 'smooth' });
-          }}
-          onExploreCategory={(cat) => {
-            setSelectedCategory(cat);
-            document.getElementById('products-section')?.scrollIntoView({ behavior: 'smooth' });
-          }}
-          onViewDeals={() => {
-            setSelectedCategory('all');
-            document.getElementById('products-section')?.scrollIntoView({ behavior: 'smooth' });
-          }}
-        />
+        {trustPage !== null ? (
+          <TrustPolicyPage
+            activePage={trustPage}
+            onSelectPage={handleOpenTrustPage}
+            onBackToStore={handleBackToStore}
+          />
+        ) : (
+          <>
+            {/* 2. Hero Section: Southern Frontier Organics */}
+            <HeroSection
+              onExploreHoney={() => {
+                setSelectedCategory('sundarbans-honey');
+                document.getElementById('products-section')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              onExploreCategory={(cat) => {
+                setSelectedCategory(cat);
+                document.getElementById('products-section')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              onViewDeals={() => {
+                setSelectedCategory('all');
+                document.getElementById('products-section')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+            />
 
-        {/* 3. Categories Section: Interactive Grid for Coastal & Sundarbans Categories */}
-        <CategoriesSection
-          products={catalogProducts}
-          categories={catalogCategories}
-          selectedCategory={selectedCategory}
-          onSelectCategory={handleCategorySelect}
-        />
+            {/* 3. Categories Section: Interactive Grid for Coastal & Sundarbans Categories */}
+            <CategoriesSection
+              products={catalogProducts}
+              categories={catalogCategories}
+              selectedCategory={selectedCategory}
+              onSelectCategory={handleCategorySelect}
+            />
 
-        {/* 4. Frontier Organic Promise Banner */}
-        <LocalSeafoodPromise
-          onExploreOrganic={() => {
-            setSelectedCategory('all');
-            document.getElementById('products-section')?.scrollIntoView({ behavior: 'smooth' });
-          }}
-        />
+            {/* 4. Frontier Organic Promise Banner */}
+            <LocalSeafoodPromise
+              onExploreOrganic={() => {
+                setSelectedCategory('all');
+                document.getElementById('products-section')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+            />
 
-        {/* 5. Product Grid with BDT (৳) prices, filters, Quick View, Add to Cart & Admin Edit Mode */}
-        <ProductGrid
-          products={catalogProducts}
-          categories={catalogCategories}
-          selectedCategory={selectedCategory}
-          onSelectCategory={handleCategorySelect}
-          searchQuery={searchQuery}
-          onAddToCart={handleAddToCart}
-          onQuickView={(prod) => setQuickViewProduct(prod)}
-          cartItems={cartItems}
-          isAdminEditMode={Boolean(signedInAdmin)}
-          onAdminAddProduct={() => {
-            if (!signedInAdmin) return;
-            setStorefrontEditingProduct(null);
-            setIsStorefrontProductModalOpen(true);
-          }}
-          onAdminEditProduct={(prod) => {
-            if (!signedInAdmin) return;
-            setStorefrontEditingProduct(prod);
-            setIsStorefrontProductModalOpen(true);
-          }}
-          onAdminDeleteProduct={(prod) => {
-            if (!signedInAdmin) return;
-            setStorefrontDeletingProduct(prod);
-          }}
-          onOpenAdminCenter={handleOpenAdmin}
-        />
+            {/* 5. Product Grid with BDT (৳) prices, filters, Quick View, Add to Cart & Admin Edit Mode */}
+            <ProductGrid
+              products={catalogProducts}
+              categories={catalogCategories}
+              selectedCategory={selectedCategory}
+              onSelectCategory={handleCategorySelect}
+              searchQuery={searchQuery}
+              onAddToCart={handleAddToCart}
+              onQuickView={(prod) => setQuickViewProduct(prod)}
+              cartItems={cartItems}
+              isAdminEditMode={Boolean(signedInAdmin)}
+              onAdminAddProduct={() => {
+                if (!signedInAdmin) return;
+                setStorefrontEditingProduct(null);
+                setIsStorefrontProductModalOpen(true);
+              }}
+              onAdminEditProduct={(prod) => {
+                if (!signedInAdmin) return;
+                setStorefrontEditingProduct(prod);
+                setIsStorefrontProductModalOpen(true);
+              }}
+              onAdminDeleteProduct={(prod) => {
+                if (!signedInAdmin) return;
+                setStorefrontDeletingProduct(prod);
+              }}
+              onOpenAdminCenter={handleOpenAdmin}
+            />
+          </>
+        )}
       </main>
 
-      {/* 6. Footer with Phone, Email, Address, Socials & Coverage */}
+      {/* 6. Footer with Phone, Email, Address, Socials, Policies & Coverage */}
       <Footer
         categories={catalogCategories}
         onSelectCategory={handleCategorySelect}
         onOpenAboutUs={() => setIsAboutUsOpen(true)}
         onOpenAdmin={handleOpenAdmin}
+        onOpenTrustPage={handleOpenTrustPage}
       />
 
       {/* Storefront Admin Edit Mode Modals (rendered strictly when authorized admin is signed in) */}

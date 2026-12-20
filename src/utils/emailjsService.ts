@@ -241,3 +241,85 @@ export async function sendOrderConfirmationEmail(input: {
 
   return true;
 }
+
+export interface EmailJsHealthStatus {
+  connected: boolean;
+  latencyMs: number;
+  serviceId: string;
+  templatesConfigured: number;
+  otpValidMinutes: number;
+  detail: string;
+}
+
+/**
+ * Verifies EmailJS configuration completeness and live API reachability.
+ * Never sends test emails or exposes public/private keys in diagnostic output.
+ */
+export async function checkEmailJsHealth(): Promise<EmailJsHealthStatus> {
+  const { serviceId, publicKey, otpTemplateId, orderConfirmationTemplateId, otpValidMs } =
+    INTEGRATION_CONFIG.emailjs;
+  const otpValidMinutes = Math.round(otpValidMs / 60000);
+  const templatesConfigured = [otpTemplateId, orderConfirmationTemplateId].filter(Boolean).length;
+  const started = performance.now();
+
+  if (!serviceId || !publicKey || templatesConfigured < 2) {
+    return {
+      connected: false,
+      latencyMs: 0,
+      serviceId: serviceId || 'Not set',
+      templatesConfigured,
+      otpValidMinutes,
+      detail: 'EmailJS service ID, client key, or template IDs are incomplete.',
+    };
+  }
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 8000);
+
+  try {
+    const response = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+      method: 'GET',
+      mode: 'cors',
+      signal: controller.signal,
+    });
+    const latencyMs = Math.round(performance.now() - started);
+    // EmailJS API responds with 405 Method Not Allowed on GET when reachable and operational
+    const reachable = response.status >= 200 && response.status < 500;
+
+    if (!reachable) {
+      return {
+        connected: false,
+        latencyMs,
+        serviceId,
+        templatesConfigured,
+        otpValidMinutes,
+        detail: `EmailJS API returned HTTP ${response.status}.`,
+      };
+    }
+
+    return {
+      connected: true,
+      latencyMs,
+      serviceId,
+      templatesConfigured,
+      otpValidMinutes,
+      detail: `Connected — EmailJS API live (service: ${serviceId}, ${templatesConfigured} templates active: OTP ${otpValidMinutes}-min & Order Confirmation, keys protected)`,
+    };
+  } catch (err) {
+    const latencyMs = Math.round(performance.now() - started);
+    return {
+      connected: false,
+      latencyMs,
+      serviceId,
+      templatesConfigured,
+      otpValidMinutes,
+      detail:
+        err instanceof Error
+          ? `Unable to reach EmailJS API: ${err.message}`
+          : 'Unable to reach EmailJS API.',
+    };
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+

@@ -16,6 +16,7 @@ import {
 import { Category, CategoryId } from '../types';
 import { CATEGORIES } from '../data/products';
 import { BrandLogo } from './BrandLogo';
+import type { TrustPageId } from './TrustPolicyPage';
 
 const MSI_VERTEX_LOGO = '/assets/aistudio/msi-vertex-logo_1b281246.png';
 
@@ -24,6 +25,7 @@ interface FooterProps {
   onSelectCategory: (cat: CategoryId) => void;
   onOpenAboutUs?: () => void;
   onOpenAdmin?: () => void;
+  onOpenTrustPage?: (page: TrustPageId) => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({
@@ -31,6 +33,7 @@ export const Footer: React.FC<FooterProps> = ({
   onSelectCategory,
   onOpenAboutUs,
   onOpenAdmin,
+  onOpenTrustPage,
 }) => {
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterSubscribed, setNewsletterSubscribed] = useState(false);
@@ -271,8 +274,46 @@ export const Footer: React.FC<FooterProps> = ({
           </div>
         </div>
 
+        {/* Policies & Customer Trust Links Bar */}
+        <div
+          id="footer-policy-links-bar"
+          className="py-4 border-t border-slate-800/70 flex flex-wrap items-center justify-center sm:justify-between gap-3 text-xs"
+        >
+          <span className="text-slate-400 font-semibold">
+            Policies &amp; Help (নীতিমালা ও সহায়তা):
+          </span>
+          <nav
+            aria-label="Customer Policies and FAQ"
+            className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2"
+          >
+            {(
+              [
+                { id: 'privacy', label: 'Privacy Policy', hash: '#/privacy' },
+                { id: 'terms', label: 'Terms & Conditions', hash: '#/terms' },
+                { id: 'return-refund', label: 'Return & Refund Policy', hash: '#/return-refund' },
+                { id: 'faq', label: 'FAQ', hash: '#/faq' },
+              ] as const
+            ).map((item) => (
+              <a
+                key={item.id}
+                id={`footer-${item.id}-link`}
+                href={item.hash}
+                onClick={(e) => {
+                  if (onOpenTrustPage) {
+                    e.preventDefault();
+                    onOpenTrustPage(item.id);
+                  }
+                }}
+                className="text-slate-300 hover:text-emerald-400 font-semibold transition-colors cursor-pointer"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+        </div>
+
         {/* Bottom Copyright & Admin Bar */}
-        <div className="pt-6 border-t border-slate-900 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+        <div className="pt-5 border-t border-slate-900 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <div className="flex items-center gap-3">
             <span>© {new Date().getFullYear()} Paikgacha Online Shopping. All rights reserved.</span>
             {onOpenAdmin && (

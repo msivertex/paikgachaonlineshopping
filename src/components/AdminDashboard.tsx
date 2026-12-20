@@ -41,6 +41,7 @@ import {
   updateAdminOrderStatus,
   type CloudDiagnosticsReport,
 } from '../utils/firestoreOrders';
+import type { RealtimeSyncMode } from '../utils/supabaseProducts';
 import {
   computeDashboardMetrics,
   DEFAULT_LOW_STOCK_THRESHOLD,
@@ -79,6 +80,7 @@ interface AdminDashboardProps {
   localUser: UserProfile | null;
   catalogProducts: Product[];
   catalogCategories: Category[];
+  realtimeSyncMode: RealtimeSyncMode;
   onRefreshCatalog: () => Promise<void>;
   onProductSaved: (product: Product) => void;
   onProductDeleted: (productId: string) => void;
@@ -93,6 +95,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   localUser,
   catalogProducts,
   catalogCategories,
+  realtimeSyncMode,
   onRefreshCatalog,
   onProductSaved,
   onProductDeleted,
@@ -164,12 +167,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     if (!isAuthorizedAdminUser(firebaseUser)) return;
     setIsRunningDiagnostics(true);
     try {
-      const report = await runLiveCloudDiagnostics(firebaseUser);
+      const report = await runLiveCloudDiagnostics(firebaseUser, realtimeSyncMode);
       setDiagnosticsReport(report);
     } finally {
       setIsRunningDiagnostics(false);
     }
-  }, [firebaseUser]);
+  }, [firebaseUser, realtimeSyncMode]);
 
   useEffect(() => {
     void loadDashboardData();
@@ -660,7 +663,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 }`}
               >
                 <Cloud className="w-4 h-4" />
-                <span>Cloud &amp; Supabase Diagnostics</span>
+                <span>Cloud &amp; Diagnostics</span>
                 <span
                   id="tab-diagnostics-live-badge"
                   className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider ${
@@ -1478,19 +1481,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </div>
           )}
 
-          {/* TAB PANEL 3: Cloud & Supabase Diagnostics */}
+          {/* TAB PANEL 3: Cloud & Diagnostics (Supabase, Cloudinary, EmailJS & Firebase) */}
           {activeTab === 'diagnostics' && (
             <div id="panel-cloud-diagnostics" role="tabpanel" className="p-5 space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
                 <div>
                   <h3 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
                     <Activity className="w-4 h-4 text-emerald-700" />
-                    <span>Live Cloud &amp; Database Health Diagnostics</span>
+                    <span>Cloud &amp; Integrations Diagnostics</span>
                   </h3>
                   <p className="text-xs text-slate-500 mt-0.5">
                     {diagnosticsReport
-                      ? `Last live probe completed at ${diagnosticsReport.checkedAt} · Project: ${diagnosticsReport.projectId}`
-                      : 'Running live connectivity verification against Firebase Auth, Cloud Firestore, Supabase config, and browser persistence...'}
+                      ? `Last live probe completed at ${diagnosticsReport.checkedAt} · Zero secret keys exposed`
+                      : 'Running live connectivity verification against Supabase, Cloudinary, EmailJS, and Cloud Firestore...'}
                   </p>
                 </div>
 
@@ -1510,17 +1513,196 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
               {diagnosticsReport ? (
                 <>
+                  {/* Primary Integration Cards: Supabase, Cloudinary, EmailJS */}
+                  <div
+                    id="diagnostics-core-integrations"
+                    className="grid grid-cols-1 md:grid-cols-3 gap-4"
+                  >
+                    {/* Supabase Card */}
+                    <div
+                      id="diag-card-supabase"
+                      className={`p-4 rounded-xl border space-y-2.5 ${
+                        diagnosticsReport.supabase.connected
+                          ? 'bg-emerald-50/50 border-emerald-200'
+                          : 'bg-rose-50/50 border-rose-200'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <Database className="w-4 h-4 text-emerald-700" />
+                          <span className="text-xs font-extrabold text-slate-900">
+                            Supabase (public.products)
+                          </span>
+                        </div>
+                        <span
+                          className={`text-[11px] font-extrabold px-2 py-0.5 rounded-md ${
+                            diagnosticsReport.supabase.connected
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : 'bg-rose-100 text-rose-800'
+                          }`}
+                        >
+                          {diagnosticsReport.supabase.connected ? 'Connected' : 'Not Connected'}
+                        </span>
+                      </div>
+
+                      <div className="flex items-baseline justify-between pt-1">
+                        <span className="text-xs text-slate-600">Supabase Product Count</span>
+                        <span
+                          id="diag-supabase-product-count"
+                          className="text-2xl font-black font-mono tabular-nums text-slate-900"
+                        >
+                          {diagnosticsReport.supabase.productCount}
+                        </span>
+                      </div>
+
+                      <div className="text-[11px] text-slate-600 space-y-0.5 border-t border-slate-200/70 pt-2">
+                        <p>
+                          Sync Mode:{' '}
+                          <strong className="text-slate-800">
+                            {realtimeSyncMode === 'realtime'
+                              ? 'Supabase Realtime Active'
+                              : realtimeSyncMode === 'polling'
+                              ? 'Auto-Polling Fallback'
+                              : realtimeSyncMode === 'offline'
+                              ? 'Offline'
+                              : 'Connecting...'}
+                          </strong>
+                        </p>
+                        <p>
+                          Latency:{' '}
+                          <strong className="font-mono text-slate-800">
+                            {diagnosticsReport.supabase.latencyMs} ms
+                          </strong>{' '}
+                          · Keys Hidden
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Cloudinary Card */}
+                    <div
+                      id="diag-card-cloudinary"
+                      className={`p-4 rounded-xl border space-y-2.5 ${
+                        diagnosticsReport.cloudinary.connected
+                          ? 'bg-emerald-50/50 border-emerald-200'
+                          : 'bg-rose-50/50 border-rose-200'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <ImageIcon className="w-4 h-4 text-emerald-700" />
+                          <span className="text-xs font-extrabold text-slate-900">Cloudinary</span>
+                        </div>
+                        <span
+                          className={`text-[11px] font-extrabold px-2 py-0.5 rounded-md ${
+                            diagnosticsReport.cloudinary.connected
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : 'bg-rose-100 text-rose-800'
+                          }`}
+                        >
+                          {diagnosticsReport.cloudinary.connected ? 'Connected' : 'Not Connected'}
+                        </span>
+                      </div>
+
+                      <div className="text-[11px] text-slate-700 space-y-1 pt-1">
+                        <p>
+                          Cloud:{' '}
+                          <strong className="font-mono text-slate-900">
+                            {diagnosticsReport.cloudinary.cloudName}
+                          </strong>
+                        </p>
+                        <p>
+                          Preset:{' '}
+                          <strong className="font-mono text-slate-900">
+                            {diagnosticsReport.cloudinary.uploadPreset}
+                          </strong>{' '}
+                          (unsigned)
+                        </p>
+                        <p>
+                          Folder:{' '}
+                          <strong className="font-mono text-slate-900">
+                            {diagnosticsReport.cloudinary.folder}
+                          </strong>
+                        </p>
+                      </div>
+
+                      <div className="text-[11px] text-slate-600 border-t border-slate-200/70 pt-2">
+                        Latency:{' '}
+                        <strong className="font-mono text-slate-800">
+                          {diagnosticsReport.cloudinary.latencyMs} ms
+                        </strong>{' '}
+                        · No Secret Keys Stored
+                      </div>
+                    </div>
+
+                    {/* EmailJS Card */}
+                    <div
+                      id="diag-card-emailjs"
+                      className={`p-4 rounded-xl border space-y-2.5 ${
+                        diagnosticsReport.emailjs.connected
+                          ? 'bg-emerald-50/50 border-emerald-200'
+                          : 'bg-rose-50/50 border-rose-200'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <Cloud className="w-4 h-4 text-emerald-700" />
+                          <span className="text-xs font-extrabold text-slate-900">EmailJS</span>
+                        </div>
+                        <span
+                          className={`text-[11px] font-extrabold px-2 py-0.5 rounded-md ${
+                            diagnosticsReport.emailjs.connected
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : 'bg-rose-100 text-rose-800'
+                          }`}
+                        >
+                          {diagnosticsReport.emailjs.connected ? 'Connected' : 'Not Connected'}
+                        </span>
+                      </div>
+
+                      <div className="text-[11px] text-slate-700 space-y-1 pt-1">
+                        <p>
+                          Service:{' '}
+                          <strong className="font-mono text-slate-900">
+                            {diagnosticsReport.emailjs.serviceId}
+                          </strong>
+                        </p>
+                        <p>
+                          Templates Active:{' '}
+                          <strong className="font-mono text-slate-900">
+                            {diagnosticsReport.emailjs.templatesConfigured}
+                          </strong>{' '}
+                          (OTP &amp; Order Confirmation)
+                        </p>
+                        <p>
+                          OTP Validity:{' '}
+                          <strong className="text-slate-900">
+                            {diagnosticsReport.emailjs.otpValidMinutes} minutes
+                          </strong>
+                        </p>
+                      </div>
+
+                      <div className="text-[11px] text-slate-600 border-t border-slate-200/70 pt-2">
+                        Latency:{' '}
+                        <strong className="font-mono text-slate-800">
+                          {diagnosticsReport.emailjs.latencyMs} ms
+                        </strong>{' '}
+                        · Keys Protected
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Secondary Store Counters */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                    <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                      <span className="text-slate-500 block">Storefront Catalog</span>
+                      <span className="text-lg font-black font-mono tabular-nums text-slate-900">
+                        {catalogProducts.length}
+                      </span>
+                    </div>
                     <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
                       <span className="text-slate-500 block">Cloud Firestore Orders</span>
                       <span className="text-lg font-black font-mono tabular-nums text-slate-900">
                         {diagnosticsReport.cloudOrderCount}
-                      </span>
-                    </div>
-                    <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                      <span className="text-slate-500 block">Inventory Overrides</span>
-                      <span className="text-lg font-black font-mono tabular-nums text-slate-900">
-                        {diagnosticsReport.cloudProductOverrideCount}
                       </span>
                     </div>
                     <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
@@ -1581,7 +1763,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             {item.status === 'connected'
                               ? 'Connected'
                               : item.status === 'error'
-                              ? 'Error'
+                              ? 'Not Connected'
                               : item.status === 'warning'
                               ? 'Warning'
                               : 'Not Configured'}

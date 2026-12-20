@@ -22,7 +22,18 @@ import {
   OperationType,
 } from '../firebase';
 import { OrderDetails, Product } from '../types';
-import { checkSupabaseProductsHealth } from './supabaseProducts';
+import {
+  checkSupabaseProductsHealth,
+  type RealtimeSyncMode,
+} from './supabaseProducts';
+import {
+  checkCloudinaryHealth,
+  type CloudinaryHealthStatus,
+} from './cloudinaryUpload';
+import {
+  checkEmailJsHealth,
+  type EmailJsHealthStatus,
+} from './emailjsService';
 
 export interface CloudDiagnosticCheck {
   id: string;
@@ -32,11 +43,22 @@ export interface CloudDiagnosticCheck {
   latencyMs?: number;
 }
 
+export interface SupabaseDiagnosticSummary {
+  connected: boolean;
+  productCount: number;
+  latencyMs: number;
+  realtimeMode: RealtimeSyncMode;
+  detail: string;
+}
+
 export interface CloudDiagnosticsReport {
   checkedAt: string;
   projectId: string;
   databaseId: string;
   checks: CloudDiagnosticCheck[];
+  supabase: SupabaseDiagnosticSummary;
+  cloudinary: CloudinaryHealthStatus;
+  emailjs: EmailJsHealthStatus;
   cloudOrderCount: number;
   cloudProductOverrideCount: number;
   localOrderCount: number;
@@ -338,7 +360,8 @@ export async function createAdminProductInventory(
 }
 
 export async function runLiveCloudDiagnostics(
-  user: User
+  user: User,
+  realtimeMode: RealtimeSyncMode = 'connecting'
 ): Promise<CloudDiagnosticsReport> {
   const checks: CloudDiagnosticCheck[] = [];
   let cloudOrderCount = 0;
@@ -430,15 +453,53 @@ export async function runLiveCloudDiagnostics(
     });
   }
 
-  // 5. Supabase POS Live Products Table Check
-  const supabaseHealth = await checkSupabaseProductsHealth();
-  checks.push({
-    id: 'supabase-status',
-    label: 'Supabase POS — public.products',
-    status: supabaseHealth.connected ? 'connected' : 'warning',
+  // 5. Core Website Integrations: Supabase, Cloudinary & EmailJS (checked live in parallel, zero secret keys exposed)
+  const [supabaseHealth, cloudinaryHealth, emailjsHealth] = await Promise.all([
+    checkSupabaseProductsHealth(),
+    checkCloudinaryHealth(),
+    checkEmailJsHealth(),
+  ]);
+
+  const realtimeLabel =
+    realtimeMode === 'realtime'
+      ? 'Realtime active'
+      : realtimeMode === 'polling'
+      ? 'Polling fallback active'
+      : realtimeMode === 'offline'
+      ? 'Offline'
+      : 'Connecting';
+
+  const supabaseSummary: SupabaseDiagnosticSummary = {
+    connected: supabaseHealth.connected,
+    productCount: supabaseHealth.count,
     latencyMs: supabaseHealth.latencyMs,
-    detail: supabaseHealth.detail,
-  });
+    realtimeMode,
+    detail: `${supabaseHealth.detail} · Sync: ${realtimeLabel}`,
+  };
+
+  checks.unshift(
+    {
+      id: 'supabase-status',
+      label: 'Supabase POS — public.products & Realtime Sync',
+      status: supabaseHealth.connected ? 'connected' : 'error',
+      latencyMs: supabaseHealth.latencyMs,
+      detail: supabaseSummary.detail,
+    },
+    {
+      id: 'cloudinary-status',
+      label: 'Cloudinary — Unsigned Product Image Uploads',
+      status: cloudinaryHealth.connected ? 'connected' : 'error',
+      latencyMs: cloudinaryHealth.latencyMs,
+      detail: cloudinaryHealth.detail,
+    },
+    {
+      id: 'emailjs-status',
+      label: 'EmailJS — Password OTP (5 min) & Order Confirmation',
+      status: emailjsHealth.connected ? 'connected' : 'error',
+      latencyMs: emailjsHealth.latencyMs,
+      detail: emailjsHealth.detail,
+    }
+  );
 
   // 6. Browser Local Storage Check
   let localOrderCount = 0;
@@ -476,6 +537,9 @@ export async function runLiveCloudDiagnostics(
     projectId: firebaseConfig.projectId,
     databaseId: firebaseConfig.firestoreDatabaseId,
     checks,
+    supabase: supabaseSummary,
+    cloudinary: cloudinaryHealth,
+    emailjs: emailjsHealth,
     cloudOrderCount,
     cloudProductOverrideCount,
     localOrderCount,

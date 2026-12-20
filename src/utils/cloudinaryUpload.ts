@@ -82,3 +82,84 @@ export async function deleteCloudinaryImageByToken(deleteToken?: string): Promis
     // Non-blocking: token may be disabled on the preset or expired after 10 minutes
   }
 }
+
+export interface CloudinaryHealthStatus {
+  connected: boolean;
+  latencyMs: number;
+  cloudName: string;
+  uploadPreset: string;
+  folder: string;
+  detail: string;
+}
+
+/**
+ * Verifies Cloudinary unsigned upload endpoint reachability and non-secret config.
+ * Never uploads dummy files or exposes secret keys.
+ */
+export async function checkCloudinaryHealth(): Promise<CloudinaryHealthStatus> {
+  const { cloudName, uploadPreset, folder } = INTEGRATION_CONFIG.cloudinary;
+  const started = performance.now();
+
+  if (!cloudName || !uploadPreset) {
+    return {
+      connected: false,
+      latencyMs: 0,
+      cloudName: cloudName || 'Not set',
+      uploadPreset: uploadPreset || 'Not set',
+      folder: folder || 'Not set',
+      detail: 'Cloudinary cloud name or unsigned upload preset is missing.',
+    };
+  }
+
+  const endpoint = `https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/image/upload`;
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 8000);
+
+  try {
+    const response = await fetch(endpoint, {
+      method: 'HEAD',
+      mode: 'cors',
+      signal: controller.signal,
+    });
+    const latencyMs = Math.round(performance.now() - started);
+    // Cloudinary responds 400 (missing file) or 200/405 for a valid cloud upload endpoint
+    const reachable =
+      response.status === 200 || response.status === 400 || response.status === 405;
+
+    if (!reachable) {
+      return {
+        connected: false,
+        latencyMs,
+        cloudName,
+        uploadPreset,
+        folder,
+        detail: `Cloudinary endpoint returned HTTP ${response.status} for cloud "${cloudName}".`,
+      };
+    }
+
+    return {
+      connected: true,
+      latencyMs,
+      cloudName,
+      uploadPreset,
+      folder,
+      detail: `Connected — unsigned upload endpoint ready (cloud: ${cloudName}, preset: ${uploadPreset}, folder: ${folder})`,
+    };
+  } catch (err) {
+    const latencyMs = Math.round(performance.now() - started);
+    return {
+      connected: false,
+      latencyMs,
+      cloudName,
+      uploadPreset,
+      folder,
+      detail:
+        err instanceof Error
+          ? `Unable to reach Cloudinary upload API: ${err.message}`
+          : 'Unable to reach Cloudinary upload API.',
+    };
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
