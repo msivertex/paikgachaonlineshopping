@@ -46,7 +46,7 @@ import {
   restoreActiveCustomerProfile,
   signOutCustomerSession,
 } from './utils/customerAccounts';
-import { auth, isAuthorizedAdminUser } from './firebase';
+import { auth, isAdmin, type AdminCommandTab } from './firebase';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { AdminPortal, type AdminSubRoute } from './components/AdminPortal';
 import { AdminProductFormModal } from './components/AdminProductFormModal';
@@ -70,6 +70,17 @@ function resolveAdminRoute(): AdminSubRoute | null {
     return 'dashboard';
   }
   return null;
+}
+
+function resolveAdminTabFromUrl(): AdminCommandTab {
+  if (typeof window === 'undefined') return 'orders';
+  const raw = (window.location.hash || window.location.pathname).toLowerCase();
+  if (raw.includes('/admin/settings')) return 'settings';
+  if (raw.includes('/admin/admins') || raw.includes('/admin/management')) return 'admins';
+  if (raw.includes('/admin/diagnostics')) return 'diagnostics';
+  if (raw.includes('/admin/products')) return 'products';
+  if (raw.includes('/admin/customers')) return 'customers';
+  return 'orders';
 }
 
 function resolveTrustPageRoute(): TrustPageId | null {
@@ -100,6 +111,9 @@ function resolveTrustPageRoute(): TrustPageId | null {
 
 export default function App() {
   const [adminRoute, setAdminRoute] = useState<AdminSubRoute | null>(() => resolveAdminRoute());
+  const [adminInitialTab, setAdminInitialTab] = useState<AdminCommandTab>(() =>
+    resolveAdminTabFromUrl()
+  );
   const [trustPage, setTrustPage] = useState<TrustPageId | null>(() => resolveTrustPageRoute());
   // Navigation & Filter states
   const [selectedCategory, setSelectedCategory] = useState<CategoryId>('all');
@@ -145,11 +159,12 @@ export default function App() {
     catalogProductsRef.current = catalogProducts;
   }, [catalogProducts]);
 
-  // Authorized Admin session detection for Storefront Admin Edit Mode (strictly hidden for normal visitors)
+  // Centralized verified Google Admin check (strictly hidden for guests & non-admin customers)
   const [firebaseAuthUser, setFirebaseAuthUser] = useState<FirebaseAuthUser | null>(
     auth.currentUser
   );
-  const signedInAdmin = isAuthorizedAdminUser(firebaseAuthUser) ? firebaseAuthUser : null;
+  const isCurrentUserAdmin = isAdmin(firebaseAuthUser);
+  const signedInAdmin = isCurrentUserAdmin ? firebaseAuthUser : null;
 
   // Real-time cloud orders strictly for the signed-in customer (zero cross-account leakage)
   const [customerCloudOrders, setCustomerCloudOrders] = useState<OrderDetails[]>([]);
@@ -157,10 +172,19 @@ export default function App() {
     'connecting' | 'live' | 'local' | 'error'
   >('local');
 
-  // Storefront Admin Edit Mode modal states (only rendered when signedInAdmin is present)
+  // Storefront Admin Edit Mode modal states (only rendered when isCurrentUserAdmin is true)
   const [isStorefrontProductModalOpen, setIsStorefrontProductModalOpen] = useState(false);
   const [storefrontEditingProduct, setStorefrontEditingProduct] = useState<Product | null>(null);
   const [storefrontDeletingProduct, setStorefrontDeletingProduct] = useState<Product | null>(null);
+
+  // Immediately clear any stale admin modal/editing state on sign-out or switch to non-admin account
+  useEffect(() => {
+    if (!isCurrentUserAdmin) {
+      setIsStorefrontProductModalOpen(false);
+      setStorefrontEditingProduct(null);
+      setStorefrontDeletingProduct(null);
+    }
+  }, [isCurrentUserAdmin, firebaseAuthUser?.uid]);
 
   // Modals & Drawers state
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
@@ -422,7 +446,11 @@ export default function App() {
   // Sync admin, trust policy & my-orders routes on hash or browser history navigation
   useEffect(() => {
     const syncRoute = () => {
-      setAdminRoute(resolveAdminRoute());
+      const nextAdminRoute = resolveAdminRoute();
+      setAdminRoute(nextAdminRoute);
+      if (nextAdminRoute === 'dashboard') {
+        setAdminInitialTab(resolveAdminTabFromUrl());
+      }
       setTrustPage(resolveTrustPageRoute());
       const hash = window.location.hash.toLowerCase().replace(/\/+$/, '');
       if (hash === '#/my-orders' || hash === '#/orders') {
@@ -441,12 +469,19 @@ export default function App() {
     };
   }, []);
 
-  const handleOpenAdmin = () => {
-    setTrustPage(null);
-    window.location.hash = '#/admin';
-    setAdminRoute('dashboard');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  const handleOpenAdmin = useCallback(
+    (tab: AdminCommandTab = 'orders') => {
+      if (!isAdmin(firebaseAuthUser)) {
+        return;
+      }
+      setTrustPage(null);
+      setAdminInitialTab(tab);
+      window.location.hash = `#/admin/${tab}`;
+      setAdminRoute('dashboard');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [firebaseAuthUser]
+  );
 
   const handleOpenTrustPage = (page: TrustPageId) => {
     setAdminRoute(null);
@@ -698,6 +733,7 @@ export default function App() {
       <ErrorBoundary>
         <AdminPortal
           subRoute={adminRoute}
+          initialTab={adminInitialTab}
           localOrders={orders}
           localUser={user}
           catalogProducts={catalogProducts}
@@ -741,7 +777,6 @@ export default function App() {
         user={user}
         onQuickViewProduct={(prod) => setQuickViewProduct(prod)}
         onOpenAboutUs={() => setIsAboutUsOpen(true)}
-        onOpenAdmin={handleOpenAdmin}
       />
 
       {/* Main Content Area */}
@@ -798,22 +833,33 @@ export default function App() {
               cartItems={cartItems}
               wishlistIds={wishlistIds}
               onToggleWishlist={handleToggleWishlist}
-              isAdminEditMode={Boolean(signedInAdmin)}
-              onAdminAddProduct={() => {
-                if (!signedInAdmin) return;
-                setStorefrontEditingProduct(null);
-                setIsStorefrontProductModalOpen(true);
-              }}
-              onAdminEditProduct={(prod) => {
-                if (!signedInAdmin) return;
-                setStorefrontEditingProduct(prod);
-                setIsStorefrontProductModalOpen(true);
-              }}
-              onAdminDeleteProduct={(prod) => {
-                if (!signedInAdmin) return;
-                setStorefrontDeletingProduct(prod);
-              }}
-              onOpenAdminCenter={handleOpenAdmin}
+              isAdminEditMode={isCurrentUserAdmin}
+              onAdminAddProduct={
+                isCurrentUserAdmin
+                  ? () => {
+                      if (!signedInAdmin) return;
+                      setStorefrontEditingProduct(null);
+                      setIsStorefrontProductModalOpen(true);
+                    }
+                  : undefined
+              }
+              onAdminEditProduct={
+                isCurrentUserAdmin
+                  ? (prod) => {
+                      if (!signedInAdmin) return;
+                      setStorefrontEditingProduct(prod);
+                      setIsStorefrontProductModalOpen(true);
+                    }
+                  : undefined
+              }
+              onAdminDeleteProduct={
+                isCurrentUserAdmin
+                  ? (prod) => {
+                      if (!signedInAdmin) return;
+                      setStorefrontDeletingProduct(prod);
+                    }
+                  : undefined
+              }
             />
           </>
         )}
@@ -824,12 +870,11 @@ export default function App() {
         categories={catalogCategories}
         onSelectCategory={handleCategorySelect}
         onOpenAboutUs={() => setIsAboutUsOpen(true)}
-        onOpenAdmin={handleOpenAdmin}
         onOpenTrustPage={handleOpenTrustPage}
       />
 
-      {/* Storefront Admin Edit Mode Modals (rendered strictly when authorized admin is signed in) */}
-      {signedInAdmin && (
+      {/* Storefront Admin Edit Mode Modals (rendered strictly when verified Google admin is signed in) */}
+      {isCurrentUserAdmin && signedInAdmin && (
         <>
           <AdminProductFormModal
             isOpen={isStorefrontProductModalOpen}
@@ -934,6 +979,7 @@ export default function App() {
         initialSection={authInitialSection}
         wishlistCount={wishlistProducts.length}
         onOpenWishlist={() => setIsWishlistOpen(true)}
+        onOpenAdmin={isCurrentUserAdmin ? handleOpenAdmin : undefined}
       />
 
       {/* Floating WhatsApp Quick Chat & Order Button */}

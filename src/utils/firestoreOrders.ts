@@ -21,6 +21,7 @@ import {
   db,
   handleFirestoreError,
   isAuthorizedAdminUser,
+  isMasterAdmin,
   OperationType,
 } from '../firebase';
 import { OrderDetails, Product } from '../types';
@@ -456,19 +457,23 @@ export async function runLiveCloudDiagnostics(
   user: User,
   realtimeMode: RealtimeSyncMode = 'connecting'
 ): Promise<CloudDiagnosticsReport> {
+  if (!isMasterAdmin(user)) {
+    throw new Error('Access denied: Cloud & Diagnostics is restricted to Master Admin only.');
+  }
+
   const checks: CloudDiagnosticCheck[] = [];
   let cloudOrderCount = 0;
   let cloudProductOverrideCount = 0;
 
   // 1. Firebase Auth Verification
-  const isAllowed = isAuthorizedAdminUser(user);
+  const isAllowed = isMasterAdmin(user);
   checks.push({
     id: 'firebase-auth',
-    label: 'Firebase Authentication (Google OAuth)',
+    label: 'Firebase Authentication (Google OAuth — Master Admin)',
     status: isAllowed ? 'connected' : 'error',
     detail: isAllowed
-      ? `Verified Google session (${user.email}) — Allowlist enforced (${ALLOWED_ADMIN_EMAILS.length} approved super admin accounts)`
-      : 'Session is not verified against the administrator allowlist.',
+      ? `Verified Google Master Admin session (${user.email}) — Two-tier allowlist active (${ALLOWED_ADMIN_EMAILS.length} approved admin accounts)`
+      : 'Session is not verified as Master Admin.',
   });
 
   // 2. Firestore Live Server Reachability + Orders Collection Read

@@ -130,7 +130,6 @@ interface SidebarMenuProps {
   customerOrderCount?: number;
   onQuickViewProduct: (product: Product) => void;
   onOpenAboutUs?: () => void;
-  onOpenAdmin?: () => void;
 }
 
 export const SidebarMenu: React.FC<SidebarMenuProps> = ({
@@ -150,7 +149,6 @@ export const SidebarMenu: React.FC<SidebarMenuProps> = ({
   customerOrderCount = 0,
   onQuickViewProduct,
   onOpenAboutUs,
-  onOpenAdmin,
 }) => {
   const [expandedCategory, setExpandedCategory] = useState<CategoryId | null>(null);
   const [localSearch, setLocalSearch] = useState('');
@@ -595,30 +593,6 @@ export const SidebarMenu: React.FC<SidebarMenuProps> = ({
                   </div>
                 </div>
                 <ArrowRight className="w-3.5 h-3.5 text-emerald-700 flex-shrink-0" />
-              </button>
-            )}
-
-            {/* Admin Portal Entry */}
-            {onOpenAdmin && (
-              <button
-                id="sidebar-admin-entry-btn"
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onOpenAdmin();
-                }}
-                className="w-full p-3 rounded-2xl bg-slate-50 hover:bg-emerald-50 text-slate-800 hover:text-emerald-900 border border-slate-200 hover:border-emerald-300 transition-colors flex items-center justify-between cursor-pointer"
-              >
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center">
-                    <ShieldCheck className="w-4 h-4" />
-                  </div>
-                  <div className="text-left">
-                    <p className="text-xs font-bold">Admin Panel</p>
-                    <p className="text-[10px] text-slate-500">Google Sign-In (Authorized Staff)</p>
-                  </div>
-                </div>
-                <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
               </button>
             )}
 

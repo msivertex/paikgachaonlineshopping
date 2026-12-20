@@ -23,23 +23,101 @@ googleProvider.setCustomParameters({
   prompt: 'select_account',
 });
 
-// Strict Admin Allowlist (lowercase normalized)
+// Strict Two-Tier Admin Allowlist (lowercase normalized — Google sign-in ONLY)
+export const MASTER_ADMIN_EMAIL = 'msivertex@gmail.com' as const;
+export const SUPER_ADMIN_EMAIL = 'paikgachaonlineshopping@gmail.com' as const;
+
 export const ALLOWED_ADMIN_EMAILS = [
-  'msivertex@gmail.com',
-  'paikgachaonlineshopping@gmail.com',
+  MASTER_ADMIN_EMAIL,
+  SUPER_ADMIN_EMAIL,
+] as const;
+
+export type AdminRole = 'master_admin' | 'super_admin' | null;
+
+export type AdminCommandTab =
+  | 'orders'
+  | 'products'
+  | 'customers'
+  | 'settings'
+  | 'admins'
+  | 'diagnostics';
+
+export const MASTER_ONLY_ADMIN_TABS: readonly AdminCommandTab[] = [
+  'settings',
+  'admins',
+  'diagnostics',
 ] as const;
 
 export function isAllowedAdminEmail(email: string | null | undefined): boolean {
-  if (!email) return false;
+  if (typeof email !== 'string') return false;
   const normalized = email.trim().toLowerCase();
+  if (!normalized) return false;
   return (ALLOWED_ADMIN_EMAILS as readonly string[]).includes(normalized);
 }
 
-export function isAuthorizedAdminUser(
-  user: Pick<User, 'email' | 'emailVerified'> | null | undefined
+export function isGoogleAuthUser(
+  user: Pick<User, 'providerData'> | null | undefined
 ): boolean {
-  if (!user || !user.email) return false;
-  return user.emailVerified === true && isAllowedAdminEmail(user.email);
+  if (!user || !Array.isArray(user.providerData)) return false;
+  return user.providerData.some((provider) => provider?.providerId === 'google.com');
+}
+
+type AdminCheckUser =
+  | Pick<User, 'email' | 'emailVerified' | 'isAnonymous' | 'providerData'>
+  | null
+  | undefined;
+
+function getVerifiedGoogleEmail(user: AdminCheckUser): string | null {
+  if (!user || user.isAnonymous === true) return null;
+  if (user.emailVerified !== true) return null;
+  if (!isGoogleAuthUser(user)) return null;
+  if (typeof user.email !== 'string') return null;
+  const normalized = user.email.trim().toLowerCase();
+  return normalized || null;
+}
+
+/**
+ * MASTER ADMIN = msivertex@gmail.com (verified Google sign-in only).
+ * Full access: admin management, shop settings, Cloud & Diagnostics, orders/customers/products/invoices.
+ */
+export function isMasterAdmin(user: AdminCheckUser): boolean {
+  return getVerifiedGoogleEmail(user) === MASTER_ADMIN_EMAIL;
+}
+
+/**
+ * SUPER ADMIN = paikgachaonlineshopping@gmail.com (verified Google sign-in only).
+ * Daily shop operations only: orders, products, customers, invoices.
+ * Strictly denied master settings, admin management, and Cloud & Diagnostics.
+ */
+export function isSuperAdmin(user: AdminCheckUser): boolean {
+  return getVerifiedGoogleEmail(user) === SUPER_ADMIN_EMAIL;
+}
+
+/**
+ * Returns the verified Google admin category ('master_admin' | 'super_admin') or null.
+ * Never relies on any client-editable profile `role` field.
+ */
+export function getAdminRole(user: AdminCheckUser): AdminRole {
+  if (isMasterAdmin(user)) return 'master_admin';
+  if (isSuperAdmin(user)) return 'super_admin';
+  return null;
+}
+
+export function getAdminRoleLabel(role: AdminRole): 'MASTER ADMIN' | 'SUPER ADMIN' | null {
+  if (role === 'master_admin') return 'MASTER ADMIN';
+  if (role === 'super_admin') return 'SUPER ADMIN';
+  return null;
+}
+
+/**
+ * Centralized Single Source of Truth for Admin Authorization (either Master Admin or Super Admin).
+ */
+export function isAdmin(user: AdminCheckUser): boolean {
+  return isMasterAdmin(user) || isSuperAdmin(user);
+}
+
+export function isAuthorizedAdminUser(user: AdminCheckUser): boolean {
+  return isAdmin(user);
 }
 
 export async function signInAdminWithGoogle() {

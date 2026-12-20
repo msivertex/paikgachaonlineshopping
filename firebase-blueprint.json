@@ -363,6 +363,67 @@
         }
       },
       "required": ["uid", "productIds", "updatedAt"]
+    },
+    "ShopSettings": {
+      "title": "ShopSettings",
+      "description": "Master-only shop configuration settings (store contact, delivery fee notes, COD toggle, announcement note).",
+      "type": "object",
+      "properties": {
+        "storeName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Official shop name."
+        },
+        "supportEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "description": "Official customer support email."
+        },
+        "hotlinePhone": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Store order hotline phone number."
+        },
+        "paikgachaDeliveryFee": {
+          "type": "number",
+          "description": "Standard delivery fee inside Paikgacha in BDT."
+        },
+        "regionalDeliveryFee": {
+          "type": "number",
+          "description": "Regional delivery fee for Khulna/Bagerhat/Satkhira/Jashore in BDT."
+        },
+        "codEnabled": {
+          "type": "boolean",
+          "description": "Whether Cash on Delivery is enabled."
+        },
+        "announcementNote": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Internal store operations note managed by Master Admin."
+        },
+        "updatedByEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "description": "Master Admin email who last updated settings."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore server timestamp of last settings update."
+        }
+      },
+      "required": [
+        "storeName",
+        "supportEmail",
+        "hotlinePhone",
+        "paikgachaDeliveryFee",
+        "regionalDeliveryFee",
+        "codEnabled",
+        "updatedByEmail",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -370,25 +431,31 @@
       "schema": {
         "$ref": "#/entities/Order"
       },
-      "description": "Customer order documents with POS- order IDs; manageable by authorized admins and readable/listable strictly by the owning signed-in customer (createdByUid == request.auth.uid) for real-time order tracking."
+      "description": "Customer order documents with POS- order IDs; manageable by Master Admin and Super Admin, and readable/listable strictly by the owning signed-in customer."
     },
     "/products/{productId}": {
       "schema": {
         "$ref": "#/entities/ProductInventory"
       },
-      "description": "Product catalog additions, edits, stock overrides, and deletions readable publicly and writable only by authorized admins."
+      "description": "Product catalog additions, edits, stock overrides, and deletions readable publicly and writable by Master Admin and Super Admin."
     },
     "/categories/{categoryId}": {
       "schema": {
         "$ref": "#/entities/Category"
       },
-      "description": "Category additions and edits readable publicly and writable only by authorized admins."
+      "description": "Category additions and edits readable publicly and writable by Master Admin and Super Admin."
     },
     "/admins/{uid}": {
       "schema": {
         "$ref": "#/entities/AdminAccount"
       },
-      "description": "Admin session records restricted strictly to the owning verified admin."
+      "description": "Admin session audit records. Master Admin can inspect all admin sessions; Super Admin can only record/read their own session."
+    },
+    "/shop_settings/{settingId}": {
+      "schema": {
+        "$ref": "#/entities/ShopSettings"
+      },
+      "description": "Master-only shop configuration settings; strictly denied to Super Admin, customers, and guests."
     },
     "/customers/{uid}": {
       "schema": {

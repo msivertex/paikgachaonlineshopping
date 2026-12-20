@@ -22,7 +22,19 @@ import {
   Save,
   ShieldCheck,
   Heart,
+  Crown,
+  ShoppingBag,
+  Users,
+  Settings,
+  Cloud,
+  Shield,
 } from 'lucide-react';
+import {
+  getAdminRole,
+  getAdminRoleLabel,
+  isMasterAdmin,
+  type AdminCommandTab,
+} from '../firebase';
 import { UserProfile, OrderDetails } from '../types';
 import { PAIKGACHA_UNIONS } from '../data/products';
 import { InvoiceModal } from './InvoiceModal';
@@ -77,6 +89,7 @@ interface AuthModalProps {
   initialSection?: 'orders' | 'profile';
   wishlistCount?: number;
   onOpenWishlist?: () => void;
+  onOpenAdmin?: (tab?: AdminCommandTab) => void;
 }
 
 export const AuthModal: React.FC<AuthModalProps> = ({
@@ -92,6 +105,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   initialSection = 'orders',
   wishlistCount = 0,
   onOpenWishlist,
+  onOpenAdmin,
 }) => {
   const [activeTab, setActiveTab] = useState<'login' | 'signup' | 'forgot'>('login');
   const [signedInSection, setSignedInSection] = useState<'orders' | 'profile'>(initialSection);
@@ -190,6 +204,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   }, [user?.accountKey, user?.uid]);
 
   if (!isOpen) return null;
+
+  // Strictly verified Google admin role (null for guests, mobile/email users, and normal Google customers)
+  const adminRole = getAdminRole(firebaseUser);
+  const adminRoleLabel = getAdminRoleLabel(adminRole);
+  const isMaster = isMasterAdmin(firebaseUser);
 
   const accountOrders = filterOrdersForCustomer(orders, user);
   const selectedDetailOrder = selectedDetailOrderId
@@ -517,9 +536,28 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full inline-block">
                     {user.authProvider === 'google' ? 'Google Account' : 'Customer Account'}
                   </span>
-                  <h3 className="font-extrabold text-emerald-950 text-sm sm:text-base mt-0.5 truncate">
-                    {user.name}
-                  </h3>
+                  <div className="flex flex-wrap items-center gap-2 mt-0.5">
+                    <h3 className="font-extrabold text-emerald-950 text-sm sm:text-base truncate">
+                      {user.name}
+                    </h3>
+                    {adminRoleLabel && (
+                      <span
+                        id="profile-admin-role-badge"
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider shadow-2xs flex-shrink-0 ${
+                          isMaster
+                            ? 'bg-amber-400 text-slate-950 border border-amber-500/60'
+                            : 'bg-emerald-700 text-white border border-emerald-800'
+                        }`}
+                      >
+                        {isMaster ? (
+                          <Crown className="w-3 h-3" />
+                        ) : (
+                          <ShieldCheck className="w-3 h-3" />
+                        )}
+                        <span>{adminRoleLabel}</span>
+                      </span>
+                    )}
+                  </div>
                   {user.email && (
                     <p className="text-[11px] text-slate-600 truncate">{user.email}</p>
                   )}
@@ -537,6 +575,155 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <span>{isLoggingOut ? '...' : 'Logout'}</span>
               </button>
             </div>
+
+            {/* Admin Controls Panel — lives strictly inside Profile for the 2 verified Google admin emails ONLY */}
+            {adminRole && onOpenAdmin && (
+              <div
+                id="profile-admin-controls"
+                className="p-3.5 rounded-2xl bg-slate-950 text-white border border-slate-800 space-y-3 shadow-sm"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div
+                      className={`w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 ${
+                        isMaster
+                          ? 'bg-amber-400 text-slate-950'
+                          : 'bg-emerald-500 text-slate-950'
+                      }`}
+                    >
+                      {isMaster ? (
+                        <Crown className="w-4 h-4" />
+                      ) : (
+                        <ShieldCheck className="w-4 h-4" />
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-extrabold truncate">
+                        {isMaster ? 'Master Admin Controls' : 'Super Admin Controls'}
+                      </p>
+                      <p className="text-[10px] text-slate-400 truncate">
+                        {isMaster
+                          ? 'Full shop, settings, admin management & diagnostics'
+                          : 'Daily operations: orders, products, customers & invoices'}
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    id="account-open-admin-center-btn"
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onOpenAdmin('orders');
+                    }}
+                    className={`px-3 py-1.5 rounded-xl text-[11px] font-extrabold transition-colors flex-shrink-0 cursor-pointer ${
+                      isMaster
+                        ? 'bg-amber-400 hover:bg-amber-300 text-slate-950'
+                        : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'
+                    }`}
+                  >
+                    Command Center
+                  </button>
+                </div>
+
+                {/* Daily Shop Operations — both Master Admin & Super Admin */}
+                <div className="grid grid-cols-3 gap-2">
+                  <button
+                    id="profile-admin-orders-btn"
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onOpenAdmin('orders');
+                    }}
+                    className="p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-left transition-colors cursor-pointer space-y-1"
+                  >
+                    <ShoppingBag className="w-3.5 h-3.5 text-emerald-400" />
+                    <p className="text-[11px] font-bold text-white leading-tight">Orders &amp; Invoices</p>
+                  </button>
+
+                  <button
+                    id="profile-admin-products-btn"
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onOpenAdmin('products');
+                    }}
+                    className="p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-left transition-colors cursor-pointer space-y-1"
+                  >
+                    <Package className="w-3.5 h-3.5 text-amber-400" />
+                    <p className="text-[11px] font-bold text-white leading-tight">Products &amp; Stock</p>
+                  </button>
+
+                  <button
+                    id="profile-admin-customers-btn"
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onOpenAdmin('customers');
+                    }}
+                    className="p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-left transition-colors cursor-pointer space-y-1"
+                  >
+                    <Users className="w-3.5 h-3.5 text-sky-400" />
+                    <p className="text-[11px] font-bold text-white leading-tight">Customers</p>
+                  </button>
+                </div>
+
+                {/* Master-Only Controls — strictly rendered ONLY for MASTER ADMIN (msivertex@gmail.com) */}
+                {isMaster && (
+                  <div className="pt-2 border-t border-slate-800 space-y-1.5">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                      Master Admin Exclusive
+                    </p>
+                    <div className="grid grid-cols-3 gap-2">
+                      <button
+                        id="profile-master-settings-btn"
+                        type="button"
+                        onClick={() => {
+                          onClose();
+                          onOpenAdmin('settings');
+                        }}
+                        className="p-2.5 rounded-xl bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/30 text-left transition-colors cursor-pointer space-y-1"
+                      >
+                        <Settings className="w-3.5 h-3.5 text-amber-300" />
+                        <p className="text-[11px] font-bold text-amber-100 leading-tight">
+                          Shop Settings
+                        </p>
+                      </button>
+
+                      <button
+                        id="profile-master-admins-btn"
+                        type="button"
+                        onClick={() => {
+                          onClose();
+                          onOpenAdmin('admins');
+                        }}
+                        className="p-2.5 rounded-xl bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/30 text-left transition-colors cursor-pointer space-y-1"
+                      >
+                        <Shield className="w-3.5 h-3.5 text-amber-300" />
+                        <p className="text-[11px] font-bold text-amber-100 leading-tight">
+                          Admin Mgmt
+                        </p>
+                      </button>
+
+                      <button
+                        id="profile-master-diagnostics-btn"
+                        type="button"
+                        onClick={() => {
+                          onClose();
+                          onOpenAdmin('diagnostics');
+                        }}
+                        className="p-2.5 rounded-xl bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/30 text-left transition-colors cursor-pointer space-y-1"
+                      >
+                        <Cloud className="w-3.5 h-3.5 text-amber-300" />
+                        <p className="text-[11px] font-bold text-amber-100 leading-tight">
+                          Diagnostics
+                        </p>
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Signed-in Navigation Tabs: My Orders & Tracking vs Profile & Address (+ Wishlist shortcut) */}
             <div className={`grid ${onOpenWishlist ? 'grid-cols-3' : 'grid-cols-2'} p-1 bg-slate-100 rounded-2xl gap-1`}>

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
-import { Loader2, ShieldCheck } from 'lucide-react';
-import { auth, isAuthorizedAdminUser } from '../firebase';
+import { ArrowLeft, Loader2, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { auth, isAdmin, type AdminCommandTab } from '../firebase';
 import { Category, OrderDetails, OrderStatus, Product, UserProfile } from '../types';
 import { AdminLoginPage } from './AdminLoginPage';
 import { AdminDashboard } from './AdminDashboard';
@@ -11,6 +11,7 @@ export type AdminSubRoute = 'login' | 'dashboard';
 
 interface AdminPortalProps {
   subRoute: AdminSubRoute;
+  initialTab?: AdminCommandTab;
   localOrders: OrderDetails[];
   localUser: UserProfile | null;
   catalogProducts: Product[];
@@ -27,6 +28,7 @@ interface AdminPortalProps {
 
 export const AdminPortal: React.FC<AdminPortalProps> = ({
   subRoute,
+  initialTab = 'orders',
   localOrders,
   localUser,
   catalogProducts,
@@ -42,9 +44,6 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 }) => {
   const [firebaseUser, setFirebaseUser] = useState<User | null>(auth.currentUser);
   const [authReady, setAuthReady] = useState<boolean>(false);
-  const [redirectedFromProtected, setRedirectedFromProtected] = useState<boolean>(
-    subRoute !== 'login'
-  );
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (nextUser) => {
@@ -54,20 +53,32 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
     return () => unsubscribe();
   }, []);
 
-  const isAuthorized = isAuthorizedAdminUser(firebaseUser);
+  // Centralized verified Google admin check — never trusts localUser / profile role fields
+  const isAuthorized = isAdmin(firebaseUser);
 
-  // Enforce strict route protection and redirects
+  // Detect any non-admin session (mobile/email local account or non-allowlisted Google account)
+  const hasNonAdminSession = !isAuthorized && Boolean(firebaseUser || localUser);
+
+  // Non-admins directly opening /admin or #/admin/dashboard, or any signed-in non-admin customer
+  // opening any admin route, must receive Access Denied and redirect cleanly back to storefront.
+  const shouldDenyAndRedirect =
+    authReady && !isAuthorized && (subRoute !== 'login' || hasNonAdminSession);
+
   useEffect(() => {
     if (!authReady) return;
 
-    if (!isAuthorized && subRoute !== 'login') {
-      setRedirectedFromProtected(true);
-      onNavigateAdminRoute('login');
-    } else if (isAuthorized && subRoute !== 'dashboard') {
-      setRedirectedFromProtected(false);
+    if (isAuthorized && subRoute !== 'dashboard') {
       onNavigateAdminRoute('dashboard');
+      return;
     }
-  }, [authReady, isAuthorized, subRoute, onNavigateAdminRoute]);
+
+    if (shouldDenyAndRedirect) {
+      const timer = window.setTimeout(() => {
+        onExitAdmin();
+      }, 1800);
+      return () => window.clearTimeout(timer);
+    }
+  }, [authReady, isAuthorized, subRoute, shouldDenyAndRedirect, onNavigateAdminRoute, onExitAdmin]);
 
   if (!authReady) {
     return (
@@ -83,12 +94,45 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
     );
   }
 
-  // Strictly block rendering of AdminDashboard unless user is verified & allowlisted
+  // Strictly deny access & redirect to storefront for non-admins hitting protected admin routes
+  if (shouldDenyAndRedirect) {
+    return (
+      <div
+        id="admin-access-denied-redirect"
+        role="alert"
+        className="min-h-screen bg-slate-50 flex items-center justify-center p-4 sm:p-6 font-sans"
+      >
+        <div className="w-full max-w-md bg-white rounded-3xl border border-rose-200 shadow-lg p-6 sm:p-8 text-center space-y-4">
+          <div className="w-14 h-14 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center mx-auto">
+            <ShieldAlert className="w-7 h-7" />
+          </div>
+          <div className="space-y-1.5">
+            <h1 className="text-lg font-extrabold text-slate-900">Access Denied</h1>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              This area is restricted to authorized Paikgacha Online Shopping administrators.
+              Redirecting you back to the storefront...
+            </p>
+          </div>
+          <button
+            id="access-denied-return-storefront-btn"
+            type="button"
+            onClick={onExitAdmin}
+            className="w-full py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Return to Storefront</span>
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // Only unauthenticated direct navigation to #/admin/login shows Google admin sign-in
   if (!isAuthorized || !firebaseUser) {
     return (
       <AdminLoginPage
         firebaseUser={firebaseUser}
-        wasRedirectedFromProtectedRoute={redirectedFromProtected}
+        wasRedirectedFromProtectedRoute={false}
         onExitAdmin={onExitAdmin}
       />
     );
@@ -97,6 +141,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   return (
     <AdminDashboard
       firebaseUser={firebaseUser}
+      initialTab={initialTab}
       localOrders={localOrders}
       localUser={localUser}
       catalogProducts={catalogProducts}

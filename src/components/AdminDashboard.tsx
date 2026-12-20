@@ -31,9 +31,24 @@ import {
   Trash2,
   Layers,
   Tag,
+  Settings,
+  Shield,
+  ShieldAlert,
+  Lock,
+  Save,
 } from 'lucide-react';
 import { Category, OrderDetails, OrderStatus, Product, UserProfile } from '../types';
-import { isAuthorizedAdminUser, signOutAdmin } from '../firebase';
+import {
+  getAdminRole,
+  getAdminRoleLabel,
+  isAuthorizedAdminUser,
+  isMasterAdmin,
+  MASTER_ADMIN_EMAIL,
+  MASTER_ONLY_ADMIN_TABS,
+  signOutAdmin,
+  SUPER_ADMIN_EMAIL,
+  type AdminCommandTab,
+} from '../firebase';
 import {
   fetchAdminOrders,
   recordAdminLogin,
@@ -41,6 +56,14 @@ import {
   updateAdminOrderStatus,
   type CloudDiagnosticsReport,
 } from '../utils/firestoreOrders';
+import {
+  DEFAULT_SHOP_SETTINGS,
+  fetchMasterAdminAuditRecords,
+  fetchMasterShopSettings,
+  saveMasterShopSettings,
+  type AdminAuditRecord,
+  type ShopSettingsData,
+} from '../utils/masterAdminSettings';
 import type { RealtimeSyncMode } from '../utils/supabaseProducts';
 import {
   computeDashboardMetrics,
@@ -60,7 +83,6 @@ import { AdminCustomerHistoryModal } from './AdminCustomerHistoryModal';
 import { InvoiceModal } from './InvoiceModal';
 import { handleProductImageError, resolveProductImageUrl } from '../utils/productImages';
 
-type CommandCenterTab = 'orders' | 'products' | 'customers' | 'diagnostics';
 type CatalogSubView = 'products' | 'categories';
 type OrderStatusFilter = 'All' | OrderStatus;
 
@@ -77,6 +99,7 @@ const ORDER_STATUS_FILTERS: OrderStatusFilter[] = [
 
 interface AdminDashboardProps {
   firebaseUser: User;
+  initialTab?: AdminCommandTab;
   localOrders: OrderDetails[];
   localUser: UserProfile | null;
   catalogProducts: Product[];
@@ -92,6 +115,7 @@ interface AdminDashboardProps {
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   firebaseUser,
+  initialTab = 'orders',
   localOrders,
   localUser,
   catalogProducts,
@@ -104,7 +128,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onUpdateLocalOrderStatus,
   onExitAdmin,
 }) => {
-  const [activeTab, setActiveTab] = useState<CommandCenterTab>('orders');
+  const adminRole = getAdminRole(firebaseUser);
+  const adminRoleLabel = getAdminRoleLabel(adminRole);
+  const isMaster = isMasterAdmin(firebaseUser);
+
+  const [activeTab, setActiveTab] = useState<AdminCommandTab>(initialTab);
+  const isMasterSectionDenied = MASTER_ONLY_ADMIN_TABS.includes(activeTab) && !isMaster;
   const [cloudOrders, setCloudOrders] = useState<OrderDetails[]>([]);
   const [isLoadingData, setIsLoadingData] = useState<boolean>(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -138,9 +167,27 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   // Utility Modals
   const [isBrandLogosOpen, setIsBrandLogosOpen] = useState<boolean>(false);
 
-  // Live Diagnostics state
+  // Live Diagnostics state (Master Admin only)
   const [diagnosticsReport, setDiagnosticsReport] = useState<CloudDiagnosticsReport | null>(null);
   const [isRunningDiagnostics, setIsRunningDiagnostics] = useState<boolean>(false);
+
+  // Master-Only Shop Settings state
+  const [shopSettings, setShopSettings] = useState<ShopSettingsData>(DEFAULT_SHOP_SETTINGS);
+  const [isLoadingSettings, setIsLoadingSettings] = useState<boolean>(false);
+  const [isSavingSettings, setIsSavingSettings] = useState<boolean>(false);
+  const [settingsLoaded, setSettingsLoaded] = useState<boolean>(false);
+  const [settingsFeedback, setSettingsFeedback] = useState<string | null>(null);
+  const [settingsError, setSettingsError] = useState<string | null>(null);
+
+  // Master-Only Admin Audit Log state
+  const [adminAuditRecords, setAdminAuditRecords] = useState<AdminAuditRecord[]>([]);
+  const [isLoadingAdminAudit, setIsLoadingAdminAudit] = useState<boolean>(false);
+  const [adminAuditLoaded, setAdminAuditLoaded] = useState<boolean>(false);
+  const [adminAuditError, setAdminAuditError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setActiveTab(initialTab);
+  }, [initialTab]);
 
   const loadDashboardData = useCallback(async () => {
     if (!isAuthorizedAdminUser(firebaseUser)) return;
@@ -165,7 +212,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   }, [firebaseUser, catalogProducts, onRefreshCatalog]);
 
   const executeLiveDiagnostics = useCallback(async () => {
-    if (!isAuthorizedAdminUser(firebaseUser)) return;
+    if (!isMasterAdmin(firebaseUser)) return;
     setIsRunningDiagnostics(true);
     try {
       const report = await runLiveCloudDiagnostics(firebaseUser, realtimeSyncMode);
@@ -175,16 +222,89 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     }
   }, [firebaseUser, realtimeSyncMode]);
 
+  const loadMasterSettings = useCallback(async () => {
+    if (!isMasterAdmin(firebaseUser)) return;
+    setIsLoadingSettings(true);
+    setSettingsError(null);
+    try {
+      const data = await fetchMasterShopSettings(firebaseUser);
+      setShopSettings(data);
+      setSettingsLoaded(true);
+    } catch (err) {
+      setSettingsError(
+        err instanceof Error ? err.message : 'Unable to load shop settings from Firestore.'
+      );
+    } finally {
+      setIsLoadingSettings(false);
+    }
+  }, [firebaseUser]);
+
+  const handleSaveShopSettings = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isMasterAdmin(firebaseUser)) {
+      setSettingsError('Access denied: Only Master Admin can save shop settings.');
+      return;
+    }
+    setIsSavingSettings(true);
+    setSettingsFeedback(null);
+    setSettingsError(null);
+    try {
+      const saved = await saveMasterShopSettings(firebaseUser, shopSettings);
+      setShopSettings(saved);
+      setSettingsFeedback('Shop settings saved to Cloud Firestore.');
+    } catch (err) {
+      setSettingsError(
+        err instanceof Error ? err.message : 'Failed to save shop settings.'
+      );
+    } finally {
+      setIsSavingSettings(false);
+    }
+  };
+
+  const loadMasterAdminAudit = useCallback(async () => {
+    if (!isMasterAdmin(firebaseUser)) return;
+    setIsLoadingAdminAudit(true);
+    setAdminAuditError(null);
+    try {
+      const records = await fetchMasterAdminAuditRecords(firebaseUser);
+      setAdminAuditRecords(records);
+      setAdminAuditLoaded(true);
+    } catch (err) {
+      setAdminAuditError(
+        err instanceof Error ? err.message : 'Unable to load administrator session records.'
+      );
+    } finally {
+      setIsLoadingAdminAudit(false);
+    }
+  }, [firebaseUser]);
+
   useEffect(() => {
     void loadDashboardData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [firebaseUser]);
 
   useEffect(() => {
+    if (!isMaster) return;
     if (activeTab === 'diagnostics' && !diagnosticsReport && !isRunningDiagnostics) {
       void executeLiveDiagnostics();
+    } else if (activeTab === 'settings' && !settingsLoaded && !isLoadingSettings) {
+      void loadMasterSettings();
+    } else if (activeTab === 'admins' && !adminAuditLoaded && !isLoadingAdminAudit) {
+      void loadMasterAdminAudit();
     }
-  }, [activeTab, diagnosticsReport, isRunningDiagnostics, executeLiveDiagnostics]);
+  }, [
+    isMaster,
+    activeTab,
+    diagnosticsReport,
+    isRunningDiagnostics,
+    executeLiveDiagnostics,
+    settingsLoaded,
+    isLoadingSettings,
+    loadMasterSettings,
+    adminAuditLoaded,
+    isLoadingAdminAudit,
+    loadMasterAdminAudit,
+  ]);
 
   const allOrders = useMemo(
     () => mergeOrdersById(cloudOrders, localOrders),
@@ -361,7 +481,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const adminDisplayName =
     firebaseUser.displayName?.trim() ||
     firebaseUser.email?.split('@')[0] ||
-    'Master Administrator';
+    (isMaster ? 'Master Administrator' : 'Super Administrator');
 
   const formatBDT = (amount: number) => `৳${amount.toLocaleString('en-BD')}`;
 
@@ -377,20 +497,37 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       >
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-amber-400/15 border border-amber-400/40 text-amber-400 flex items-center justify-center flex-shrink-0">
-              <Crown className="w-5 h-5" />
+            <div
+              className={`w-10 h-10 rounded-xl border flex items-center justify-center flex-shrink-0 ${
+                isMaster
+                  ? 'bg-amber-400/15 border-amber-400/40 text-amber-400'
+                  : 'bg-emerald-500/15 border-emerald-400/40 text-emerald-300'
+              }`}
+            >
+              {isMaster ? <Crown className="w-5 h-5" /> : <ShieldCheck className="w-5 h-5" />}
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2.5">
                 <h1 className="text-base sm:text-lg font-extrabold tracking-tight text-white">
-                  Super Admin Command Center
+                  {isMaster ? 'Master Admin Command Center' : 'Super Admin Command Center'}
                 </h1>
-                <span
-                  id="primary-super-admin-badge"
-                  className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-amber-400 text-slate-950 text-[10px] font-black uppercase tracking-wider whitespace-nowrap shrink-0"
-                >
-                  PRIMARY SUPER ADMIN
-                </span>
+                {adminRoleLabel && (
+                  <span
+                    id="admin-header-role-badge"
+                    className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider whitespace-nowrap shrink-0 ${
+                      isMaster
+                        ? 'bg-amber-400 text-slate-950'
+                        : 'bg-emerald-500 text-slate-950'
+                    }`}
+                  >
+                    {isMaster ? (
+                      <Crown className="w-3 h-3" />
+                    ) : (
+                      <ShieldCheck className="w-3 h-3" />
+                    )}
+                    <span>{adminRoleLabel}</span>
+                  </span>
+                )}
               </div>
               <p className="text-xs text-slate-400 mt-0.5">
                 MSI VERTEX Administration • Paikgacha, Khulna
@@ -434,8 +571,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         >
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
             <div className="flex items-center gap-4 min-w-0">
-              <div className="w-14 h-14 rounded-2xl bg-amber-400/15 border border-amber-400/40 text-amber-300 flex items-center justify-center flex-shrink-0">
-                <Crown className="w-7 h-7" />
+              <div
+                className={`w-14 h-14 rounded-2xl border flex items-center justify-center flex-shrink-0 ${
+                  isMaster
+                    ? 'bg-amber-400/15 border-amber-400/40 text-amber-300'
+                    : 'bg-emerald-400/15 border-emerald-400/40 text-emerald-200'
+                }`}
+              >
+                {isMaster ? <Crown className="w-7 h-7" /> : <ShieldCheck className="w-7 h-7" />}
               </div>
 
               <div className="min-w-0 space-y-1">
@@ -446,8 +589,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   >
                     {adminDisplayName}
                   </h2>
-                  <span className="text-xs font-bold text-amber-300 whitespace-nowrap">
-                    · Authorized Master Administrator
+                  <span
+                    className={`text-xs font-bold whitespace-nowrap ${
+                      isMaster ? 'text-amber-300' : 'text-emerald-200'
+                    }`}
+                  >
+                    {isMaster
+                      ? '· Authorized Master Administrator (Full Control)'
+                      : '· Authorized Super Administrator (Daily Shop Operations)'}
                   </span>
                 </div>
                 <p
@@ -457,7 +606,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   {firebaseUser.email}
                 </p>
                 <p className="text-xs text-emerald-300/85">
-                  Verified Google Super Admin Session · Paikgacha Online Shopping ({catalogProducts.length} Catalog Products · {catalogCategories.length} Categories)
+                  Verified Google {adminRoleLabel || 'Admin'} Session · Paikgacha Online Shopping ({catalogProducts.length} Catalog Products · {catalogCategories.length} Categories)
                 </p>
               </div>
             </div>
@@ -473,15 +622,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <span>+ Add New Product</span>
               </button>
 
-              <button
-                id="admin-brand-logos-btn"
-                type="button"
-                onClick={() => setIsBrandLogosOpen(true)}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold border border-emerald-400/40 shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <ImageIcon className="w-4 h-4" />
-                <span>Brand Logos</span>
-              </button>
+              {isMaster && (
+                <button
+                  id="admin-brand-logos-btn"
+                  type="button"
+                  onClick={() => setIsBrandLogosOpen(true)}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold border border-emerald-400/40 shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <ImageIcon className="w-4 h-4" />
+                  <span>Brand Logos</span>
+                </button>
+              )}
             </div>
           </div>
         </section>
@@ -650,32 +801,86 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </span>
               </button>
 
-              {/* Tab 3: Cloud & Supabase Diagnostics */}
-              <button
-                id="tab-cloud-diagnostics"
-                role="tab"
-                type="button"
-                aria-selected={activeTab === 'diagnostics'}
-                onClick={() => setActiveTab('diagnostics')}
-                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer border ${
-                  activeTab === 'diagnostics'
-                    ? 'bg-slate-950 text-white border-slate-950'
-                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100 hover:text-slate-900'
-                }`}
-              >
-                <Cloud className="w-4 h-4" />
-                <span>Cloud &amp; Diagnostics</span>
-                <span
-                  id="tab-diagnostics-live-badge"
-                  className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider ${
-                    activeTab === 'diagnostics'
-                      ? 'bg-amber-400 text-slate-950'
-                      : 'bg-emerald-100 text-emerald-800'
-                  }`}
-                >
-                  Live Check
-                </span>
-              </button>
+              {/* Master Admin Exclusive Tabs: Shop Settings, Admin Management, Cloud & Diagnostics */}
+              {isMaster && (
+                <>
+                  <button
+                    id="tab-shop-settings"
+                    role="tab"
+                    type="button"
+                    aria-selected={activeTab === 'settings'}
+                    onClick={() => setActiveTab('settings')}
+                    className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer border ${
+                      activeTab === 'settings'
+                        ? 'bg-slate-950 text-white border-slate-950'
+                        : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100 hover:text-slate-900'
+                    }`}
+                  >
+                    <Settings className="w-4 h-4" />
+                    <span>Shop Settings</span>
+                    <span
+                      className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider ${
+                        activeTab === 'settings'
+                          ? 'bg-amber-400 text-slate-950'
+                          : 'bg-amber-100 text-amber-800'
+                      }`}
+                    >
+                      Master
+                    </span>
+                  </button>
+
+                  <button
+                    id="tab-admin-management"
+                    role="tab"
+                    type="button"
+                    aria-selected={activeTab === 'admins'}
+                    onClick={() => setActiveTab('admins')}
+                    className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer border ${
+                      activeTab === 'admins'
+                        ? 'bg-slate-950 text-white border-slate-950'
+                        : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100 hover:text-slate-900'
+                    }`}
+                  >
+                    <Shield className="w-4 h-4" />
+                    <span>Admin Management</span>
+                    <span
+                      className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider ${
+                        activeTab === 'admins'
+                          ? 'bg-amber-400 text-slate-950'
+                          : 'bg-amber-100 text-amber-800'
+                      }`}
+                    >
+                      Master
+                    </span>
+                  </button>
+
+                  <button
+                    id="tab-cloud-diagnostics"
+                    role="tab"
+                    type="button"
+                    aria-selected={activeTab === 'diagnostics'}
+                    onClick={() => setActiveTab('diagnostics')}
+                    className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer border ${
+                      activeTab === 'diagnostics'
+                        ? 'bg-slate-950 text-white border-slate-950'
+                        : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100 hover:text-slate-900'
+                    }`}
+                  >
+                    <Cloud className="w-4 h-4" />
+                    <span>Cloud &amp; Diagnostics</span>
+                    <span
+                      id="tab-diagnostics-live-badge"
+                      className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider ${
+                        activeTab === 'diagnostics'
+                          ? 'bg-amber-400 text-slate-950'
+                          : 'bg-emerald-100 text-emerald-800'
+                      }`}
+                    >
+                      Live Check
+                    </span>
+                  </button>
+                </>
+              )}
             </div>
 
             <button
@@ -683,24 +888,67 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               type="button"
               onClick={() => {
                 void loadDashboardData();
-                if (activeTab === 'diagnostics') {
+                if (isMaster && activeTab === 'diagnostics') {
                   void executeLiveDiagnostics();
+                } else if (isMaster && activeTab === 'settings') {
+                  void loadMasterSettings();
+                } else if (isMaster && activeTab === 'admins') {
+                  void loadMasterAdminAudit();
                 }
               }}
-              disabled={isLoadingData || isRunningDiagnostics}
+              disabled={isLoadingData || isRunningDiagnostics || isLoadingSettings || isLoadingAdminAudit}
               className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold border border-slate-200 transition-colors disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer self-start lg:self-auto"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${
-                  isLoadingData || isRunningDiagnostics ? 'animate-spin' : ''
+                  isLoadingData || isRunningDiagnostics || isLoadingSettings || isLoadingAdminAudit
+                    ? 'animate-spin'
+                    : ''
                 }`}
               />
               <span>Refresh Data</span>
             </button>
           </div>
 
+          {/* MASTER-ONLY ACCESS DENIED GUARD (Enforced if Super Admin navigates to a Master-only section) */}
+          {isMasterSectionDenied && (
+            <div
+              id="master-only-access-denied"
+              role="alert"
+              className="p-8 sm:p-10 text-center max-w-lg mx-auto space-y-4"
+            >
+              <div className="w-14 h-14 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center mx-auto">
+                <ShieldAlert className="w-7 h-7" />
+              </div>
+              <div className="space-y-1.5">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-rose-100 text-rose-800 text-[10px] font-black uppercase tracking-wider">
+                  <Lock className="w-3 h-3" />
+                  <span>Master Admin Exclusive</span>
+                </div>
+                <h3 className="text-lg font-extrabold text-slate-900">
+                  Access Denied — Master Admin Only
+                </h3>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Shop Settings, Admin Management, and Cloud &amp; Diagnostics are strictly
+                  restricted to the Master Admin account ({MASTER_ADMIN_EMAIL}). Your signed-in
+                  Super Admin account ({firebaseUser.email}) has full access to daily shop
+                  operations: Orders, Products, Customers, and Invoices.
+                </p>
+              </div>
+              <button
+                id="denied-return-orders-btn"
+                type="button"
+                onClick={() => setActiveTab('orders')}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition-colors cursor-pointer"
+              >
+                <ShoppingBag className="w-4 h-4" />
+                <span>Return to Orders Management</span>
+              </button>
+            </div>
+          )}
+
           {/* TAB PANEL 1: Full Orders Management (অর্ডারসমূহ) */}
-          {activeTab === 'orders' && (
+          {!isMasterSectionDenied && activeTab === 'orders' && (
             <div id="panel-orders-management" role="tabpanel" className="p-5 space-y-5">
               {/* Status Filter Bar + Order Search */}
               <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
@@ -1484,8 +1732,350 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </div>
           )}
 
-          {/* TAB PANEL 3: Cloud & Diagnostics (Supabase, Cloudinary, EmailJS & Firebase) */}
-          {activeTab === 'diagnostics' && (
+          {/* TAB PANEL 4 (MASTER ONLY): Shop Settings */}
+          {!isMasterSectionDenied && isMaster && activeTab === 'settings' && (
+            <div id="panel-shop-settings" role="tabpanel" className="p-5 space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                <div>
+                  <h3 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                    <Settings className="w-4 h-4 text-amber-600" />
+                    <span>Master Shop Settings (শপ সেটিংস)</span>
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Protected Master Admin configuration stored in Cloud Firestore (/shop_settings/store_config).
+                  </p>
+                </div>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold whitespace-nowrap self-start sm:self-auto">
+                  <Crown className="w-3.5 h-3.5" />
+                  <span>Master Admin Exclusive</span>
+                </span>
+              </div>
+
+              {settingsFeedback && (
+                <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 flex-shrink-0 text-emerald-600" />
+                  <span>{settingsFeedback}</span>
+                </div>
+              )}
+
+              {settingsError && (
+                <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 flex-shrink-0 text-rose-600" />
+                  <span>{settingsError}</span>
+                </div>
+              )}
+
+              {isLoadingSettings ? (
+                <div className="py-10 text-center text-xs text-slate-500 flex items-center justify-center gap-2">
+                  <RefreshCw className="w-4 h-4 animate-spin text-emerald-600" />
+                  <span>Loading Master Shop Settings...</span>
+                </div>
+              ) : (
+                <form onSubmit={handleSaveShopSettings} className="space-y-4 max-w-3xl">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label
+                        htmlFor="master-setting-store-name"
+                        className="block text-xs font-bold text-slate-700 mb-1"
+                      >
+                        Store Name
+                      </label>
+                      <input
+                        id="master-setting-store-name"
+                        type="text"
+                        required
+                        value={shopSettings.storeName}
+                        onChange={(e) =>
+                          setShopSettings((prev) => ({ ...prev, storeName: e.target.value }))
+                        }
+                        className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:bg-white focus:border-emerald-500"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="master-setting-support-email"
+                        className="block text-xs font-bold text-slate-700 mb-1"
+                      >
+                        Support Email
+                      </label>
+                      <input
+                        id="master-setting-support-email"
+                        type="email"
+                        required
+                        value={shopSettings.supportEmail}
+                        onChange={(e) =>
+                          setShopSettings((prev) => ({ ...prev, supportEmail: e.target.value }))
+                        }
+                        className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:bg-white focus:border-emerald-500"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="master-setting-hotline"
+                        className="block text-xs font-bold text-slate-700 mb-1"
+                      >
+                        Hotline / WhatsApp Number
+                      </label>
+                      <input
+                        id="master-setting-hotline"
+                        type="text"
+                        required
+                        value={shopSettings.hotlinePhone}
+                        onChange={(e) =>
+                          setShopSettings((prev) => ({ ...prev, hotlinePhone: e.target.value }))
+                        }
+                        className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:bg-white focus:border-emerald-500"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label
+                          htmlFor="master-setting-paikgacha-fee"
+                          className="block text-xs font-bold text-slate-700 mb-1"
+                        >
+                          Paikgacha Fee (৳)
+                        </label>
+                        <input
+                          id="master-setting-paikgacha-fee"
+                          type="number"
+                          min={0}
+                          required
+                          value={shopSettings.paikgachaDeliveryFee}
+                          onChange={(e) =>
+                            setShopSettings((prev) => ({
+                              ...prev,
+                              paikgachaDeliveryFee: Number(e.target.value) || 0,
+                            }))
+                          }
+                          className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-900 focus:outline-none focus:bg-white focus:border-emerald-500"
+                        />
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="master-setting-regional-fee"
+                          className="block text-xs font-bold text-slate-700 mb-1"
+                        >
+                          Khulna Div. Fee (৳)
+                        </label>
+                        <input
+                          id="master-setting-regional-fee"
+                          type="number"
+                          min={0}
+                          required
+                          value={shopSettings.regionalDeliveryFee}
+                          onChange={(e) =>
+                            setShopSettings((prev) => ({
+                              ...prev,
+                              regionalDeliveryFee: Number(e.target.value) || 0,
+                            }))
+                          }
+                          className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-900 focus:outline-none focus:bg-white focus:border-emerald-500"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="master-setting-announcement"
+                      className="block text-xs font-bold text-slate-700 mb-1"
+                    >
+                      Internal Operations Note / Storefront Notice
+                    </label>
+                    <textarea
+                      id="master-setting-announcement"
+                      rows={2}
+                      value={shopSettings.announcementNote}
+                      onChange={(e) =>
+                        setShopSettings((prev) => ({ ...prev, announcementNote: e.target.value }))
+                      }
+                      placeholder="Optional notice for store operations..."
+                      className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:bg-white focus:border-emerald-500 resize-none"
+                    />
+                  </div>
+
+                  <label className="inline-flex items-center gap-2.5 text-xs font-semibold text-slate-700 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={shopSettings.codEnabled}
+                      onChange={(e) =>
+                        setShopSettings((prev) => ({ ...prev, codEnabled: e.target.checked }))
+                      }
+                      className="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                    />
+                    <span>Cash on Delivery (COD) Enabled across Delivery Zones</span>
+                  </label>
+
+                  <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100">
+                    <p className="text-[11px] text-slate-500">
+                      {shopSettings.updatedAt
+                        ? `Last updated by ${shopSettings.updatedBy || MASTER_ADMIN_EMAIL}`
+                        : 'Changes are protected by Master Admin Firestore security rules.'}
+                    </p>
+                    <button
+                      id="master-save-settings-btn"
+                      type="submit"
+                      disabled={isSavingSettings}
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition-colors disabled:opacity-60 cursor-pointer"
+                    >
+                      <Save className="w-3.5 h-3.5" />
+                      <span>{isSavingSettings ? 'Saving...' : 'Save Shop Settings'}</span>
+                    </button>
+                  </div>
+                </form>
+              )}
+            </div>
+          )}
+
+          {/* TAB PANEL 5 (MASTER ONLY): Admin Management & Access Audit */}
+          {!isMasterSectionDenied && isMaster && activeTab === 'admins' && (
+            <div id="panel-admin-management" role="tabpanel" className="p-5 space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                <div>
+                  <h3 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                    <Shield className="w-4 h-4 text-amber-600" />
+                    <span>Admin Management &amp; Role Access Policy</span>
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Two-tier verified Google Sign-In allowlist enforced in both UI and Firestore Rules.
+                  </p>
+                </div>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold whitespace-nowrap self-start sm:self-auto">
+                  <Crown className="w-3.5 h-3.5" />
+                  <span>Master Admin Exclusive</span>
+                </span>
+              </div>
+
+              {/* Role Matrix Cards */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="p-4 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-amber-400 text-slate-950 text-[10px] font-black uppercase tracking-wider">
+                      <Crown className="w-3 h-3" />
+                      <span>MASTER ADMIN</span>
+                    </span>
+                    <span className="text-[11px] font-bold text-amber-800">Full Access</span>
+                  </div>
+                  <p className="text-xs font-mono font-bold text-slate-900 break-all">
+                    {MASTER_ADMIN_EMAIL}
+                  </p>
+                  <p className="text-[11px] text-slate-600 leading-relaxed">
+                    Google Sign-In required. Full permissions: Admin Management, Master Shop
+                    Settings, Brand Logos, Cloud &amp; Diagnostics, Orders, Products, Categories,
+                    Customers, and Invoices.
+                  </p>
+                </div>
+
+                <div className="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-black uppercase tracking-wider">
+                      <ShieldCheck className="w-3 h-3" />
+                      <span>SUPER ADMIN</span>
+                    </span>
+                    <span className="text-[11px] font-bold text-emerald-800">Daily Shop Work</span>
+                  </div>
+                  <p className="text-xs font-mono font-bold text-slate-900 break-all">
+                    {SUPER_ADMIN_EMAIL}
+                  </p>
+                  <p className="text-[11px] text-slate-600 leading-relaxed">
+                    Google Sign-In required. Daily shop operations: Orders, Products, Categories,
+                    Customers, and Invoices. Explicitly blocked from Master Shop Settings, Admin
+                    Management, and Cloud &amp; Diagnostics.
+                  </p>
+                </div>
+              </div>
+
+              {/* Recent Verified Admin Sessions from Firestore /admins */}
+              <div className="space-y-3 pt-2">
+                <div className="flex items-center justify-between gap-2">
+                  <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                    Verified Admin Sign-In Audit (/admins)
+                  </h4>
+                  <button
+                    id="refresh-admin-audit-btn"
+                    type="button"
+                    onClick={() => void loadMasterAdminAudit()}
+                    disabled={isLoadingAdminAudit}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition-colors disabled:opacity-60 cursor-pointer"
+                  >
+                    <RefreshCw
+                      className={`w-3 h-3 ${isLoadingAdminAudit ? 'animate-spin' : ''}`}
+                    />
+                    <span>Refresh Sessions</span>
+                  </button>
+                </div>
+
+                {adminAuditError && (
+                  <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+                    {adminAuditError}
+                  </div>
+                )}
+
+                {isLoadingAdminAudit ? (
+                  <div className="py-8 text-center text-xs text-slate-500 flex items-center justify-center gap-2">
+                    <RefreshCw className="w-4 h-4 animate-spin text-emerald-600" />
+                    <span>Loading verified administrator sessions...</span>
+                  </div>
+                ) : adminAuditRecords.length === 0 ? (
+                  <div className="py-8 text-center rounded-xl border border-dashed border-slate-200 bg-slate-50 text-xs text-slate-500">
+                    No administrator session logs recorded yet.
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto rounded-xl border border-slate-200">
+                    <table className="w-full text-left border-collapse text-xs">
+                      <thead>
+                        <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                          <th className="py-2.5 px-4">Administrator</th>
+                          <th className="py-2.5 px-4">Email</th>
+                          <th className="py-2.5 px-4">Category</th>
+                          <th className="py-2.5 px-4">Last Verified Login</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {adminAuditRecords.map((rec) => {
+                          const isRecMaster =
+                            rec.email.toLowerCase() === MASTER_ADMIN_EMAIL;
+                          return (
+                            <tr key={rec.uid} className="hover:bg-slate-50/70">
+                              <td className="py-2.5 px-4 font-bold text-slate-900">
+                                {rec.displayName}
+                              </td>
+                              <td className="py-2.5 px-4 font-mono text-slate-700">
+                                {rec.email}
+                              </td>
+                              <td className="py-2.5 px-4">
+                                <span
+                                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-extrabold uppercase ${
+                                    isRecMaster
+                                      ? 'bg-amber-100 text-amber-800'
+                                      : 'bg-emerald-100 text-emerald-800'
+                                  }`}
+                                >
+                                  {isRecMaster ? 'MASTER ADMIN' : 'SUPER ADMIN'}
+                                </span>
+                              </td>
+                              <td className="py-2.5 px-4 text-slate-500 font-mono text-[11px]">
+                                {rec.lastLoginAt
+                                  ? new Date(rec.lastLoginAt).toLocaleString()
+                                  : 'Active'}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* TAB PANEL 6 (MASTER ONLY): Cloud & Diagnostics (Supabase, Cloudinary, EmailJS & Firebase) */}
+          {!isMasterSectionDenied && isMaster && activeTab === 'diagnostics' && (
             <div id="panel-cloud-diagnostics" role="tabpanel" className="p-5 space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
                 <div>
@@ -1802,10 +2392,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       </main>
 
       {/* Modals */}
-      <AdminBrandLogosModal
-        isOpen={isBrandLogosOpen}
-        onClose={() => setIsBrandLogosOpen(false)}
-      />
+      {isMaster && (
+        <AdminBrandLogosModal
+          isOpen={isBrandLogosOpen}
+          onClose={() => setIsBrandLogosOpen(false)}
+        />
+      )}
 
       <AdminProductFormModal
         isOpen={isProductModalOpen}

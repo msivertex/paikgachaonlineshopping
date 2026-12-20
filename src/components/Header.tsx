@@ -43,7 +43,6 @@ interface HeaderProps {
   user: UserProfile | null;
   onQuickViewProduct: (product: Product) => void;
   onOpenAboutUs?: () => void;
-  onOpenAdmin?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -63,7 +62,6 @@ export const Header: React.FC<HeaderProps> = ({
   user,
   onQuickViewProduct,
   onOpenAboutUs,
-  onOpenAdmin,
 }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
@@ -393,7 +391,6 @@ export const Header: React.FC<HeaderProps> = ({
         customerOrderCount={customerOrderCount}
         onQuickViewProduct={onQuickViewProduct}
         onOpenAboutUs={onOpenAboutUs}
-        onOpenAdmin={onOpenAdmin}
       />
     </header>
   );

@@ -9,7 +9,6 @@ import {
   Youtube,
   Send,
   CheckCircle2,
-  ShieldCheck,
   Building2,
   ArrowRight,
 } from 'lucide-react';
@@ -24,7 +23,6 @@ interface FooterProps {
   categories?: Category[];
   onSelectCategory: (cat: CategoryId) => void;
   onOpenAboutUs?: () => void;
-  onOpenAdmin?: () => void;
   onOpenTrustPage?: (page: TrustPageId) => void;
 }
 
@@ -32,7 +30,6 @@ export const Footer: React.FC<FooterProps> = ({
   categories = CATEGORIES,
   onSelectCategory,
   onOpenAboutUs,
-  onOpenAdmin,
   onOpenTrustPage,
 }) => {
   const [newsletterEmail, setNewsletterEmail] = useState('');
@@ -312,24 +309,10 @@ export const Footer: React.FC<FooterProps> = ({
           </nav>
         </div>
 
-        {/* Bottom Copyright & Admin Bar */}
+        {/* Bottom Copyright Bar */}
         <div className="pt-5 border-t border-slate-900 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <div className="flex items-center gap-3">
             <span>© {new Date().getFullYear()} Paikgacha Online Shopping. All rights reserved.</span>
-            {onOpenAdmin && (
-              <>
-                <span className="text-slate-700">•</span>
-                <button
-                  id="footer-admin-entry-btn"
-                  type="button"
-                  onClick={onOpenAdmin}
-                  className="text-slate-400 hover:text-emerald-400 font-semibold transition-colors inline-flex items-center gap-1 cursor-pointer"
-                >
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-                  <span>Admin</span>
-                </button>
-              </>
-            )}
           </div>
 
           <div className="flex items-center gap-4 text-[11px]">

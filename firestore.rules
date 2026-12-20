@@ -21,12 +21,20 @@ service cloud.firestore {
         request.auth.token.email is string;
     }
 
-    function isAdmin() {
+    function isMasterAdmin() {
       return isVerifiedEmail() &&
-        request.auth.token.email in [
-          'msivertex@gmail.com',
-          'paikgachaonlineshopping@gmail.com'
-        ];
+        request.auth.token.firebase.sign_in_provider == 'google.com' &&
+        request.auth.token.email.lower() == 'msivertex@gmail.com';
+    }
+
+    function isSuperAdmin() {
+      return isVerifiedEmail() &&
+        request.auth.token.firebase.sign_in_provider == 'google.com' &&
+        request.auth.token.email.lower() == 'paikgachaonlineshopping@gmail.com';
+    }
+
+    function isAdmin() {
+      return isMasterAdmin() || isSuperAdmin();
     }
 
     function isValidId(id) {
@@ -292,6 +300,44 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
+    function isValidShopSettings(data) {
+      return data.keys().hasOnly([
+          'storeName',
+          'supportEmail',
+          'hotlinePhone',
+          'paikgachaDeliveryFee',
+          'regionalDeliveryFee',
+          'codEnabled',
+          'announcementNote',
+          'updatedByEmail',
+          'updatedAt'
+        ]) &&
+        data.keys().hasAll([
+          'storeName',
+          'supportEmail',
+          'hotlinePhone',
+          'paikgachaDeliveryFee',
+          'regionalDeliveryFee',
+          'codEnabled',
+          'updatedByEmail',
+          'updatedAt'
+        ]) &&
+        isNonEmptyString(data.storeName, 120) &&
+        isNonEmptyString(data.supportEmail, 160) &&
+        isNonEmptyString(data.hotlinePhone, 40) &&
+        data.paikgachaDeliveryFee is number &&
+        data.paikgachaDeliveryFee >= 0 &&
+        data.paikgachaDeliveryFee <= 5000 &&
+        data.regionalDeliveryFee is number &&
+        data.regionalDeliveryFee >= 0 &&
+        data.regionalDeliveryFee <= 5000 &&
+        data.codEnabled is bool &&
+        isOptionalString(data, 'announcementNote', 300) &&
+        data.updatedByEmail is string &&
+        data.updatedByEmail.lower() == 'msivertex@gmail.com' &&
+        data.updatedAt is timestamp;
+    }
+
     // ===============================================================
     // Collection Rules
     // ===============================================================
@@ -397,14 +443,16 @@ service cloud.firestore {
     }
 
     match /admins/{uid} {
-      allow get: if isAdmin() && request.auth.uid == uid;
-      allow list: if false;
+      // Master Admin can audit all admin records; Super Admin can only read/record their own session
+      allow get: if isValidId(uid) &&
+        (isMasterAdmin() || (isSuperAdmin() && request.auth.uid == uid));
+      allow list: if isMasterAdmin();
 
       allow create: if isAdmin() &&
         request.auth.uid == uid &&
         isValidId(uid) &&
         isValidAdminAccount(request.resource.data) &&
-        request.resource.data.email == request.auth.token.email &&
+        request.resource.data.email.lower() == request.auth.token.email.lower() &&
         request.resource.data.lastLoginAt == request.time;
 
       allow update: if isAdmin() &&
@@ -420,6 +468,47 @@ service cloud.firestore {
         request.resource.data.lastLoginAt == request.time;
 
       allow delete: if false;
+    }
+
+    match /shop_settings/{settingId} {
+      // Strictly Master Admin ONLY (Super Admin, customers, and guests are denied)
+      allow get: if isMasterAdmin() && isValidId(settingId);
+      allow list: if false;
+
+      allow create: if isMasterAdmin() &&
+        isValidId(settingId) &&
+        isValidShopSettings(request.resource.data) &&
+        request.resource.data.updatedAt == request.time;
+
+      allow update: if isMasterAdmin() &&
+        isValidId(settingId) &&
+        isValidShopSettings(request.resource.data) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'storeName',
+          'supportEmail',
+          'hotlinePhone',
+          'paikgachaDeliveryFee',
+          'regionalDeliveryFee',
+          'codEnabled',
+          'announcementNote',
+          'updatedByEmail',
+          'updatedAt'
+        ]) &&
+        request.resource.data.updatedAt == request.time;
+
+      allow delete: if false;
+    }
+
+    match /admin_management/{docId} {
+      // Strictly Master Admin ONLY
+      allow get: if isMasterAdmin() && isValidId(docId);
+      allow list, create, update, delete: if false;
+    }
+
+    match /diagnostics/{docId} {
+      // Strictly Master Admin ONLY
+      allow get: if isMasterAdmin() && isValidId(docId);
+      allow list, create, update, delete: if false;
     }
 
     match /customers/{uid} {
