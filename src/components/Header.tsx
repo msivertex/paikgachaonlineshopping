@@ -581,6 +581,28 @@ export const Header: React.FC<HeaderProps> = ({
               </span>
             </button>
 
+            {onOpenMyOrders && (
+              <button
+                id="header-orders-btn"
+                type="button"
+                onClick={onOpenMyOrders}
+                className="relative flex items-center justify-center gap-1.5 min-w-[40px] min-h-[40px] px-2 sm:px-3 py-1.5 sm:py-2 rounded-full border border-slate-200 hover:border-emerald-300 bg-white text-slate-700 hover:text-emerald-800 hover:bg-emerald-50/50 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0"
+                aria-label="View My Orders"
+                title={user ? `My Orders (${customerOrderCount})` : 'My Orders'}
+              >
+                <Package className="w-4 h-4 text-emerald-700" />
+                <span className="hidden lg:inline">Orders</span>
+                {user && customerOrderCount > 0 && (
+                  <span
+                    id="header-orders-count"
+                    className="min-w-[18px] h-[18px] px-1 rounded-full bg-emerald-700 text-white text-[10px] font-black flex items-center justify-center"
+                  >
+                    {customerOrderCount}
+                  </span>
+                )}
+              </button>
+            )}
+
             <button
               id="cart-drawer-trigger"
               onClick={onOpenCart}
@@ -688,13 +710,6 @@ export const Header: React.FC<HeaderProps> = ({
         onSelectCategory={onSelectCategory}
         searchQuery={searchQuery}
         onSearchChange={onSearchChange}
-        user={user}
-        onOpenAuth={onOpenAuth}
-        onOpenWishlist={onOpenWishlist}
-        wishlistCount={wishlistCount}
-        onOpenMyOrders={onOpenMyOrders}
-        customerOrderCount={customerOrderCount}
-        onQuickViewProduct={onQuickViewProduct}
         onOpenAboutUs={onOpenAboutUs}
       />
     </header>

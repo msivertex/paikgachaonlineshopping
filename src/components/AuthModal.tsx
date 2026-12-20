@@ -42,6 +42,7 @@ import { InvoiceModal } from './InvoiceModal';
 import { CustomerOrdersPanel } from './CustomerOrdersPanel';
 import { CustomerOrderDetailModal } from './CustomerOrderDetailModal';
 import {
+  extractEmailJsErrorDetails,
   isValidEmailAddress,
   sendForgotPasswordOtp,
   sha256Hex,
@@ -51,6 +52,7 @@ import {
   buildLocalAccountKey,
   CUSTOMER_DISTRICTS,
   filterOrdersForCustomer,
+  findRegisteredProfileByEmail,
   readIsolatedProfile,
   saveCustomerProfile,
   signInCustomerWithGoogle,
@@ -370,29 +372,53 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     setErrorMsg('');
     setSuccessMsg('');
 
-    if (!isValidEmailAddress(resetEmail)) {
-      setErrorMsg('Please enter a valid email address to receive your OTP code.');
+    const trimmedEmail = resetEmail.trim();
+    if (!trimmedEmail) {
+      setErrorMsg('Please enter your email address to receive your OTP code.');
       return;
     }
+
+    if (!trimmedEmail.includes('@') && /^[+\d\s()-]{7,}$/.test(trimmedEmail)) {
+      setErrorMsg(
+        'Password reset OTP is sent by email. Please enter your registered email address (not a mobile number).'
+      );
+      return;
+    }
+
+    if (!isValidEmailAddress(trimmedEmail)) {
+      setErrorMsg(
+        'Please enter a valid email address (e.g. name@example.com) to receive your OTP code.'
+      );
+      return;
+    }
+
+    const matchedLocalProfile = findRegisteredProfileByEmail(trimmedEmail);
+    const resolvedCustomerName =
+      resetCustomerName.trim() || matchedLocalProfile?.name?.trim() || undefined;
 
     setIsSendingOtp(true);
     try {
       const result = await sendForgotPasswordOtp({
-        email: resetEmail,
-        customerName: resetCustomerName.trim() || undefined,
+        email: trimmedEmail,
+        customerName: resolvedCustomerName,
       });
       setOtpExpiresAt(result.expiresAt);
       setOtpStep('verify');
       setResetOtpCode('');
       setSuccessMsg(
-        `A 6-digit OTP has been sent to ${resetEmail.trim()}. It is valid for ${result.validMinutes} minutes.`
+        `A 6-digit OTP has been sent to ${trimmedEmail}. It is valid for ${result.validMinutes} minutes.`
       );
     } catch (err) {
-      setErrorMsg(
-        err instanceof Error
-          ? `Could not send OTP email: ${err.message}`
-          : 'Failed to send OTP email. Please check your email address and try again.'
-      );
+      const { status, text } = extractEmailJsErrorDetails(err);
+      console.error('[ForgotPassword] OTP email request failed:', {
+        status,
+        text,
+      });
+      const detailedMessage =
+        err instanceof Error && err.message.trim()
+          ? err.message.trim()
+          : `Could not send OTP email (EmailJS${status !== null ? ` HTTP ${status}` : ''}: ${text}).`;
+      setErrorMsg(detailedMessage);
     } finally {
       setIsSendingOtp(false);
     }
@@ -616,10 +642,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   </div>
                 )}
                 <div className="min-w-0 flex-1">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full inline-block">
-                    {user.authProvider === 'google' ? 'Google Account' : 'Customer Account'}
-                  </span>
-                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mt-1">
+                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                     <h3 className="font-extrabold text-emerald-950 text-sm sm:text-base break-words leading-snug">
                       {user.name}
                     </h3>
@@ -641,9 +664,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       </span>
                     )}
                   </div>
-                  {user.email && (
-                    <p className="text-[11px] text-slate-600 break-all mt-0.5">{user.email}</p>
-                  )}
                 </div>
               </div>
 
@@ -684,10 +704,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       <p className="text-xs font-extrabold break-words">
                         {isMaster ? 'Master Admin Controls' : 'Super Admin Controls'}
                       </p>
-                      <p className="text-[10px] text-slate-400 break-words leading-snug">
-                        {isMaster
-                          ? 'Authorized Master Admin · Full Control Access'
-                          : 'Authorized Super Admin · Daily Shop Access'}
+                      <p className="text-[10px] text-amber-300 font-semibold break-words leading-snug">
+                        {isMaster ? 'Full Control Access' : 'Daily Shop Access'}
                       </p>
                     </div>
                   </div>
@@ -1199,21 +1217,25 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             )}
 
             {errorMsg && (
-              <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+              <div
+                id="auth-error-banner"
+                role="alert"
+                className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold break-words leading-relaxed"
+              >
                 {errorMsg}
               </div>
             )}
 
             {successMsg && (
-              <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-start gap-2">
+              <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-start gap-2 break-words">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
-                <span>{successMsg}</span>
+                <span className="min-w-0 break-words">{successMsg}</span>
               </div>
             )}
 
             {activeTab === 'forgot' ? (
               otpStep === 'request' ? (
-                <form onSubmit={handleRequestResetOtp} className="space-y-3">
+                <form onSubmit={handleRequestResetOtp} noValidate className="space-y-3">
                   <p className="text-xs text-slate-600 leading-relaxed">
                     Enter your email address to receive a 6-digit One-Time Password (OTP). The OTP
                     remains valid for <strong>5 minutes</strong>.

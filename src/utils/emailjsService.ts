@@ -1,9 +1,10 @@
 import emailjs from '@emailjs/browser';
-import { INTEGRATION_CONFIG } from '../config/integrations';
+import { VERIFIED_EMAILJS_CONFIG } from '../config/integrations';
 
-export const OTP_VALIDITY_MS = INTEGRATION_CONFIG.emailjs.otpValidMs; // 5 minutes (300,000 ms)
+export const OTP_VALIDITY_MS = VERIFIED_EMAILJS_CONFIG.otpValidMs; // 5 minutes (300,000 ms)
 const MAX_OTP_ATTEMPTS = 5;
 const OTP_STORAGE_KEY = 'pos_password_reset_otp_store';
+const LAST_EMAILJS_ERROR_KEY = 'pos_emailjs_last_error';
 
 interface PendingOtpRecord {
   email: string;
@@ -14,7 +15,130 @@ interface PendingOtpRecord {
   attempts: number;
 }
 
+export interface EmailJsErrorSnapshot {
+  operation: 'otp' | 'order-confirmation';
+  status: number | null;
+  text: string;
+  serviceId: string;
+  templateId: string;
+  at: string;
+}
+
+export class EmailJsSendError extends Error {
+  status: number | null;
+  emailjsText: string;
+  operation: 'otp' | 'order-confirmation';
+
+  constructor(
+    message: string,
+    options: {
+      status: number | null;
+      emailjsText: string;
+      operation: 'otp' | 'order-confirmation';
+    }
+  ) {
+    super(message);
+    this.name = 'EmailJsSendError';
+    this.status = options.status;
+    this.emailjsText = options.emailjsText;
+    this.operation = options.operation;
+  }
+}
+
 const inMemoryOtpStore = new Map<string, PendingOtpRecord>();
+let isEmailJsInitialized = false;
+let lastEmailJsErrorInMemory: EmailJsErrorSnapshot | null = null;
+
+export function maskEmailJsPublicKey(key: string): string {
+  const trimmed = key.trim();
+  if (!trimmed) return 'Not set';
+  if (trimmed.length <= 8) return `${trimmed.slice(0, 2)}••••${trimmed.slice(-2)}`;
+  return `${trimmed.slice(0, 4)}••••••••${trimmed.slice(-4)}`;
+}
+
+function ensureEmailJsInitialized(): void {
+  if (isEmailJsInitialized) return;
+  const { publicKey } = VERIFIED_EMAILJS_CONFIG;
+  if (publicKey) {
+    emailjs.init({ publicKey });
+    isEmailJsInitialized = true;
+  }
+}
+
+export function extractEmailJsErrorDetails(err: unknown): {
+  status: number | null;
+  text: string;
+} {
+  if (err instanceof EmailJsSendError) {
+    return { status: err.status, text: err.emailjsText || err.message };
+  }
+  if (err && typeof err === 'object') {
+    const record = err as Record<string, unknown>;
+    const status = typeof record.status === 'number' ? record.status : null;
+    if (typeof record.text === 'string' && record.text.trim()) {
+      return { status, text: record.text.trim() };
+    }
+    if (typeof record.message === 'string' && record.message.trim()) {
+      return { status, text: record.message.trim() };
+    }
+  }
+  if (typeof err === 'string' && err.trim()) {
+    return { status: null, text: err.trim() };
+  }
+  return { status: null, text: 'Unknown EmailJS error' };
+}
+
+function formatActionableEmailJsMessage(
+  status: number | null,
+  text: string,
+  operation: 'otp' | 'order-confirmation'
+): string {
+  const actionLabel = operation === 'otp' ? 'send OTP email' : 'send order confirmation email';
+  const statusTag = status !== null ? `EmailJS HTTP ${status}` : 'EmailJS';
+  const cleanText = text.replace(/\s+/g, ' ').trim().slice(0, 220);
+
+  if (status === 412 || /gmail_api|invalid grant|insufficient authentication scopes/i.test(cleanText)) {
+    return `Could not ${actionLabel} (${statusTag}: ${cleanText}). Please reconnect the Gmail service in EmailJS dashboard.`;
+  }
+  if (status === 403) {
+    return `Could not ${actionLabel} (${statusTag}: ${cleanText}). Check EmailJS Account Security / allowed domains.`;
+  }
+  if (status === 422 || /recipient/i.test(cleanText)) {
+    return `Could not ${actionLabel} (${statusTag}: ${cleanText}). Check the recipient email address and template To Email ({{email}}).`;
+  }
+  if (status === 429) {
+    return `Too many email requests right now (${statusTag}). Please wait a moment and try again.`;
+  }
+  return `Could not ${actionLabel} (${statusTag}: ${cleanText}).`;
+}
+
+function recordLastEmailJsError(snapshot: EmailJsErrorSnapshot | null): void {
+  lastEmailJsErrorInMemory = snapshot;
+  try {
+    if (snapshot) {
+      sessionStorage.setItem(LAST_EMAILJS_ERROR_KEY, JSON.stringify(snapshot));
+    } else {
+      sessionStorage.removeItem(LAST_EMAILJS_ERROR_KEY);
+    }
+  } catch {
+    // ignore restricted storage contexts
+  }
+}
+
+export function getLastEmailJsError(): EmailJsErrorSnapshot | null {
+  if (lastEmailJsErrorInMemory) return lastEmailJsErrorInMemory;
+  try {
+    const raw = sessionStorage.getItem(LAST_EMAILJS_ERROR_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as EmailJsErrorSnapshot;
+    if (parsed && typeof parsed.text === 'string') {
+      return parsed;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return null;
+}
 
 function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
@@ -102,24 +226,48 @@ export async function sendForgotPasswordOtp(input: {
     throw new Error('Please enter a valid email address.');
   }
 
+  ensureEmailJsInitialized();
+
   const customerName =
     input.customerName?.trim() || normalizedEmail.split('@')[0] || 'Valued Customer';
   const otpCode = generateSecureSixDigitOtp();
 
+  // Exact template variables expected by EmailJS One-Time Password template (To Email: {{email}})
   const templateParams = {
     email: normalizedEmail,
     customer_name: customerName,
     otp_code: otpCode,
   };
 
-  await emailjs.send(
-    INTEGRATION_CONFIG.emailjs.serviceId,
-    INTEGRATION_CONFIG.emailjs.otpTemplateId,
-    templateParams,
-    {
-      publicKey: INTEGRATION_CONFIG.emailjs.publicKey,
-    }
-  );
+  const { serviceId, otpTemplateId, publicKey } = VERIFIED_EMAILJS_CONFIG;
+
+  try {
+    await emailjs.send(serviceId, otpTemplateId, templateParams, { publicKey });
+    recordLastEmailJsError(null);
+  } catch (err) {
+    const { status, text } = extractEmailJsErrorDetails(err);
+    const snapshot: EmailJsErrorSnapshot = {
+      operation: 'otp',
+      status,
+      text,
+      serviceId,
+      templateId: otpTemplateId,
+      at: new Date().toISOString(),
+    };
+    recordLastEmailJsError(snapshot);
+    console.error('[EmailJS] OTP send failed:', {
+      serviceId,
+      templateId: otpTemplateId,
+      maskedPublicKey: maskEmailJsPublicKey(publicKey),
+      status,
+      text,
+    });
+    throw new EmailJsSendError(formatActionableEmailJsMessage(status, text, 'otp'), {
+      status,
+      emailjsText: text,
+      operation: 'otp',
+    });
+  }
 
   const now = Date.now();
   const expiresAt = now + OTP_VALIDITY_MS;
@@ -218,10 +366,13 @@ export async function sendOrderConfirmationEmail(input: {
     return false;
   }
 
+  ensureEmailJsInitialized();
+
   const normalizedOrderId = input.orderId.startsWith('POS-')
     ? input.orderId
     : `POS-${input.orderId.replace(/^POS-?/i, '')}`;
 
+  // Exact template variables expected by EmailJS Order Confirmation template
   const templateParams = {
     email: normalizedEmail,
     customer_name: input.customerName.trim() || 'Valued Customer',
@@ -230,36 +381,67 @@ export async function sendOrderConfirmationEmail(input: {
     delivery_address: input.deliveryAddress.trim(),
   };
 
-  await emailjs.send(
-    INTEGRATION_CONFIG.emailjs.serviceId,
-    INTEGRATION_CONFIG.emailjs.orderConfirmationTemplateId,
-    templateParams,
-    {
-      publicKey: INTEGRATION_CONFIG.emailjs.publicKey,
-    }
-  );
+  const { serviceId, orderConfirmationTemplateId, publicKey } = VERIFIED_EMAILJS_CONFIG;
 
-  return true;
+  try {
+    await emailjs.send(serviceId, orderConfirmationTemplateId, templateParams, { publicKey });
+    recordLastEmailJsError(null);
+    return true;
+  } catch (err) {
+    const { status, text } = extractEmailJsErrorDetails(err);
+    const snapshot: EmailJsErrorSnapshot = {
+      operation: 'order-confirmation',
+      status,
+      text,
+      serviceId,
+      templateId: orderConfirmationTemplateId,
+      at: new Date().toISOString(),
+    };
+    recordLastEmailJsError(snapshot);
+    console.error('[EmailJS] Order confirmation send failed:', {
+      serviceId,
+      templateId: orderConfirmationTemplateId,
+      maskedPublicKey: maskEmailJsPublicKey(publicKey),
+      status,
+      text,
+    });
+    throw new EmailJsSendError(
+      formatActionableEmailJsMessage(status, text, 'order-confirmation'),
+      {
+        status,
+        emailjsText: text,
+        operation: 'order-confirmation',
+      }
+    );
+  }
 }
 
 export interface EmailJsHealthStatus {
   connected: boolean;
   latencyMs: number;
   serviceId: string;
+  otpTemplateId: string;
+  orderTemplateId: string;
+  maskedPublicKey: string;
   templatesConfigured: number;
   otpValidMinutes: number;
+  probeStatus: number | null;
+  probeText: string;
+  lastSendError: EmailJsErrorSnapshot | null;
   detail: string;
 }
 
 /**
  * Verifies EmailJS configuration completeness and live API reachability.
- * Never sends test emails or exposes public/private keys in diagnostic output.
+ * Never sends test emails; prints only verified IDs and masked public key.
  */
 export async function checkEmailJsHealth(): Promise<EmailJsHealthStatus> {
   const { serviceId, publicKey, otpTemplateId, orderConfirmationTemplateId, otpValidMs } =
-    INTEGRATION_CONFIG.emailjs;
+    VERIFIED_EMAILJS_CONFIG;
+  const maskedPublicKey = maskEmailJsPublicKey(publicKey);
   const otpValidMinutes = Math.round(otpValidMs / 60000);
   const templatesConfigured = [otpTemplateId, orderConfirmationTemplateId].filter(Boolean).length;
+  const lastSendError = getLastEmailJsError();
   const started = performance.now();
 
   if (!serviceId || !publicKey || templatesConfigured < 2) {
@@ -267,8 +449,14 @@ export async function checkEmailJsHealth(): Promise<EmailJsHealthStatus> {
       connected: false,
       latencyMs: 0,
       serviceId: serviceId || 'Not set',
+      otpTemplateId: otpTemplateId || 'Not set',
+      orderTemplateId: orderConfirmationTemplateId || 'Not set',
+      maskedPublicKey,
       templatesConfigured,
       otpValidMinutes,
+      probeStatus: null,
+      probeText: 'Configuration incomplete',
+      lastSendError,
       detail: 'EmailJS service ID, client key, or template IDs are incomplete.',
     };
   }
@@ -283,40 +471,72 @@ export async function checkEmailJsHealth(): Promise<EmailJsHealthStatus> {
       signal: controller.signal,
     });
     const latencyMs = Math.round(performance.now() - started);
+    const rawBody = (await response.text().catch(() => '')).replace(/\s+/g, ' ').trim();
+    const probeText = rawBody.slice(0, 120) || response.statusText || `HTTP ${response.status}`;
+
     // EmailJS API responds with 405 Method Not Allowed on GET when reachable and operational
     const reachable = response.status >= 200 && response.status < 500;
+
+    console.info('[EmailJS Diagnostics] Active runtime config:', {
+      serviceId,
+      otpTemplateId,
+      orderTemplateId: orderConfirmationTemplateId,
+      maskedPublicKey,
+      probeStatus: response.status,
+      probeText,
+    });
 
     if (!reachable) {
       return {
         connected: false,
         latencyMs,
         serviceId,
+        otpTemplateId,
+        orderTemplateId: orderConfirmationTemplateId,
+        maskedPublicKey,
         templatesConfigured,
         otpValidMinutes,
-        detail: `EmailJS API returned HTTP ${response.status}.`,
+        probeStatus: response.status,
+        probeText,
+        lastSendError,
+        detail: `EmailJS API returned HTTP ${response.status} (${probeText}; service: ${serviceId}; OTP: ${otpTemplateId}; Order: ${orderConfirmationTemplateId}; key: ${maskedPublicKey}).`,
       };
     }
+
+    const lastErrorSuffix = lastSendError
+      ? ` · Last send error (${lastSendError.operation}): HTTP ${lastSendError.status ?? 'ERR'} — ${lastSendError.text}`
+      : '';
 
     return {
       connected: true,
       latencyMs,
       serviceId,
+      otpTemplateId,
+      orderTemplateId: orderConfirmationTemplateId,
+      maskedPublicKey,
       templatesConfigured,
       otpValidMinutes,
-      detail: `Connected — EmailJS API live (service: ${serviceId}, ${templatesConfigured} templates active: OTP ${otpValidMinutes}-min & Order Confirmation, keys protected)`,
+      probeStatus: response.status,
+      probeText,
+      lastSendError,
+      detail: `Connected — EmailJS API live (probe HTTP ${response.status}: ${probeText}; service: ${serviceId}; OTP: ${otpTemplateId}; Order: ${orderConfirmationTemplateId}; key: ${maskedPublicKey}; ${otpValidMinutes}-min OTP)${lastErrorSuffix}`,
     };
   } catch (err) {
     const latencyMs = Math.round(performance.now() - started);
+    const message = err instanceof Error ? err.message : 'Network error';
     return {
       connected: false,
       latencyMs,
       serviceId,
+      otpTemplateId,
+      orderTemplateId: orderConfirmationTemplateId,
+      maskedPublicKey,
       templatesConfigured,
       otpValidMinutes,
-      detail:
-        err instanceof Error
-          ? `Unable to reach EmailJS API: ${err.message}`
-          : 'Unable to reach EmailJS API.',
+      probeStatus: null,
+      probeText: message,
+      lastSendError,
+      detail: `Unable to reach EmailJS API: ${message} (service: ${serviceId}; OTP: ${otpTemplateId}; Order: ${orderConfirmationTemplateId}; key: ${maskedPublicKey})`,
     };
   } finally {
     clearTimeout(timeoutId);

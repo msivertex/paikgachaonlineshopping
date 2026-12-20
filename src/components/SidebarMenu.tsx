@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import {
   X,
   Search,
-  User,
   ShoppingBag,
   Fish,
   Flame,
@@ -24,9 +23,8 @@ import {
   Sprout,
   CupSoda,
   Gem,
-  Heart,
 } from 'lucide-react';
-import { Category, CategoryId, Product, UserProfile } from '../types';
+import { Category, CategoryId, Product } from '../types';
 import { CATEGORIES, PRODUCTS, PAIKGACHA_UNIONS } from '../data/products';
 import { BrandLogo } from './BrandLogo';
 import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
@@ -123,13 +121,6 @@ interface SidebarMenuProps {
   onSelectCategory: (category: CategoryId) => void;
   searchQuery: string;
   onSearchChange: (query: string) => void;
-  user: UserProfile | null;
-  onOpenAuth: () => void;
-  onOpenWishlist?: () => void;
-  wishlistCount?: number;
-  onOpenMyOrders?: () => void;
-  customerOrderCount?: number;
-  onQuickViewProduct: (product: Product) => void;
   onOpenAboutUs?: () => void;
 }
 
@@ -140,15 +131,7 @@ export const SidebarMenu: React.FC<SidebarMenuProps> = ({
   onClose,
   selectedCategory,
   onSelectCategory,
-  searchQuery,
   onSearchChange,
-  user,
-  onOpenAuth,
-  onOpenWishlist,
-  wishlistCount = 0,
-  onOpenMyOrders,
-  customerOrderCount = 0,
-  onQuickViewProduct,
   onOpenAboutUs,
 }) => {
   const [expandedCategory, setExpandedCategory] = useState<CategoryId | null>(null);
@@ -518,74 +501,6 @@ export const SidebarMenu: React.FC<SidebarMenuProps> = ({
                     </p>
                   </div>
                 </div>
-              </button>
-            )}
-
-            {/* Customer Wishlist Entry */}
-            {onOpenWishlist && (
-              <button
-                id="sidebar-wishlist-btn"
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onOpenWishlist();
-                }}
-                className="w-full p-3 rounded-2xl bg-rose-50/80 hover:bg-rose-100/80 text-rose-950 border border-rose-200 hover:border-rose-300 transition-colors flex items-center justify-between cursor-pointer"
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-8 h-8 rounded-xl bg-rose-600 text-white flex items-center justify-center flex-shrink-0">
-                    <Heart className="w-4 h-4 fill-white" />
-                  </div>
-                  <div className="text-left min-w-0">
-                    <p className="text-xs font-bold flex items-center gap-1.5">
-                      <span>My Wishlist (পছন্দের তালিকা)</span>
-                      <span className="px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[10px] font-extrabold">
-                        {wishlistCount}
-                      </span>
-                    </p>
-                    <p className="text-[10px] text-rose-800/80 truncate">
-                      {user
-                        ? 'Your private saved coastal products'
-                        : 'Saved items merge when you sign in'}
-                    </p>
-                  </div>
-                </div>
-                <ArrowRight className="w-3.5 h-3.5 text-rose-600 flex-shrink-0" />
-              </button>
-            )}
-
-            {/* Customer My Orders & Live Tracking Entry */}
-            {onOpenMyOrders && (
-              <button
-                id="sidebar-my-orders-btn"
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onOpenMyOrders();
-                }}
-                className="w-full p-3 rounded-2xl bg-emerald-50/80 hover:bg-emerald-100/80 text-emerald-950 border border-emerald-200 hover:border-emerald-400 transition-colors flex items-center justify-between cursor-pointer"
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-8 h-8 rounded-xl bg-emerald-700 text-white flex items-center justify-center flex-shrink-0">
-                    <Package className="w-4 h-4" />
-                  </div>
-                  <div className="text-left min-w-0">
-                    <p className="text-xs font-bold flex items-center gap-1.5">
-                      <span>My Orders &amp; Tracking</span>
-                      {user && (
-                        <span className="px-1.5 py-0.2 rounded-full bg-emerald-700 text-white text-[10px] font-extrabold">
-                          {customerOrderCount}
-                        </span>
-                      )}
-                    </p>
-                    <p className="text-[10px] text-emerald-800/80 truncate">
-                      {user
-                        ? 'Live POS- order status & PDF invoice'
-                        : 'Sign in to view & track your own orders'}
-                    </p>
-                  </div>
-                </div>
-                <ArrowRight className="w-3.5 h-3.5 text-emerald-700 flex-shrink-0" />
               </button>
             )}
 

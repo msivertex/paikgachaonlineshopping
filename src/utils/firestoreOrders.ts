@@ -221,6 +221,34 @@ function mapFirestoreDocToOrderDetails(
     ? data.createdByUid.trim()
     : undefined;
 
+  let updatedAtDisplay: string | undefined;
+  let updatedAtIso: string | undefined;
+  const rawUpdatedAt = data.updatedAt as
+    | { toDate?: () => Date; seconds?: number }
+    | string
+    | undefined;
+  if (rawUpdatedAt) {
+    let parsedDate: Date | null = null;
+    if (typeof rawUpdatedAt === 'string') {
+      const d = new Date(rawUpdatedAt);
+      if (!Number.isNaN(d.getTime())) parsedDate = d;
+    } else if (typeof rawUpdatedAt.toDate === 'function') {
+      parsedDate = rawUpdatedAt.toDate();
+    } else if (typeof rawUpdatedAt.seconds === 'number') {
+      parsedDate = new Date(rawUpdatedAt.seconds * 1000);
+    }
+    if (parsedDate) {
+      updatedAtIso = parsedDate.toISOString();
+      updatedAtDisplay = parsedDate.toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    }
+  }
+
   return {
     orderId: String(data.orderId || docId),
     customerName: String(data.customerName || ''),
@@ -247,6 +275,7 @@ function mapFirestoreDocToOrderDetails(
       data.status === 'Confirmed' ||
       data.status === 'Packed' ||
       data.status === 'Shipped' ||
+      data.status === 'Out for Delivery' ||
       data.status === 'Delivered' ||
       data.status === 'Cancelled' ||
       data.status === 'Returned' ||
@@ -255,6 +284,8 @@ function mapFirestoreDocToOrderDetails(
         : 'Pending',
     createdAt: String(data.createdAtDisplay || data.createdAtIso || ''),
     createdAtIso: typeof data.createdAtIso === 'string' ? data.createdAtIso : undefined,
+    updatedAt: updatedAtDisplay,
+    updatedAtIso,
     customerUid: ownerUid,
     customerAccountKey: ownerUid ? `uid:${ownerUid}` : undefined,
   };
@@ -593,7 +624,11 @@ export async function runLiveCloudDiagnostics(
     {
       id: 'emailjs-status',
       label: 'EmailJS — Password OTP (5 min) & Order Confirmation',
-      status: emailjsHealth.connected ? 'connected' : 'error',
+      status: !emailjsHealth.connected
+        ? 'error'
+        : emailjsHealth.lastSendError
+          ? 'warning'
+          : 'connected',
       latencyMs: emailjsHealth.latencyMs,
       detail: emailjsHealth.detail,
     }

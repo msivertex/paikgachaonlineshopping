@@ -26,6 +26,7 @@ import { InvoiceModal } from './InvoiceModal';
 import { downloadInvoicePdf } from '../utils/pdfGenerator';
 import { getCartItemUnitPrice } from '../utils/pricing';
 import {
+  extractEmailJsErrorDetails,
   isValidEmailAddress,
   sendOrderConfirmationEmail,
 } from '../utils/emailjsService';
@@ -211,7 +212,13 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
           .then((sent) => {
             setEmailStatus(sent ? 'sent' : 'idle');
           })
-          .catch(() => {
+          .catch((err) => {
+            const { status, text } = extractEmailJsErrorDetails(err);
+            console.error('[Checkout] Order confirmation email failed:', {
+              orderId: newOrder.orderId,
+              status,
+              text,
+            });
             setEmailStatus('failed');
           });
       } else {

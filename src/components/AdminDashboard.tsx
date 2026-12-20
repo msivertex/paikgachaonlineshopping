@@ -442,6 +442,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       Confirmed: 0,
       Packed: 0,
       Shipped: 0,
+      'Out for Delivery': 0,
       Delivered: 0,
       Cancelled: 0,
       Returned: 0,
@@ -546,11 +547,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       setIsSigningOut(false);
     }
   };
-
-  const adminDisplayName =
-    firebaseUser.displayName?.trim() ||
-    firebaseUser.email?.split('@')[0] ||
-    (isMaster ? 'Master Administrator' : 'Super Administrator');
 
   const formatBDT = (amount: number) => `৳${amount.toLocaleString('en-BD')}`;
 
@@ -666,26 +662,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     id="admin-profile-name"
                     className="text-base sm:text-xl font-extrabold text-white tracking-tight break-words"
                   >
-                    {adminDisplayName}
+                    MSI Vertex
                   </h2>
-                  <span
-                    className={`text-xs font-bold break-words whitespace-normal ${
-                      isMaster ? 'text-amber-300' : 'text-emerald-200'
-                    }`}
-                  >
-                    {isMaster
-                      ? 'Authorized Master Admin · Full Control Access'
-                      : 'Authorized Super Admin · Daily Shop Access'}
+                  <span className="text-xs font-bold text-amber-300 break-words whitespace-normal">
+                    {isMaster ? 'Full Control Access' : 'Daily Shop Access'}
                   </span>
                 </div>
-                <p
-                  id="admin-profile-email"
-                  className="text-xs sm:text-sm font-mono text-emerald-200 break-all"
-                >
-                  {firebaseUser.email}
-                </p>
                 <p className="text-xs text-emerald-300/85 break-words">
-                  Verified Google {adminRoleLabel || 'Admin'} Session · Paikgacha Online Shopping ({catalogProducts.length} Catalog Products · {catalogCategories.length} Categories)
+                  Verified Google {isMaster ? 'MASTER ADMIN' : 'SUPER ADMIN'} Session · Paikgacha Online Shopping
                 </p>
               </div>
             </div>
@@ -2562,40 +2546,70 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     <div
                       id="diag-card-emailjs"
                       className={`p-4 rounded-xl border space-y-2.5 ${
-                        diagnosticsReport.emailjs.connected
-                          ? 'bg-emerald-50/50 border-emerald-200'
-                          : 'bg-rose-50/50 border-rose-200'
+                        !diagnosticsReport.emailjs.connected
+                          ? 'bg-rose-50/50 border-rose-200'
+                          : diagnosticsReport.emailjs.lastSendError
+                            ? 'bg-amber-50/60 border-amber-200'
+                            : 'bg-emerald-50/50 border-emerald-200'
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <Cloud className="w-4 h-4 text-emerald-700" />
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <Cloud className="w-4 h-4 text-emerald-700 flex-shrink-0" />
                           <span className="text-xs font-extrabold text-slate-900">EmailJS</span>
                         </div>
                         <span
                           className={`text-[11px] font-extrabold px-2 py-0.5 rounded-md ${
-                            diagnosticsReport.emailjs.connected
-                              ? 'bg-emerald-100 text-emerald-800'
-                              : 'bg-rose-100 text-rose-800'
+                            !diagnosticsReport.emailjs.connected
+                              ? 'bg-rose-100 text-rose-800'
+                              : diagnosticsReport.emailjs.lastSendError
+                                ? 'bg-amber-100 text-amber-900'
+                                : 'bg-emerald-100 text-emerald-800'
                           }`}
                         >
-                          {diagnosticsReport.emailjs.connected ? 'Connected' : 'Not Connected'}
+                          {!diagnosticsReport.emailjs.connected
+                            ? 'Not Connected'
+                            : diagnosticsReport.emailjs.lastSendError
+                              ? 'Send Error Logged'
+                              : 'Connected'}
                         </span>
                       </div>
 
-                      <div className="text-[11px] text-slate-700 space-y-1 pt-1">
+                      <div className="text-[11px] text-slate-700 space-y-1 pt-1 break-words">
                         <p>
                           Service:{' '}
-                          <strong className="font-mono text-slate-900">
+                          <strong className="font-mono text-slate-900 break-all">
                             {diagnosticsReport.emailjs.serviceId}
                           </strong>
                         </p>
                         <p>
-                          Templates Active:{' '}
+                          OTP Template:{' '}
+                          <strong className="font-mono text-slate-900 break-all">
+                            {diagnosticsReport.emailjs.otpTemplateId}
+                          </strong>
+                        </p>
+                        <p>
+                          Order Template:{' '}
+                          <strong className="font-mono text-slate-900 break-all">
+                            {diagnosticsReport.emailjs.orderTemplateId}
+                          </strong>
+                        </p>
+                        <p>
+                          Public Key:{' '}
+                          <strong className="font-mono text-slate-900 break-all">
+                            {diagnosticsReport.emailjs.maskedPublicKey}
+                          </strong>
+                        </p>
+                        <p>
+                          API Probe:{' '}
                           <strong className="font-mono text-slate-900">
-                            {diagnosticsReport.emailjs.templatesConfigured}
+                            {diagnosticsReport.emailjs.probeStatus !== null
+                              ? `HTTP ${diagnosticsReport.emailjs.probeStatus}`
+                              : 'Unreachable'}
                           </strong>{' '}
-                          (OTP &amp; Order Confirmation)
+                          <span className="text-slate-500">
+                            ({diagnosticsReport.emailjs.probeText})
+                          </span>
                         </p>
                         <p>
                           OTP Validity:{' '}
@@ -2604,6 +2618,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           </strong>
                         </p>
                       </div>
+
+                      {diagnosticsReport.emailjs.lastSendError && (
+                        <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-[11px] text-rose-800 space-y-0.5 break-words">
+                          <p className="font-extrabold">
+                            Last {diagnosticsReport.emailjs.lastSendError.operation === 'otp' ? 'OTP' : 'Order'} Send Error:{' '}
+                            <span className="font-mono">
+                              HTTP {diagnosticsReport.emailjs.lastSendError.status ?? 'ERR'}
+                            </span>
+                          </p>
+                          <p className="leading-snug break-words">
+                            {diagnosticsReport.emailjs.lastSendError.text}
+                          </p>
+                        </div>
+                      )}
 
                       <div className="text-[11px] text-slate-600 border-t border-slate-200/70 pt-2">
                         Latency:{' '}

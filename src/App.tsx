@@ -216,6 +216,7 @@ export default function App() {
     return deepId ? PRODUCTS.find((p) => p.id === deepId) || null : null;
   });
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [cartDrawerTab, setCartDrawerTab] = useState<'cart' | 'orders'>('cart');
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [authInitialSection, setAuthInitialSection] = useState<'orders' | 'profile'>('orders');
@@ -806,9 +807,20 @@ export default function App() {
   };
 
   const handleUpdateLocalOrderStatus = (orderId: string, nextStatus: OrderStatus) => {
+    const now = new Date();
+    const updatedAtIso = now.toISOString();
+    const updatedAt = now.toLocaleDateString('en-GB', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
     setOrders((prev) =>
       prev.map((order) =>
-        order.orderId === orderId ? { ...order, status: nextStatus } : order
+        order.orderId === orderId
+          ? { ...order, status: nextStatus, updatedAt, updatedAtIso }
+          : order
       )
     );
   };
@@ -879,11 +891,17 @@ export default function App() {
           setSearchQuery(q);
         }}
         cartCount={totalCartCount}
-        onOpenCart={() => setIsCartOpen(true)}
+        onOpenCart={() => {
+          setCartDrawerTab('cart');
+          setIsCartOpen(true);
+        }}
         wishlistCount={wishlistProducts.length}
         onOpenWishlist={() => setIsWishlistOpen(true)}
         onOpenAuth={handleOpenAccountProfile}
-        onOpenMyOrders={handleOpenMyOrders}
+        onOpenMyOrders={() => {
+          setCartDrawerTab('orders');
+          setIsCartOpen(true);
+        }}
         customerOrderCount={customerOrders.length}
         user={user}
         onQuickViewProduct={handleOpenProductDetail}
@@ -1053,17 +1071,28 @@ export default function App() {
         onMoveAllToCart={handleMoveAllWishlistToCart}
         onQuickViewProduct={handleOpenProductDetail}
         onOpenAuth={handleOpenAccountProfile}
-        onOpenCart={() => setIsCartOpen(true)}
+        onOpenCart={() => {
+          setCartDrawerTab('cart');
+          setIsCartOpen(true);
+        }}
       />
 
-      {/* Cart Drawer */}
+      {/* Cart & Orders Drawer */}
       <CartDrawer
         isOpen={isCartOpen}
+        initialTab={cartDrawerTab}
         onClose={() => setIsCartOpen(false)}
         items={cartItems}
         onUpdateQuantity={handleUpdateQuantity}
         onRemoveItem={handleRemoveItem}
         onProceedToCheckout={handleProceedToCheckout}
+        user={user}
+        orders={customerOrders}
+        ordersSyncState={customerOrdersSyncState}
+        onOpenAuth={() => {
+          setIsCartOpen(false);
+          handleOpenAccountProfile();
+        }}
       />
 
       {/* Checkout Modal */}
@@ -1072,6 +1101,7 @@ export default function App() {
         onClose={() => setIsCheckoutOpen(false)}
         onBackToCart={() => {
           setIsCheckoutOpen(false);
+          setCartDrawerTab('cart');
           setIsCartOpen(true);
         }}
         items={cartItems}

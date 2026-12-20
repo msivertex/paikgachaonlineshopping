@@ -67,6 +67,20 @@ export function readIsolatedProfile(accountKey: string): UserProfile | null {
   return map[accountKey] || null;
 }
 
+export function findRegisteredProfileByEmail(email: string): UserProfile | null {
+  const normalized = email.trim().toLowerCase();
+  if (!normalized) return null;
+  const map = readIsolatedProfilesMap();
+  const direct = map[buildLocalAccountKey(normalized)];
+  if (direct) return direct;
+  for (const profile of Object.values(map)) {
+    if (profile?.email && profile.email.trim().toLowerCase() === normalized) {
+      return profile;
+    }
+  }
+  return null;
+}
+
 export function setActiveCustomerAccountKey(accountKey: string | null): void {
   try {
     if (accountKey) {

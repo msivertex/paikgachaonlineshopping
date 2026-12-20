@@ -13,6 +13,16 @@ const resolvedSupabaseKey =
     ? rawSupabaseKey
     : 'sb_publishable_JT0MbCWVytl7UwT22y7ziw_w-Nt6S21';
 
+// Verified publishable EmailJS identifiers (intentionally hardcoded and independent of VITE_EMAILJS_* env vars
+// so stale or mismatched environment variables in dev/preview/Vercel cannot override the live dashboard config).
+export const VERIFIED_EMAILJS_CONFIG = {
+  serviceId: 'service_z400kta',
+  publicKey: 'DzSAA26DoYYhXlWdp',
+  otpTemplateId: 'template_q8j6r21',
+  orderConfirmationTemplateId: 'template_5wb7l39',
+  otpValidMs: 5 * 60 * 1000, // Strictly 5 minutes
+} as const;
+
 export const INTEGRATION_CONFIG = {
   supabase: {
     url: (env.VITE_SUPABASE_URL || 'https://umsoapdjkwiyvgcwdugs.supabase.co').trim(),
@@ -24,13 +34,5 @@ export const INTEGRATION_CONFIG = {
     uploadPreset: (env.VITE_CLOUDINARY_UPLOAD_PRESET || 'paikgacha_products').trim(),
     folder: (env.VITE_CLOUDINARY_FOLDER || 'paikgacha/products').trim(),
   },
-  emailjs: {
-    serviceId: (env.VITE_EMAILJS_SERVICE_ID || 'service_z400kta').trim(),
-    publicKey: (env.VITE_EMAILJS_PUBLIC_KEY || 'DzSAA26DoYYhXIWdp').trim(),
-    otpTemplateId: (env.VITE_EMAILJS_OTP_TEMPLATE_ID || 'template_q8j6r21').trim(),
-    orderConfirmationTemplateId: (
-      env.VITE_EMAILJS_ORDER_TEMPLATE_ID || 'template_5wb7l39'
-    ).trim(),
-    otpValidMs: 5 * 60 * 1000, // Strictly 5 minutes
-  },
+  emailjs: VERIFIED_EMAILJS_CONFIG,
 } as const;

@@ -72,6 +72,7 @@ export type OrderStatus =
   | 'Confirmed'
   | 'Packed'
   | 'Shipped'
+  | 'Out for Delivery'
   | 'Delivered'
   | 'Cancelled'
   | 'Returned'
@@ -95,6 +96,8 @@ export interface OrderDetails {
   status: OrderStatus;
   createdAt: string;
   createdAtIso?: string;
+  updatedAt?: string;
+  updatedAtIso?: string;
   customerAccountKey?: string;
   customerUid?: string;
 }
