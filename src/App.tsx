@@ -828,6 +828,7 @@ export default function App() {
               selectedCategory={selectedCategory}
               onSelectCategory={handleCategorySelect}
               searchQuery={searchQuery}
+              onSearchChange={setSearchQuery}
               onAddToCart={handleAddToCart}
               onQuickView={(prod) => setQuickViewProduct(prod)}
               cartItems={cartItems}

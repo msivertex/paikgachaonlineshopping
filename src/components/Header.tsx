@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import {
   Search,
   ShoppingCart,
@@ -19,12 +19,16 @@ import {
   CupSoda,
   Gem,
   Heart,
+  FolderOpen,
+  ArrowRight,
+  SearchX,
 } from 'lucide-react';
 import { Category, CategoryId, Product, UserProfile } from '../types';
 import { CATEGORIES, PRODUCTS } from '../data/products';
 import { SidebarMenu } from './SidebarMenu';
 import { BrandLogo } from './BrandLogo';
 import { handleProductImageError, resolveProductImageUrl } from '../utils/productImages';
+import { getSearchSuggestions, isProductInStock } from '../utils/catalogSearchFilter';
 
 interface HeaderProps {
   products?: Product[];
@@ -65,8 +69,12 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const [activeSuggestionIndex, setActiveSuggestionIndex] = useState(-1);
   const [avatarError, setAvatarError] = useState(false);
-  const searchContainerRef = useRef<HTMLDivElement>(null);
+  const desktopSearchContainerRef = useRef<HTMLDivElement>(null);
+  const mobileSearchContainerRef = useRef<HTMLDivElement>(null);
+  const desktopInputRef = useRef<HTMLInputElement>(null);
+  const mobileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setAvatarError(false);
@@ -74,26 +82,330 @@ export const Header: React.FC<HeaderProps> = ({
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (
-        searchContainerRef.current &&
-        !searchContainerRef.current.contains(event.target as Node)
-      ) {
+      const target = event.target as Node;
+      const inDesktop = desktopSearchContainerRef.current?.contains(target) ?? false;
+      const inMobile = mobileSearchContainerRef.current?.contains(target) ?? false;
+      if (!inDesktop && !inMobile) {
         setIsSearchFocused(false);
+        setActiveSuggestionIndex(-1);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const liveSearchResults = searchQuery.trim()
-    ? products.filter(
-        (p) =>
-          p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          p.banglaTitle.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          p.categoryName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          p.description.toLowerCase().includes(searchQuery.toLowerCase())
-      ).slice(0, 6)
-    : [];
+  const trimmedQuery = searchQuery.trim();
+
+  const suggestions = useMemo(
+    () => getSearchSuggestions(searchQuery, products, categories, 3, 6),
+    [searchQuery, products, categories]
+  );
+
+  type AutocompleteNavItem =
+    | { type: 'category'; id: string; category: Category }
+    | { type: 'product'; id: string; product: Product }
+    | { type: 'view-all'; id: string };
+
+  const navItems: AutocompleteNavItem[] = useMemo(() => {
+    if (!trimmedQuery) return [];
+    const list: AutocompleteNavItem[] = [];
+    for (const cat of suggestions.categories) {
+      list.push({ type: 'category', id: `cat-${cat.id}`, category: cat });
+    }
+    for (const prod of suggestions.products) {
+      list.push({ type: 'product', id: `prod-${prod.id}`, product: prod });
+    }
+    if (suggestions.totalProductMatches > 0) {
+      list.push({ type: 'view-all', id: 'view-all-results' });
+    }
+    return list;
+  }, [trimmedQuery, suggestions]);
+
+  useEffect(() => {
+    setActiveSuggestionIndex(-1);
+  }, [searchQuery]);
+
+  const scrollToCatalog = () => {
+    if (typeof document !== 'undefined') {
+      document.getElementById('products-section')?.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  const handleSelectCategorySuggestion = (cat: Category) => {
+    onSelectCategory(cat.id);
+    onSearchChange('');
+    setIsSearchFocused(false);
+    setActiveSuggestionIndex(-1);
+    scrollToCatalog();
+  };
+
+  const handleSelectProductSuggestion = (prod: Product) => {
+    onQuickViewProduct(prod);
+    setIsSearchFocused(false);
+    setActiveSuggestionIndex(-1);
+  };
+
+  const handleViewAllSearchResults = () => {
+    setIsSearchFocused(false);
+    setActiveSuggestionIndex(-1);
+    scrollToCatalog();
+  };
+
+  const handleClearSearch = (focusInput?: 'desktop' | 'mobile') => {
+    onSearchChange('');
+    setActiveSuggestionIndex(-1);
+    if (focusInput === 'desktop') {
+      desktopInputRef.current?.focus();
+    } else if (focusInput === 'mobile') {
+      mobileInputRef.current?.focus();
+    }
+  };
+
+  const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      setIsSearchFocused(false);
+      setActiveSuggestionIndex(-1);
+      return;
+    }
+
+    if (!trimmedQuery) return;
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setIsSearchFocused(true);
+      if (navItems.length > 0) {
+        setActiveSuggestionIndex((prev) => (prev + 1) % navItems.length);
+      }
+      return;
+    }
+
+    if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setIsSearchFocused(true);
+      if (navItems.length > 0) {
+        setActiveSuggestionIndex((prev) => (prev <= 0 ? navItems.length - 1 : prev - 1));
+      }
+      return;
+    }
+
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (activeSuggestionIndex >= 0 && activeSuggestionIndex < navItems.length) {
+        const chosen = navItems[activeSuggestionIndex];
+        if (chosen.type === 'category') {
+          handleSelectCategorySuggestion(chosen.category);
+        } else if (chosen.type === 'product') {
+          handleSelectProductSuggestion(chosen.product);
+        } else {
+          handleViewAllSearchResults();
+        }
+      } else {
+        handleViewAllSearchResults();
+      }
+    }
+  };
+
+  const showDropdown = isSearchFocused && trimmedQuery.length > 0;
+
+  const renderAutocompleteDropdown = (variant: 'desktop' | 'mobile') => {
+    if (!showDropdown) return null;
+
+    const listboxId =
+      variant === 'desktop' ? 'desktop-search-suggestions' : 'mobile-search-suggestions';
+    const hasAnyMatch =
+      suggestions.categories.length > 0 || suggestions.products.length > 0;
+
+    return (
+      <div
+        id={listboxId}
+        role="listbox"
+        aria-label="Search suggestions"
+        className="absolute top-full mt-2 left-0 right-0 bg-white rounded-2xl shadow-2xl border border-emerald-100 overflow-hidden z-50"
+      >
+        {!hasAnyMatch ? (
+          <div
+            id={`${variant}-search-no-results`}
+            className="p-5 text-center space-y-2.5"
+          >
+            <div className="w-10 h-10 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+              <SearchX className="w-5 h-5" />
+            </div>
+            <div>
+              <p className="text-xs sm:text-sm font-bold text-slate-800">
+                No products or categories found for &ldquo;{trimmedQuery}&rdquo;
+              </p>
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                Try searching in English or Bangla — e.g. Honey (মধু), Chui Jhal (চুই ঝাল), Shutki (শুঁটকি), Ghee (ঘি).
+              </p>
+            </div>
+            <button
+              id={`${variant}-search-no-results-clear-btn`}
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => handleClearSearch(variant)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-200 transition-colors cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+              <span>Clear Search</span>
+            </button>
+          </div>
+        ) : (
+          <div className="max-h-[70vh] sm:max-h-[420px] overflow-y-auto divide-y divide-slate-100">
+            {/* Category Suggestions */}
+            {suggestions.categories.length > 0 && (
+              <div>
+                <div className="px-3 py-2 bg-slate-50/90 text-[11px] font-extrabold uppercase tracking-wider text-slate-500 flex items-center justify-between">
+                  <span>Matching Categories ({suggestions.categories.length})</span>
+                  <span className="text-emerald-700 normal-case font-semibold">Filter Catalog</span>
+                </div>
+                <div className="divide-y divide-slate-100/80">
+                  {suggestions.categories.map((cat) => {
+                    const itemIndex = navItems.findIndex(
+                      (item) => item.type === 'category' && item.category.id === cat.id
+                    );
+                    const isHighlighted = itemIndex === activeSuggestionIndex;
+                    return (
+                      <button
+                        key={cat.id}
+                        id={`${variant}-suggest-cat-${cat.id}`}
+                        role="option"
+                        type="button"
+                        aria-selected={isHighlighted}
+                        onMouseEnter={() => setActiveSuggestionIndex(itemIndex)}
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => handleSelectCategorySuggestion(cat)}
+                        className={`w-full px-3 py-2.5 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${
+                          isHighlighted
+                            ? 'bg-emerald-50 ring-1 ring-inset ring-emerald-200'
+                            : 'hover:bg-emerald-50/50'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center shrink-0">
+                            {getCategoryIcon(cat.iconName)}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-xs sm:text-sm font-bold text-slate-900 truncate">
+                              {cat.name}
+                            </p>
+                            <p className="text-[11px] text-slate-500 truncate">{cat.banglaName}</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-bold">
+                            {cat.itemCount} items
+                          </span>
+                          <FolderOpen className="w-3.5 h-3.5 text-emerald-600" />
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Product Suggestions */}
+            {suggestions.products.length > 0 && (
+              <div>
+                <div className="px-3 py-2 bg-slate-50/90 text-[11px] font-extrabold uppercase tracking-wider text-slate-500 flex items-center justify-between">
+                  <span>
+                    Matching Products ({suggestions.totalProductMatches})
+                  </span>
+                  <span className="text-emerald-700 normal-case font-semibold">
+                    ↑↓ Navigate · Enter Open
+                  </span>
+                </div>
+                <div className="divide-y divide-slate-100/80">
+                  {suggestions.products.map((prod) => {
+                    const itemIndex = navItems.findIndex(
+                      (item) => item.type === 'product' && item.product.id === prod.id
+                    );
+                    const isHighlighted = itemIndex === activeSuggestionIndex;
+                    const inStock = isProductInStock(prod);
+                    return (
+                      <button
+                        key={prod.id}
+                        id={`${variant}-suggest-prod-${prod.id}`}
+                        role="option"
+                        type="button"
+                        aria-selected={isHighlighted}
+                        onMouseEnter={() => setActiveSuggestionIndex(itemIndex)}
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => handleSelectProductSuggestion(prod)}
+                        className={`w-full px-3 py-2.5 flex items-center gap-3 text-left transition-colors cursor-pointer ${
+                          isHighlighted
+                            ? 'bg-emerald-50 ring-1 ring-inset ring-emerald-200'
+                            : 'hover:bg-emerald-50/50'
+                        }`}
+                      >
+                        <img
+                          src={resolveProductImageUrl(prod.image, prod)}
+                          alt={prod.title}
+                          referrerPolicy="no-referrer"
+                          onError={(e) => handleProductImageError(e, prod)}
+                          className="w-11 h-11 sm:w-12 sm:h-12 rounded-lg object-cover bg-slate-100 border border-slate-100 flex-shrink-0"
+                        />
+                        <div className="flex-1 min-w-0">
+                          <p className="text-xs sm:text-sm font-semibold text-slate-900 truncate">
+                            {prod.title}
+                          </p>
+                          <p className="text-[11px] text-slate-500 truncate">{prod.banglaTitle}</p>
+                          <div className="flex items-center gap-1.5 text-[11px] text-slate-500 mt-0.5">
+                            <span className="text-emerald-700 font-extrabold">৳{prod.price}</span>
+                            {prod.originalPrice && prod.originalPrice > prod.price && (
+                              <span className="line-through text-slate-400">
+                                ৳{prod.originalPrice}
+                              </span>
+                            )}
+                            <span className="text-slate-300">·</span>
+                            <span className="truncate">{prod.categoryName}</span>
+                            {!inStock && (
+                              <span className="px-1.5 py-0.2 rounded bg-rose-50 text-rose-600 text-[10px] font-bold shrink-0">
+                                Out of stock
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* See all matching results in catalog */}
+            {suggestions.totalProductMatches > 0 && (() => {
+              const viewAllIdx = navItems.findIndex((item) => item.type === 'view-all');
+              const isHighlighted = viewAllIdx === activeSuggestionIndex;
+              return (
+                <button
+                  id={`${variant}-suggest-view-all`}
+                  role="option"
+                  type="button"
+                  aria-selected={isHighlighted}
+                  onMouseEnter={() => setActiveSuggestionIndex(viewAllIdx)}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={handleViewAllSearchResults}
+                  className={`w-full px-3.5 py-2.5 flex items-center justify-between text-xs font-bold transition-colors cursor-pointer ${
+                    isHighlighted
+                      ? 'bg-emerald-700 text-white'
+                      : 'bg-emerald-50/70 hover:bg-emerald-100/70 text-emerald-900'
+                  }`}
+                >
+                  <span>
+                    View all {suggestions.totalProductMatches} matching product
+                    {suggestions.totalProductMatches === 1 ? '' : 's'} in catalog
+                  </span>
+                  <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                </button>
+              );
+            })()}
+          </div>
+        )}
+      </div>
+    );
+  };
 
   const getCategoryIcon = (iconName: string) => {
     switch (iconName) {
@@ -172,25 +484,40 @@ export const Header: React.FC<HeaderProps> = ({
             </a>
           </div>
 
-          {/* Center: Search Bar with Live Suggestions */}
-          <div ref={searchContainerRef} className="hidden md:flex flex-1 max-w-2xl relative">
+          {/* Center: Search Bar with Bilingual Live Autocomplete */}
+          <div ref={desktopSearchContainerRef} className="hidden md:flex flex-1 max-w-2xl relative">
             <div className="relative w-full flex items-center">
               <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                 <Search className="w-4 h-4" />
               </div>
               <input
+                ref={desktopInputRef}
                 id="header-search-input"
                 type="text"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded={showDropdown}
+                aria-controls="desktop-search-suggestions"
+                aria-activedescendant={
+                  activeSuggestionIndex >= 0 && navItems[activeSuggestionIndex]
+                    ? `desktop-suggest-${navItems[activeSuggestionIndex].id}`
+                    : undefined
+                }
                 value={searchQuery}
-                onChange={(e) => onSearchChange(e.target.value)}
+                onChange={(e) => {
+                  onSearchChange(e.target.value);
+                  setIsSearchFocused(true);
+                }}
                 onFocus={() => setIsSearchFocused(true)}
-                placeholder="Search honey, Dublar Char shutki, Chui Jhal, mud crab, red rice, ghee, clay pots, sea salt..."
+                onKeyDown={handleSearchKeyDown}
+                placeholder="Search honey (মধু), Dublar Char shutki (শুঁটকি), Chui Jhal (চুই ঝাল), crab, ghee..."
                 className="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white rounded-full text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all"
               />
               {searchQuery && (
                 <button
                   id="clear-search-btn"
-                  onClick={() => onSearchChange('')}
+                  type="button"
+                  onClick={() => handleClearSearch('desktop')}
                   className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
                   aria-label="Clear search"
                 >
@@ -199,49 +526,7 @@ export const Header: React.FC<HeaderProps> = ({
               )}
             </div>
 
-            {isSearchFocused && liveSearchResults.length > 0 && (
-              <div className="absolute top-full mt-2 left-0 right-0 bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden z-50">
-                <div className="p-2.5 bg-slate-50 border-b border-slate-100 text-xs font-semibold text-slate-500 flex justify-between items-center">
-                  <span>Matching Products ({liveSearchResults.length})</span>
-                  <span className="text-emerald-700">Instant Preview</span>
-                </div>
-                <div className="divide-y divide-slate-100 max-h-80 overflow-y-auto">
-                  {liveSearchResults.map((prod) => (
-                    <button
-                      key={prod.id}
-                      onClick={() => {
-                        onQuickViewProduct(prod);
-                        setIsSearchFocused(false);
-                      }}
-                      className="w-full p-2.5 flex items-center gap-3 hover:bg-emerald-50/50 transition-colors text-left cursor-pointer"
-                    >
-                      <img
-                        src={resolveProductImageUrl(prod.image, prod)}
-                        alt={prod.title}
-                        referrerPolicy="no-referrer"
-                        onError={(e) => handleProductImageError(e, prod)}
-                        className="w-12 h-12 rounded-lg object-cover bg-slate-100 flex-shrink-0"
-                      />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-slate-900 truncate">
-                          {prod.title}
-                        </p>
-                        <div className="flex items-center gap-2 text-xs text-slate-500 mt-0.5">
-                          <span className="text-emerald-700 font-bold">৳{prod.price}</span>
-                          {prod.originalPrice && (
-                            <span className="line-through text-slate-400">
-                              ৳{prod.originalPrice}
-                            </span>
-                          )}
-                          <span className="text-slate-300">·</span>
-                          <span className="truncate">{prod.categoryName}</span>
-                        </div>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
+            {renderAutocompleteDropdown('desktop')}
           </div>
 
           {/* Right: Wishlist + Account + Cart */}
@@ -314,30 +599,49 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         </div>
 
-        {/* Mobile Search Bar */}
-        <div className="mt-2.5 md:hidden">
+        {/* Mobile Search Bar with Live Autocomplete */}
+        <div ref={mobileSearchContainerRef} className="mt-2.5 md:hidden relative">
           <div className="relative w-full flex items-center">
             <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
               <Search className="w-4 h-4" />
             </div>
             <input
+              ref={mobileInputRef}
               id="mobile-search-input"
               type="text"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded={showDropdown}
+              aria-controls="mobile-search-suggestions"
+              aria-activedescendant={
+                activeSuggestionIndex >= 0 && navItems[activeSuggestionIndex]
+                  ? `mobile-suggest-${navItems[activeSuggestionIndex].id}`
+                  : undefined
+              }
               value={searchQuery}
-              onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Search honey (মধু), shutki (শুঁটকি), Chui Jhal, crab, ghee, rice, clay pots..."
-              className="w-full pl-10 pr-9 py-2 bg-slate-50 border border-slate-200 rounded-full text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:bg-white"
+              onChange={(e) => {
+                onSearchChange(e.target.value);
+                setIsSearchFocused(true);
+              }}
+              onFocus={() => setIsSearchFocused(true)}
+              onKeyDown={handleSearchKeyDown}
+              placeholder="Search honey (মধু), shutki (শুঁটকি), Chui Jhal (চুই ঝাল), crab, ghee..."
+              className="w-full pl-10 pr-9 py-2 bg-slate-50 border border-slate-200 rounded-full text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:bg-white focus:border-emerald-500"
             />
             {searchQuery && (
               <button
-                onClick={() => onSearchChange('')}
-                className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400"
+                id="mobile-clear-search-btn"
+                type="button"
+                onClick={() => handleClearSearch('mobile')}
+                className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
                 aria-label="Clear search"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
             )}
           </div>
+
+          {renderAutocompleteDropdown('mobile')}
         </div>
       </div>
 
