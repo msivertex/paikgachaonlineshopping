@@ -632,7 +632,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 {product.weightOrSizeOptions && product.weightOrSizeOptions.length > 0 && (
                   <div>
                     <div className="text-xs font-bold text-slate-800 mb-2">
-                      Choose Pack Size / Weight Variant:
+                      {['garments','shoes'].includes(product.category) ? 'Choose Size:' : ['bags','sunglasses-accessories','electronics'].includes(product.category) ? 'Choose Option:' : 'Choose Pack Size / Weight Variant:'}
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {product.weightOrSizeOptions.map((opt) => (
