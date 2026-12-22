@@ -151,8 +151,8 @@ export async function fetchLiveCatalog(): Promise<{
       categoryName: categoryNameById.get(p.category) || p.categoryName,
     }));
     return {
-      products: liveProducts,
-      categories: attachLiveCategoryCounts(mergedCategories, liveProducts),
+      products: fixCatalogProducts(liveProducts),
+      categories: attachLiveCategoryCounts(mergedCategories, fixCatalogProducts(liveProducts)),
     };
   }
 
@@ -305,8 +305,8 @@ export async function fetchLiveCatalog(): Promise<{
   }));
 
   return {
-    products: mergedProducts,
-    categories: attachLiveCategoryCounts(mergedCategories, mergedProducts),
+    products: fixCatalogProducts(mergedProducts),
+    categories: attachLiveCategoryCounts(mergedCategories, fixCatalogProducts(mergedProducts)),
   };
 }
 
@@ -530,4 +530,23 @@ export async function saveCatalogCategory(
     color: safeColor,
     itemCount: 0,
   };
+}
+
+const FIXED_IMAGES: Record<string, string> = {
+  'craft-sandesh-mould': 'https://th.bing.com/th/id/OIP.tLHu6jkJCLxXpJ5pOld3CQHaHa?w=900&h=900&c=7&r=0&o=7&pid=1.7',
+  'craft-brass-thali': 'https://th.bing.com/th/id/OIP.q2QcaixjCoPAKwzZd9th2QHaER?w=900&h=675&c=7&r=0&o=7&pid=1.7',
+  'veg-pumpkin-okra': 'https://th.bing.com/th/id/OIP.mAo1lQf2Ju8foN3nl6OiYQHaE8?w=900&h=600&c=7&r=0&o=7&pid=1.7',
+  'veg-bombai-chilli': 'https://th.bing.com/th/id/OIP.gG8qJgEZtgUAsGomEHmlRgHaHa?w=900&h=900&c=7&r=0&o=7&pid=1.7',
+  'veg-drumstick': 'https://th.bing.com/th/id/OIP.Da8kP5yW0iZvJm0YvW1xKQHaE8?w=900&h=600&c=7&r=0&o=7&pid=1.7',
+  'veg-kochur-loti': 'https://th.bing.com/th/id/OIP.OLdV3Hq5ZdORjwOJZAlbvwHaGB?w=900&h=750&c=7&r=0&o=7&pid=1.7',
+  'salt-sea-chui-jhal': 'https://th.bing.com/th/id/OIP.NQhfsT7eUCLsnz1VjjAduwHaFJ?w=900&h=675&c=7&r=0&o=7&pid=1.7',
+  'salt-black': 'https://th.bing.com/th/id/OIP.LBFCDsKvT05H3jmsN3Wv3QHaE7?w=900&h=600&c=7&r=0&o=7&pid=1.7',
+  'salt-smoked-garlic': 'https://th.bing.com/th/id/OIP.4lGPbMX5oKxJ2dP_NO8aswHaEK?w=900&h=506&c=7&r=0&o=7&pid=1.7',
+};
+function fixCatalogProducts(list: Product[]): Product[] {
+  const seen = new Set(list.map((p) => p.id));
+  const missing = PRODUCTS.filter((p) => !seen.has(p.id));
+  return [...list, ...missing]
+    .filter((p) => !(p.price === 1500 && /khulisha flower honey/i.test(p.title)))
+    .map((p) => (FIXED_IMAGES[p.id] ? { ...p, image: FIXED_IMAGES[p.id], gallery: [FIXED_IMAGES[p.id]] } : p));
 }
