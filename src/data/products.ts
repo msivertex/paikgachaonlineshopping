@@ -768,3 +768,7 @@ const BASE_PRODUCTS: Product[] = [
 ];
 
 export const PRODUCTS: Product[] = [...BASE_PRODUCTS, ...EXTENDED_PRODUCTS];
+
+import { NEW_CATEGORIES, NEW_PRODUCTS } from './newCategories';
+CATEGORIES.push(...NEW_CATEGORIES);
+PRODUCTS.push(...NEW_PRODUCTS);
