@@ -259,7 +259,7 @@ export const SidebarMenu: React.FC<SidebarMenuProps> = ({
                 type="text"
                 value={localSearch}
                 onChange={(e) => setLocalSearch(e.target.value)}
-                placeholder="Search honey, shutki, chui jhal, mats..."
+                placeholder="Search"
                 className="w-full pl-9 pr-8 py-2.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all shadow-2xs"
               />
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
@@ -277,72 +277,11 @@ export const SidebarMenu: React.FC<SidebarMenuProps> = ({
 
           {/* 3. Scrollable Categories & Navigation Body */}
           <div className="flex-1 overflow-y-auto overscroll-contain p-3.5 sm:p-4 space-y-5 custom-scrollbar min-h-0">
-            
-            {/* Quick Highlights: Sundarbans Honey & Dublar Char Shutki */}
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                onClick={() => handleCategoryClick('sundarbans-honey')}
-                className="p-2.5 rounded-xl bg-gradient-to-br from-amber-500/10 to-orange-500/20 border border-amber-200/80 text-left hover:border-amber-400 transition-all group"
-              >
-                <div className="flex items-center gap-1.5 text-amber-900 font-bold text-xs">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-600 group-hover:scale-110 transition-transform" />
-                  <span>Wild Honey</span>
-                </div>
-                <p className="text-[10px] text-slate-600 mt-0.5">Raw Sundarbans Jar</p>
-              </button>
-
-              <button
-                onClick={() => handleCategoryClick('dublar-char-shutki')}
-                className="p-2.5 rounded-xl bg-gradient-to-br from-emerald-500/10 to-teal-500/20 border border-emerald-200/80 text-left hover:border-emerald-400 transition-all group"
-              >
-                <div className="flex items-center gap-1.5 text-emerald-900 font-bold text-xs">
-                  <Fish className="w-3.5 h-3.5 text-emerald-600 group-hover:scale-110 transition-transform" />
-                  <span>Vacuum Shutki</span>
-                </div>
-                <p className="text-[10px] text-slate-600 mt-0.5">Dublar Char Sun-Cured</p>
-              </button>
-            </div>
 
             {/* Main Categories Section */}
             <div>
-              <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
-                <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
-                  Coastal Categories (১৫টি উপকূলীয় ক্যাটেগরি)
-                </span>
-                <span className="text-[11px] font-semibold text-emerald-800">
-                  {categories.length} Categories
-                </span>
-              </div>
 
               <div className="space-y-1.5">
-                {/* "All Specialties" Item */}
-                <button
-                  onClick={() => handleCategoryClick('all')}
-                  className={`w-full flex items-center justify-between p-3 rounded-2xl text-left transition-all ${
-                    selectedCategory === 'all'
-                      ? 'bg-emerald-800 text-white font-bold shadow-sm'
-                      : 'bg-slate-50/80 hover:bg-emerald-50 text-slate-800'
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${
-                      selectedCategory === 'all' ? 'bg-white/20 text-white' : 'bg-white text-slate-700 shadow-2xs'
-                    }`}>
-                      <ShoppingBag className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <div className="text-xs font-bold">All Coastal Specialties (সব পণ্য)</div>
-                      <div className={`text-[10px] ${selectedCategory === 'all' ? 'text-emerald-100' : 'text-slate-500'}`}>
-                        Non-perishable transportable goods
-                      </div>
-                    </div>
-                  </div>
-                  <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${
-                    selectedCategory === 'all' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
-                  }`}>
-                    {products.length}
-                  </span>
-                </button>
 
                 {/* Categories with Sub-category accordion toggle */}
                 {categories.map((cat) => {
