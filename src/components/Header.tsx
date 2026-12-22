@@ -510,7 +510,7 @@ export const Header: React.FC<HeaderProps> = ({
                 }}
                 onFocus={() => setIsSearchFocused(true)}
                 onKeyDown={handleSearchKeyDown}
-                placeholder="Search honey (মধু), Dublar Char shutki (শুঁটকি), Chui Jhal (চুই ঝাল), crab, ghee..."
+                placeholder="Search"
                 className="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white rounded-full text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all"
               />
               {searchQuery && (
@@ -648,7 +648,7 @@ export const Header: React.FC<HeaderProps> = ({
               }}
               onFocus={() => setIsSearchFocused(true)}
               onKeyDown={handleSearchKeyDown}
-              placeholder="Search honey (মধু), shutki (শুঁটকি), Chui Jhal (চুই ঝাল), crab, ghee..."
+              placeholder="Search"
               className="w-full min-h-[42px] pl-10 pr-10 py-2 bg-slate-50 border border-slate-200 rounded-full text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:bg-white focus:border-emerald-500"
             />
             {searchQuery && (
