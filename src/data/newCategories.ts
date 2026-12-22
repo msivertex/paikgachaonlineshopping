@@ -329,7 +329,7 @@ NEW_PRODUCTS.forEach((prod, idx) => {
   if (idx < 25) return;
   const t = prod.title.toLowerCase();
   const keyword = PHOTO_KEYWORDS.find(([k]) => t.includes(k))?.[1] || 'fashion';
-  const photo = `https://loremflickr.com/800/1000/${keyword}?lock=${1000 + idx}`;
+  const pool = prod.gallery?.length ? prod.gallery : [prod.image]; const basePhoto = pool[idx % pool.length].split('?')[0]; const fx = [0.5,0.35,0.65,0.5,0.35,0.65,0.5,0.35,0.65,0.5][idx % 10]; const fy = [0.5,0.35,0.35,0.65,0.5,0.5,0.35,0.65,0.65,0.5][idx % 10]; const photo = `${basePhoto}?auto=format&fit=crop&w=900&h=1100&crop=focalpoint&fp-x=${fx}&fp-y=${fy}&sat=${(idx % 5 - 2) * 8}&q=85&style=${idx}&kw=${keyword}`;
   prod.gallery = [photo, ...(prod.gallery || []).filter((im) => im !== photo)];
   prod.image = photo;
   if (prod.colorOptions?.length) prod.colorOptions = prod.colorOptions.map((c, ci) => ci === 0 ? { ...c, image: photo } : c);
