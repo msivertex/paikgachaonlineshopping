@@ -309,3 +309,28 @@ NEW_PRODUCTS.forEach((prod, idx) => {
   else if (t.includes('wireless mouse')) prod.weightOrSizeOptions = ['Standard', 'With Mousepad'];
   if (t.includes('analog watch')) prod.material = 'Stainless Steel Case'; if (t.includes('baseball cap')) prod.material = 'Premium Cotton Twill'; if (t.includes('leather belt')) prod.material = 'Genuine Leather'; if (prod.material) prod.tags = (prod.tags || []).map((x) => x.includes('UV400') ? prod.material as string : x); prod.features = (prod.features || []).map((f) => f.replace('2-3 color options with preview', '3 color options with preview'));
 });
+
+
+// ===== Distinct main photo per style/brand (keyword-locked, no URL repeats) =====
+const PHOTO_KEYWORDS: [string, string][] = [
+  ['panjabi', 'kurta'], ['salwar kameez', 'salwar'], ['kurti', 'kurti'], ['saree', 'sari'],
+  ['abaya', 'abaya'], ['blouse', 'blouse'], ['skirt', 'skirt'], ['party dress', 'dress'],
+  ['elegant dress', 'dress'], ['hoodie', 'hoodie'], ['blazer', 'blazer'], ['jacket', 'jacket'],
+  ['jeans', 'jeans'], ['trousers', 'trousers'], ['polo shirt', 'poloshirt'], ['t-shirt', 'tshirt'],
+  ['shirt', 'shirt'], ['running shoes', 'runningshoes'], ['sneakers', 'sneakers'], ['boots', 'boots'],
+  ['heels', 'heels'], ['sandals', 'sandals'], ['school shoes', 'shoes'], ['party shoes', 'shoes'],
+  ['backpack', 'backpack'], ['handbag', 'handbag'], ['tote bag', 'totebag'], ['wallet', 'wallet'],
+  ['duffel', 'duffelbag'], ['laptop bag', 'laptopbag'], ['sunglasses', 'sunglasses'],
+  ['earbuds', 'earbuds'], ['headphones', 'headphones'], ['smart watch', 'smartwatch'],
+  ['speaker', 'speaker'], ['power bank', 'powerbank'], ['keyboard', 'keyboard'],
+  ['wireless mouse', 'computermouse'], ['charger', 'charger'],
+];
+NEW_PRODUCTS.forEach((prod, idx) => {
+  if (idx < 25) return;
+  const t = prod.title.toLowerCase();
+  const keyword = PHOTO_KEYWORDS.find(([k]) => t.includes(k))?.[1] || 'fashion';
+  const photo = `https://loremflickr.com/800/1000/${keyword}?lock=${1000 + idx}`;
+  prod.gallery = [photo, ...(prod.gallery || []).filter((im) => im !== photo)];
+  prod.image = photo;
+  if (prod.colorOptions?.length) prod.colorOptions = prod.colorOptions.map((c, ci) => ci === 0 ? { ...c, image: photo } : c);
+});
