@@ -47,3 +47,20 @@ NEW_PRODUCTS.forEach((item) => Object.assign(item, {
   weightOrSizeOptions: [item.unit], packaging: 'Standard packaging',
   shippingSpecs: 'Delivery across Bangladesh',
 }));
+
+const EXACT: Record<string, Partial<Product>> = {
+  'garments-red-panjabi': { image: 'https://th.bing.com/th/id/OIP.mg-SQVnC60wx7Hv_Ju5vvgHaHa?w=900&h=900&c=7&r=0&o=7&pid=1.7' },
+  'garments-hoodie': { title: 'Grey Hoodie' },
+  'garments-denim-jacket': { title: "Men's Denim Jeans" },
+  'shoes-sneakers': { title: 'Brown Sneakers' },
+  'shoes-sandals': { title: 'Beige Sandals' },
+  'bags-backpack': { title: 'Black Backpack' },
+  'bags-tote': { title: 'Floral Tote Bag' },
+  'bags-travel': { title: 'Travel Backpack' },
+  'acc-aviator': { title: 'Black Wayfarer Sunglasses' },
+  'acc-sunglasses': { title: 'Round Sunglasses' },
+  'acc-watch': { image: 'https://th.bing.com/th/id/OIP.UAhjMcar0qO-r70Tu1brzAHaHa?w=900&h=900&c=7&r=0&o=7&pid=1.7' },
+  'acc-cap': { title: 'White Baseball Cap' },
+};
+NEW_PRODUCTS.forEach((item) => { if (EXACT[item.id]) Object.assign(item, EXACT[item.id]); });
+NEW_CATEGORIES[0].image = EXACT['garments-red-panjabi'].image as string;
