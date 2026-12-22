@@ -742,7 +742,7 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
                             )}
                             <span className="hidden sm:inline text-slate-300">•</span>
                             <span className="hidden sm:inline text-[11px] text-emerald-700 font-semibold">
-                              Shelf-Life: {product.shelfLife.split('(')[0].trim()}
+                              {product.category === 'electronics' ? 'Warranty: ' : ['garments','shoes','bags','sunglasses'].includes(product.category) ? 'Material: ' : 'Shelf-Life: '} {product.shelfLife.split('(')[0].trim()}
                             </span>
                           </div>
                         );
