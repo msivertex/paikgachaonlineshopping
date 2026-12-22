@@ -137,3 +137,13 @@ export interface ProductReviewAggregate {
   reviewCount: number;
 }
 
+
+
+export interface ProductColorOption { name: string; hex: string; image: string; }
+export interface Product {
+  colorOptions?: ProductColorOption[];
+  subcategory?: string;
+  material?: string;
+  originLabel?: string;
+  warranty?: string;
+}
