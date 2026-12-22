@@ -255,3 +255,17 @@ const SUNGLASS_TYPES: ExpansionType[] = [
   { sub: 'Local Brand', type: 'UV Sunglasses', bn: 'লোকাল ব্র্যান্ড সানগ্লাস', price: 595, material: 'UV Protection Lens', origin: 'Made in Bangladesh', imgs: SUNGLASS_IMGS },
 ];
 NEW_PRODUCTS.push(...makeExpansion('sunglasses-accessories', SUNGLASS_TYPES, STYLE10, ['Standard', 'Large Frame'], 'brand'));
+
+
+// ===== Batch 5: Electronics — 8 types x5, 6 months warranty =====
+const ELECTRONICS_TYPES: ExpansionType[] = [
+  { sub: 'Electronics', type: 'Wireless Earbuds', bn: 'ওয়্যারলেস ইয়ারবাডস', price: 1700, material: 'Bluetooth 5.3, ENC Mic', origin: 'Imported', imgs: ['photo-1590658268037-6bf12165a8df', 'photo-1572569511254-d8f925fe2cbb', 'photo-1606220945770-b5b6c2c55bf1'] },
+  { sub: 'Electronics', type: 'Bluetooth Headphones', bn: 'ব্লুটুথ হেডফোন', price: 2550, material: '40mm Driver, Deep Bass', origin: 'Imported', imgs: ['photo-1505740420928-5e560c06d30e', 'photo-1583394838336-acd977736f90', 'photo-1546435770-a3e426bf472b'] },
+  { sub: 'Electronics', type: 'Smart Watch', bn: 'স্মার্ট ওয়াচ', price: 2975, material: 'AMOLED Display, BT Calling', origin: 'Imported', imgs: ['photo-1523275335684-37898b6baf30', 'photo-1579586337278-3befd40fd17a', 'photo-1508685096489-7aacd43bd3b1'] },
+  { sub: 'Electronics', type: 'Bluetooth Speaker', bn: 'ব্লুটুথ স্পিকার', price: 2125, material: '20W Stereo, IPX6', origin: 'Imported', imgs: ['photo-1608043152269-423dbba4e7e1', 'photo-1589003077984-894e133dabab', 'photo-1545454675-3531b543be5d'] },
+  { sub: 'Electronics', type: '20000mAh Power Bank', bn: 'পাওয়ার ব্যাংক', price: 1530, material: '22.5W Fast Charging', origin: 'Imported', imgs: ['photo-1609091839311-d5365f9ff1c5', 'photo-1619489646924-b4fce76b1db5', 'photo-1583863788434-e58a36330cf0'] },
+  { sub: 'Electronics', type: 'Mechanical Keyboard', bn: 'মেকানিক্যাল কীবোর্ড', price: 3400, material: 'Hot-Swappable Switches, RGB', origin: 'Imported', imgs: ['photo-1587829741301-dc798b83add3', 'photo-1618384887929-16ec33fab9ef', 'photo-1595225476474-87563907a212'] },
+  { sub: 'Electronics', type: 'Wireless Mouse', bn: 'ওয়্যারলেস মাউস', price: 1020, material: '2.4GHz + Bluetooth, Silent Click', origin: 'Imported', imgs: ['photo-1527864550417-7fd91fc51a46', 'photo-1615663245857-ac93bb7c39e7', 'photo-1586349906319-4f9e2c4a6d3a'] },
+  { sub: 'Electronics', type: 'Fast Charger 65W', bn: 'ফাস্ট চার্জার', price: 1275, material: 'GaN 65W, USB-C PD', origin: 'Imported', imgs: ['photo-1583863788434-e58a36330cf0', 'photo-1609091839311-d5365f9ff1c5', 'photo-1619489646924-b4fce76b1db5'] },
+];
+NEW_PRODUCTS.push(...makeExpansion('electronics', ELECTRONICS_TYPES, STYLE5, ['Standard', 'With Extra Cable'], 'all'));
