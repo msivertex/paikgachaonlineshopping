@@ -242,3 +242,16 @@ const BAG_TYPES: ExpansionType[] = [
   { sub: 'Bags', type: 'Laptop Bag', bn: 'ল্যাপটপ ব্যাগ', price: 1870, material: 'Padded Polyester', origin: 'Imported', imgs: ['photo-1547949003-9792a18a2601', 'photo-1553062407-98eeb64c6a62', 'photo-1591561954557-26941169b49e'] },
 ];
 NEW_PRODUCTS.push(...makeExpansion('bags', BAG_TYPES, STYLE10, BAG_SIZES, 'all'));
+
+
+// ===== Batch 4: Sunglasses — 5 brands x10 + Local x10 =====
+const SUNGLASS_IMGS = ['photo-1572635196237-14b3f281503f', 'photo-1511499767150-a48a237f0083', 'photo-1508296695146-257a814070b4', 'photo-1473496169904-658ba7c44d8a'];
+const SUNGLASS_TYPES: ExpansionType[] = [
+  { sub: 'Ray-Ban', type: 'Aviator Sunglasses', bn: 'রে-ব্যান সানগ্লাস', price: 3825, material: 'UV400 Polarized Lens', origin: 'Imported', imgs: SUNGLASS_IMGS },
+  { sub: 'Oakley', type: 'Sport Sunglasses', bn: 'ওকলি স্পোর্টস সানগ্লাস', price: 3400, material: 'UV400 Sport Lens', origin: 'Imported', imgs: SUNGLASS_IMGS },
+  { sub: 'Police', type: 'Fashion Sunglasses', bn: 'পুলিশ ফ্যাশন সানগ্লাস', price: 2550, material: 'UV400 Lens', origin: 'Imported', imgs: SUNGLASS_IMGS },
+  { sub: 'Fastrack', type: 'Trendy Sunglasses', bn: 'ফাস্টট্র্যাক সানগ্লাস', price: 1700, material: 'UV400 Lens', origin: 'Imported', imgs: SUNGLASS_IMGS },
+  { sub: 'Titan', type: 'Classic Sunglasses', bn: 'টাইটান সানগ্লাস', price: 2125, material: 'UV400 Lens', origin: 'Imported', imgs: SUNGLASS_IMGS },
+  { sub: 'Local Brand', type: 'UV Sunglasses', bn: 'লোকাল ব্র্যান্ড সানগ্লাস', price: 595, material: 'UV Protection Lens', origin: 'Made in Bangladesh', imgs: SUNGLASS_IMGS },
+];
+NEW_PRODUCTS.push(...makeExpansion('sunglasses-accessories', SUNGLASS_TYPES, STYLE10, ['Standard', 'Large Frame'], 'brand'));
