@@ -679,8 +679,8 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
                       <div className="flex flex-wrap items-center justify-between gap-1 text-[10px] sm:text-[11px] font-bold text-emerald-800 mb-1">
                         <span className="inline-flex items-center gap-1 bg-emerald-50 px-1.5 sm:px-2 py-0.5 rounded-md border border-emerald-200/60 max-w-full">
                           <ShieldCheck className="w-3 h-3 text-emerald-600 shrink-0" />
-                          <span className="sm:hidden truncate">POS Origin</span>
-                          <span className="hidden sm:inline truncate">POS Guaranteed Coastal Origin</span>
+                          <span className="sm:hidden truncate">{['garments','shoes','bags','sunglasses-accessories','electronics'].includes(product.category) ? 'Premium' : 'POS Origin'}</span>
+                          <span className="hidden sm:inline truncate">{['garments','shoes','bags','sunglasses-accessories','electronics'].includes(product.category) ? 'Premium Quality · ' + (product.originLabel || 'Made in Bangladesh') : 'POS Guaranteed Coastal Origin'}</span>
                         </span>
                         <span className="text-slate-400 font-medium text-[10px] truncate">{product.unit}</span>
                       </div>
