@@ -40,3 +40,10 @@ export const NEW_PRODUCTS: Product[] = [
   p('elec-speaker','electronics','Bluetooth Speaker','ব্লুটুথ স্পিকার',2125,2500,'1 pc',img('photo-1608043152269-423dbba4e7e1'),'Portable Bluetooth speaker with clear loud sound.'),
   p('elec-powerbank','electronics','10000mAh Power Bank','১০০০০mAh পাওয়ার ব্যাংক',1275,1500,'1 pc',img('photo-1609091839311-d5365f9ff1c5'),'10000mAh power bank for fast phone charging.'),
 ];
+
+NEW_PRODUCTS.forEach((item) => Object.assign(item, {
+  categoryName: NEW_CATEGORIES.find((c) => c.id === item.category)?.name || String(item.category),
+  inStock: true, stockCount: 50, featureBadge: '15% OFF', features: [item.description],
+  weightOrSizeOptions: [item.unit], packaging: 'Standard packaging',
+  shippingSpecs: 'Delivery across Bangladesh',
+}));
