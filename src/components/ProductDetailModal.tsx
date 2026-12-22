@@ -101,7 +101,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   onReviewsUpdated,
 }) => {
   const [quantity, setQuantity] = useState(1);
-  const [selectedOption, setSelectedOption] = useState<string>('');
+  const [selectedOption, setSelectedOption] = useState<string>(''); const [selectedColor, setSelectedColor] = useState<string>('');
   const [activeImageIndex, setActiveImageIndex] = useState<number>(0);
   const [isAdded, setIsAdded] = useState(false);
   const [localLiveAggregate, setLocalLiveAggregate] = useState<ProductReviewAggregate | null>(null);
@@ -138,7 +138,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   useEffect(() => {
     if (product) {
       setQuantity(1);
-      setSelectedOption(product.weightOrSizeOptions?.[0] || '');
+      setSelectedOption(product.weightOrSizeOptions?.[0] || ''); setSelectedColor(product.colorOptions?.[0]?.name || '');
       setActiveImageIndex(0);
       setIsAdded(false);
       setIsHoverMagnify(false);
@@ -180,7 +180,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   const safeImageIndex =
     galleryImages.length > 0 ? Math.min(activeImageIndex, galleryImages.length - 1) : 0;
   const displayImage = resolveProductImageUrl(
-    galleryImages[safeImageIndex] || product.image,
+    (product.colorOptions?.find((c) => c.name === selectedColor)?.image) || galleryImages[safeImageIndex] || product.image,
     product
   );
   const hasMultipleImages = galleryImages.length > 1;
@@ -248,13 +248,13 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   };
 
   const handleAddToCart = () => {
-    onAddToCart(product, quantity, activeOption || undefined);
+    onAddToCart(product, quantity, [activeOption, selectedColor ? 'Color: ' + selectedColor : ''].filter(Boolean).join(' · ') || undefined);
     setIsAdded(true);
     setTimeout(() => setIsAdded(false), 1500);
   };
 
   const handleBuyNow = () => {
-    onBuyNow(product, quantity, activeOption || undefined);
+    onBuyNow(product, quantity, [activeOption, selectedColor ? 'Color: ' + selectedColor : ''].filter(Boolean).join(' · ') || undefined);
   };
 
   const handleRelatedQuickOrder = (relatedProd: Product, e: React.MouseEvent) => {
@@ -344,11 +344,11 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 <div className="absolute top-3 left-3 flex flex-col gap-1.5 pointer-events-none">
                   <span className="bg-emerald-800/95 text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-md flex items-center gap-1.5 border border-emerald-600">
                     <Leaf className="w-3 h-3 text-emerald-300" />
-                    <span>Southern Frontier Organic</span>
+                    <span>{['garments','shoes','bags','sunglasses','electronics'].includes(product.category) ? 'Premium Quality' : 'Southern Frontier Organic'}</span>
                   </span>
                   <span className="bg-slate-900/85 backdrop-blur-xs text-amber-300 text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-sm flex items-center gap-1 border border-white/10">
                     <ShieldCheck className="w-3 h-3 text-amber-400" />
-                    <span>POS Guaranteed Coastal Origin</span>
+                    <span>{['garments','shoes','bags','sunglasses','electronics'].includes(product.category) ? (product.originLabel || 'Made in Bangladesh') : 'POS Guaranteed Coastal Origin'}</span>
                   </span>
                 </div>
 
@@ -459,7 +459,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 <div className="flex items-start gap-2">
                   <MapPin className="w-4 h-4 text-emerald-700 flex-shrink-0 mt-0.5" />
                   <div>
-                    <span className="font-bold text-slate-800">Harvest Origin: </span>
+                    <span className="font-bold text-slate-800">{['garments','shoes','bags','sunglasses','electronics'].includes(product.category) ? 'Origin: ' : 'Harvest Origin: '} </span>
                     <span className="text-slate-600">{product.origin}</span>
                   </div>
                 </div>
@@ -467,7 +467,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 <div className="flex items-start gap-2">
                   <Clock className="w-4 h-4 text-emerald-700 flex-shrink-0 mt-0.5" />
                   <div>
-                    <span className="font-bold text-slate-800">Shelf Life: </span>
+                    <span className="font-bold text-slate-800">{product.category === 'electronics' ? 'Warranty: ' : ['garments','shoes','bags','sunglasses'].includes(product.category) ? 'Material: ' : 'Shelf Life: '} </span>
                     <span className="text-slate-600">{product.shelfLife}</span>
                   </div>
                 </div>
@@ -628,7 +628,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                   {product.description}
                 </p>
 
-                {/* Weight or Size Options */}
+                {product.colorOptions && product.colorOptions.length > 0 && (<div className="space-y-2"><p className="text-xs font-extrabold text-slate-800">Choose Color: <span className="text-emerald-700">{selectedColor}</span></p><div className="flex flex-wrap gap-2">{product.colorOptions.map((c) => (<button key={c.name} type="button" onClick={() => setSelectedColor(c.name)} title={c.name} className={`flex items-center gap-2 rounded-xl border-2 p-1.5 pr-3 text-xs font-bold ${selectedColor === c.name ? 'border-emerald-600 bg-emerald-50 text-emerald-800' : 'border-slate-200 bg-white text-slate-700'}`}><img src={c.image} alt={c.name} className="h-10 w-10 rounded-lg object-cover" /><span className="h-4 w-4 rounded-full border border-slate-300" style={{ backgroundColor: c.hex }} />{c.name}</button>))}</div></div>)}{/* Weight or Size Options */}
                 {product.weightOrSizeOptions && product.weightOrSizeOptions.length > 0 && (
                   <div>
                     <div className="text-xs font-bold text-slate-800 mb-2">
@@ -822,7 +822,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                     className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 hover:text-emerald-700"
                   >
                     <PhoneCall className="w-3 h-3 text-emerald-600" />
-                    <span>Frontier Organic Sourcing Hotline: +880 1614-261129</span>
+                    <span>POS Customer Hotline: +880 1614-261129</span>
                   </a>
                 </div>
               </div>
