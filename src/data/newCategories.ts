@@ -274,7 +274,7 @@ NEW_PRODUCTS.push(...makeExpansion('electronics', ELECTRONICS_TYPES, STYLE5, ['S
 // ===== Audit fix: name-image, exactly 3 colors, correct sizes, no duplicate names =====
 const cleanTitle = (t: string) => t
   .replace(/^(Men's|Women's|Kids') (Shoes|Bags) /, '$1 ')
-  .replace(/^Electronics /, '')
+  .replace(/^(Electronics|Bags) /, '')
   .replace(/\b(Premium|Classic|Signature|Festive|Elite|Modern|Sport|Slim Fit|Comfort Fit) \1\b/g, '$1')
   .replace(/\s+/g, ' ').trim();
 const seenTitles = new Set<string>();
@@ -307,5 +307,5 @@ NEW_PRODUCTS.forEach((prod, idx) => {
   else if (t.includes('analog watch')) prod.weightOrSizeOptions = ['40mm Dial', '42mm Dial', '44mm Dial'];
   else if (t.includes('keyboard')) prod.weightOrSizeOptions = ['Standard', 'With Wrist Rest'];
   else if (t.includes('wireless mouse')) prod.weightOrSizeOptions = ['Standard', 'With Mousepad'];
-  prod.features = (prod.features || []).map((f) => f.replace('2-3 color options with preview', '3 color options with preview'));
+  if (t.includes('analog watch')) prod.material = 'Stainless Steel Case'; if (t.includes('baseball cap')) prod.material = 'Premium Cotton Twill'; if (t.includes('leather belt')) prod.material = 'Genuine Leather'; prod.features = (prod.features || []).map((f) => f.replace('2-3 color options with preview', '3 color options with preview'));
 });
