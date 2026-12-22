@@ -1,4 +1,4 @@
-import React from 'react';
+import React from 'react'; import { getCategoryIcon } from './categoryIcon';
 import {
   Sparkles,
   Fish,
@@ -32,36 +32,6 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
   selectedCategory,
   onSelectCategory,
 }) => {
-  const getCategoryIcon = (iconName: string, className = 'w-5 h-5') => {
-    switch (iconName) {
-      case 'Sparkles':
-        return <Sparkles className={className} />;
-      case 'Fish':
-        return <Fish className={className} />;
-      case 'Flame':
-        return <Flame className={className} />;
-      case 'Cookie':
-        return <Cookie className={className} />;
-      case 'Layers':
-        return <Layers className={className} />;
-      case 'Wheat':
-        return <Wheat className={className} />;
-      case 'Milk':
-        return <Droplets className={className} />;
-      case 'Utensils':
-        return <Utensils className={className} />;
-      case 'Pottery':
-        return <Package className={className} />;
-      case 'Sprout':
-        return <Sprout className={className} />;
-      case 'CupSoda':
-        return <CupSoda className={className} />;
-      case 'Gem':
-        return <Gem className={className} />;
-      default:
-        return <Leaf className={className} />;
-    }
-  };
 
   return (
     <section id="categories-section" className="py-12 bg-slate-50 border-y border-slate-200/60">
