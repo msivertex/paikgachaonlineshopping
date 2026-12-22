@@ -77,7 +77,7 @@ const ADULT_SIZES = ['M', 'L', 'XL', 'XXL'];
 const KIDS_SIZES = ['2-3 Years', '4-5 Years', '6-7 Years', '8-9 Years', '10-12 Years'];
 type GarmentType = { sub: string; type: string; bn: string; price: number; material: string; origin: string; imgs: string[] };
 const MEN_TYPES: GarmentType[] = [
-  { sub: "Men's Garments", type: 'Premium Cotton Panjabi', bn: 'প্রিমিয়াম সুতি পাঞ্জাবি', price: 1530, material: 'Premium Cotton', origin: 'Made in Bangladesh', imgs: ['premium_photo-1692038687132-9da9c8e4c7b3', 'photo-1596755094514-f87e34085b2c', 'photo-1621072156002-e2fccdc0b176'] },
+  { sub: "Men's Garments", type: 'Premium Cotton Panjabi', bn: 'প্রিমিয়াম সুতি পাঞ্জাবি', price: 1530, material: 'Premium Cotton', origin: 'Made in Bangladesh', imgs: ['photo-1602810318383-e386cc2a3ccf', 'photo-1596755094514-f87e34085b2c', 'photo-1621072156002-e2fccdc0b176'] },
   { sub: "Men's Garments", type: 'Formal Shirt', bn: 'ফরমাল শার্ট', price: 1105, material: 'Cotton Blend', origin: 'Made in Bangladesh', imgs: ['photo-1596755094514-f87e34085b2c', 'photo-1602810318383-e386cc2a3ccf', 'photo-1621072156002-e2fccdc0b176'] },
   { sub: "Men's Garments", type: 'Casual Shirt', bn: 'ক্যাজুয়াল শার্ট', price: 935, material: 'Soft Cotton', origin: 'Made in Bangladesh', imgs: ['photo-1602810318383-e386cc2a3ccf', 'photo-1596755094514-f87e34085b2c', 'photo-1488161628813-04466f872be2'] },
   { sub: "Men's Garments", type: 'Premium T-Shirt', bn: 'প্রিমিয়াম টি-শার্ট', price: 595, material: '180 GSM Cotton', origin: 'Made in Bangladesh', imgs: ['photo-1617137968427-85924c800a22', 'photo-1583743814966-8936f5b7be1a', 'photo-1576566588028-4147f3842f27'] },
@@ -116,7 +116,7 @@ const makeGarments = (types: GarmentType[], styles: string[], sizes: string[], p
     const price = t.price + si * 50;
     const palette = PALETTES[(ti + si) % PALETTES.length];
     const gallery = t.imgs.map((id) => img(id));
-    const title = `${t.sub.replace(/'s Garments$/, "'s")} ${style} ${t.type}`;
+    const title = `${t.sub.replace(/ Garments$/, '')} ${style} ${t.type}`;
     return {
       id: `garments-${prefix}-${slugify(t.type)}-${si + 1}`,
       title, banglaTitle: `${t.bn} - ${style}`, category: 'garments' as Product['category'],
