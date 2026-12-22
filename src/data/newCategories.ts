@@ -1,4 +1,4 @@
-import type { Category, Product } from '../types';
+import type { Category, Product } from '../types'; import photoPools from './photoPools.json';
 const img = (id: string) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=900&q=80`;
 const p = (id: string, category: Product['category'], title: string, banglaTitle: string, price: number, originalPrice: number, unit: string, image: string, description: string): Product => ({
   id, title, banglaTitle, category, price, originalPrice, unit, weightOrVolume: unit,
@@ -143,8 +143,7 @@ const NON_FOOD_META: Record<string, { material: string; origin: string; pack: st
   'sunglasses-accessories': { material: 'UV400 Protection', origin: 'Imported', pack: 'Hard case + microfiber cloth' },
   electronics: { material: '6 Months Warranty', origin: 'Imported', pack: 'Sealed retail box' },
 };
-NEW_PRODUCTS.forEach((prod, idx) => {
-  const meta = NON_FOOD_META[prod.category as string];
+NEW_PRODUCTS.forEach((prod, idx) => {  const meta = NON_FOOD_META[prod.category as string];
   if (!meta) return;
   const gallery = (prod.gallery && prod.gallery.length ? prod.gallery : [prod.image]) as string[];
   const palette = PALETTES[idx % PALETTES.length];
@@ -285,8 +284,7 @@ NEW_PRODUCTS.forEach((prod) => {
   (prod.gallery?.length ? prod.gallery : [prod.image]).forEach((im) => { if (!pool.includes(im)) pool.push(im); });
   imagePool.set(key, pool);
 });
-NEW_PRODUCTS.forEach((prod, idx) => {
-  const oldTitle = prod.title;
+NEW_PRODUCTS.forEach((prod, idx) => {  const oldTitle = prod.title;
   prod.title = cleanTitle(prod.title);
   if (seenTitles.has(prod.title)) prod.title = `${prod.title} - ${prod.colorOptions?.[0]?.name || 'Variant ' + (idx + 1)}`;
   if (seenTitles.has(prod.title)) prod.title = `${prod.title} ${idx + 1}`;
@@ -325,11 +323,11 @@ const PHOTO_KEYWORDS: [string, string][] = [
   ['speaker', 'speaker'], ['power bank', 'powerbank'], ['keyboard', 'keyboard'],
   ['wireless mouse', 'computermouse'], ['charger', 'charger'],
 ];
-NEW_PRODUCTS.forEach((prod, idx) => {
+const photoCounters: Record<string, number> = {}; NEW_PRODUCTS.forEach((prod, idx) => {
   if (idx < 25) return;
   const t = prod.title.toLowerCase();
   const keyword = PHOTO_KEYWORDS.find(([k]) => t.includes(k))?.[1] || 'fashion';
-  const pool = prod.gallery?.length ? prod.gallery : [prod.image]; const basePhoto = pool[idx % pool.length].split('?')[0]; const fx = [0.5,0.35,0.65,0.5,0.35,0.65,0.5,0.35,0.65,0.5][idx % 10]; const fy = [0.5,0.35,0.35,0.65,0.5,0.5,0.35,0.65,0.65,0.5][idx % 10]; const photo = `${basePhoto}?auto=format&fit=crop&w=900&h=1100&crop=focalpoint&fp-x=${fx}&fp-y=${fy}&sat=${(idx % 5 - 2) * 8}&q=85&style=${idx}&kw=${keyword}`;
+  const pool = prod.gallery?.length ? prod.gallery : [prod.image]; const basePhoto = pool[idx % pool.length].split('?')[0]; const fx = [0.5,0.35,0.65,0.5,0.35,0.65,0.5,0.35,0.65,0.5][idx % 10]; const fy = [0.5,0.35,0.35,0.65,0.5,0.5,0.35,0.65,0.65,0.5][idx % 10]; const collected = (photoPools as Record<string, string[]>)[keyword] || []; const pn = (photoCounters[keyword] = (photoCounters[keyword] || 0) + 1) - 1; const photo = collected[pn] || `${basePhoto}?auto=format&fit=crop&w=900&h=1100&crop=focalpoint&fp-x=${fx}&fp-y=${fy}&sat=${(idx % 5 - 2) * 8}&q=85&style=${idx}&kw=${keyword}`;
   prod.gallery = [photo, ...(prod.gallery || []).filter((im) => im !== photo)];
   prod.image = photo;
   if (prod.colorOptions?.length) prod.colorOptions = prod.colorOptions.map((c, ci) => ci === 0 ? { ...c, image: photo } : c);
