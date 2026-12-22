@@ -898,11 +898,6 @@ export default function App() {
         wishlistCount={wishlistProducts.length}
         onOpenWishlist={() => setIsWishlistOpen(true)}
         onOpenAuth={handleOpenAccountProfile}
-        onOpenMyOrders={() => {
-          setCartDrawerTab('orders');
-          setIsCartOpen(true);
-        }}
-        customerOrderCount={customerOrders.length}
         user={user}
         onQuickViewProduct={handleOpenProductDetail}
         onOpenAboutUs={() => setIsAboutUsOpen(true)}
