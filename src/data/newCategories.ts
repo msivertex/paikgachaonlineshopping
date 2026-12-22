@@ -307,5 +307,5 @@ NEW_PRODUCTS.forEach((prod, idx) => {
   else if (t.includes('analog watch')) prod.weightOrSizeOptions = ['40mm Dial', '42mm Dial', '44mm Dial'];
   else if (t.includes('keyboard')) prod.weightOrSizeOptions = ['Standard', 'With Wrist Rest'];
   else if (t.includes('wireless mouse')) prod.weightOrSizeOptions = ['Standard', 'With Mousepad'];
-  if (t.includes('analog watch')) prod.material = 'Stainless Steel Case'; if (t.includes('baseball cap')) prod.material = 'Premium Cotton Twill'; if (t.includes('leather belt')) prod.material = 'Genuine Leather'; prod.features = (prod.features || []).map((f) => f.replace('2-3 color options with preview', '3 color options with preview'));
+  if (t.includes('analog watch')) prod.material = 'Stainless Steel Case'; if (t.includes('baseball cap')) prod.material = 'Premium Cotton Twill'; if (t.includes('leather belt')) prod.material = 'Genuine Leather'; if (prod.material) prod.tags = (prod.tags || []).map((x) => x.includes('UV400') ? prod.material as string : x); prod.features = (prod.features || []).map((f) => f.replace('2-3 color options with preview', '3 color options with preview'));
 });
