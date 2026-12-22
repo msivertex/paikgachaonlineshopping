@@ -229,3 +229,16 @@ NEW_PRODUCTS.push(
   ...makeExpansion('shoes', WOMEN_SHOES, STYLE10, WOMEN_SHOE_SIZES, 'women', '1 pair'),
   ...makeExpansion('shoes', KIDS_SHOES, STYLE5, KIDS_SHOE_SIZES, 'kids', '1 pair'),
 );
+
+
+// ===== Batch 3: Bags — 6 types x10 =====
+const BAG_SIZES = ['Medium', 'Large', 'Extra Large'];
+const BAG_TYPES: ExpansionType[] = [
+  { sub: 'Bags', type: 'Leather Backpack', bn: 'চামড়ার ব্যাকপ্যাক', price: 2550, material: 'Premium PU Leather', origin: 'Made in Bangladesh', imgs: ['photo-1553062407-98eeb64c6a62', 'photo-1547949003-9792a18a2601', 'photo-1591561954557-26941169b49e'] },
+  { sub: "Women's Bags", type: 'Elegant Handbag', bn: 'মহিলাদের হ্যান্ডব্যাগ', price: 2125, material: 'Premium PU Leather', origin: 'Made in Bangladesh', imgs: ['photo-1584917865442-de89df76afd3', 'photo-1591561954557-26941169b49e', 'photo-1544816155-12df9643f363'] },
+  { sub: 'Bags', type: 'Canvas Tote Bag', bn: 'ক্যানভাস টোট ব্যাগ', price: 680, material: 'Heavy Canvas', origin: 'Made in Bangladesh', imgs: ['photo-1544816155-12df9643f363', 'photo-1591561954557-26941169b49e', 'photo-1584917865442-de89df76afd3'] },
+  { sub: "Men's Bags", type: 'Leather Wallet', bn: 'পুরুষদের চামড়ার ওয়ালেট', price: 850, material: 'Genuine Leather', origin: 'Made in Bangladesh', imgs: ['photo-1627123424574-724758594e93', 'photo-1553062407-98eeb64c6a62', 'photo-1547949003-9792a18a2601'] },
+  { sub: 'Bags', type: 'Travel Duffel Bag', bn: 'ট্রাভেল ডাফেল ব্যাগ', price: 1700, material: 'Water-Resistant Nylon', origin: 'Imported', imgs: ['photo-1553531384-cc64ac80a931', 'photo-1565026057447-bc90a3dceb87', 'photo-1553062407-98eeb64c6a62'] },
+  { sub: 'Bags', type: 'Laptop Bag', bn: 'ল্যাপটপ ব্যাগ', price: 1870, material: 'Padded Polyester', origin: 'Imported', imgs: ['photo-1547949003-9792a18a2601', 'photo-1553062407-98eeb64c6a62', 'photo-1591561954557-26941169b49e'] },
+];
+NEW_PRODUCTS.push(...makeExpansion('bags', BAG_TYPES, STYLE10, BAG_SIZES, 'all'));
