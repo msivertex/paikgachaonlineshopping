@@ -26,7 +26,7 @@ import {
 } from 'lucide-react';
 import { Category, CategoryId, Product } from '../types';
 import { CATEGORIES, PRODUCTS, PAIKGACHA_UNIONS } from '../data/products';
-import { BrandLogo } from './BrandLogo';
+import { BrandLogo } from './BrandLogo'; import { getCategoryIcon } from './categoryIcon';
 import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
 
 // Detailed sub-category tags for Coastal categories
@@ -154,36 +154,6 @@ export const SidebarMenu: React.FC<SidebarMenuProps> = ({
 
   if (!isOpen) return null;
 
-  const getCategoryIcon = (iconName: string) => {
-    switch (iconName) {
-      case 'Sparkles':
-        return <Sparkles className="w-4 h-4 text-amber-600" />;
-      case 'Fish':
-        return <Fish className="w-4 h-4 text-emerald-600" />;
-      case 'Flame':
-        return <Flame className="w-4 h-4 text-orange-600" />;
-      case 'Cookie':
-        return <Cookie className="w-4 h-4 text-amber-700" />;
-      case 'Layers':
-        return <Layers className="w-4 h-4 text-teal-600" />;
-      case 'Wheat':
-        return <Wheat className="w-4 h-4 text-amber-600" />;
-      case 'Milk':
-        return <Droplets className="w-4 h-4 text-amber-500" />;
-      case 'Utensils':
-        return <Utensils className="w-4 h-4 text-orange-600" />;
-      case 'Pottery':
-        return <Package className="w-4 h-4 text-amber-700" />;
-      case 'Sprout':
-        return <Sprout className="w-4 h-4 text-emerald-600" />;
-      case 'CupSoda':
-        return <CupSoda className="w-4 h-4 text-teal-600" />;
-      case 'Gem':
-        return <Gem className="w-4 h-4 text-sky-600" />;
-      default:
-        return <Leaf className="w-4 h-4 text-slate-600" />;
-    }
-  };
 
   const handleCategoryClick = (catId: CategoryId) => {
     onSelectCategory(catId);
@@ -306,7 +276,7 @@ export const SidebarMenu: React.FC<SidebarMenuProps> = ({
                           <div className={`w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 ${
                             isSelected ? 'bg-emerald-800 text-white' : 'bg-slate-100 text-slate-700'
                           }`}>
-                            {getCategoryIcon(cat.iconName)}
+                            {getCategoryIcon(cat.iconName, 'w-4 h-4 text-amber-600')}
                           </div>
                           <div className="min-w-0 flex-1">
                             <div className="text-xs font-bold truncate flex items-center gap-1.5">
