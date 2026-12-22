@@ -2,7 +2,7 @@ import React from 'react';
 import {
   Candy, Carrot, Citrus, CookingPot, Cpu, Droplets, Fish, Flame, Footprints,
   Gem, GlassWater, Handbag, Hexagon, Layers, Milk, Shirt, Shrimp, Sparkles,
-  Sprout, Sunglasses, Wheat, type LucideIcon,
+  Sprout, Glasses as Sunglasses, Wheat, type LucideIcon,
 } from 'lucide-react';
 
 // One distinct, category-correct premium icon per category (20 categories).
