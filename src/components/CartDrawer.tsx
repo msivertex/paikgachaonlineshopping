@@ -225,7 +225,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 }`}
               >
                 <Package className="w-3.5 h-3.5 shrink-0" />
-                <span>Orders</span>
+                <span>Order</span>
                 {user && (
                   <span
                     className={`px-1.5 py-0.2 rounded-full text-[10px] font-black tabular-nums ${
