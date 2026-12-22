@@ -344,11 +344,11 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 <div className="absolute top-3 left-3 flex flex-col gap-1.5 pointer-events-none">
                   <span className="bg-emerald-800/95 text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-md flex items-center gap-1.5 border border-emerald-600">
                     <Leaf className="w-3 h-3 text-emerald-300" />
-                    <span>{['garments','shoes','bags','sunglasses','electronics'].includes(product.category) ? 'Premium Quality' : 'Southern Frontier Organic'}</span>
+                    <span>{['garments','shoes','bags','sunglasses-accessories','electronics'].includes(product.category) ? 'Premium Quality' : 'Southern Frontier Organic'}</span>
                   </span>
                   <span className="bg-slate-900/85 backdrop-blur-xs text-amber-300 text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-sm flex items-center gap-1 border border-white/10">
                     <ShieldCheck className="w-3 h-3 text-amber-400" />
-                    <span>{['garments','shoes','bags','sunglasses','electronics'].includes(product.category) ? (product.originLabel || 'Made in Bangladesh') : 'POS Guaranteed Coastal Origin'}</span>
+                    <span>{['garments','shoes','bags','sunglasses-accessories','electronics'].includes(product.category) ? (product.originLabel || 'Made in Bangladesh') : 'POS Guaranteed Coastal Origin'}</span>
                   </span>
                 </div>
 
@@ -459,7 +459,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 <div className="flex items-start gap-2">
                   <MapPin className="w-4 h-4 text-emerald-700 flex-shrink-0 mt-0.5" />
                   <div>
-                    <span className="font-bold text-slate-800">{['garments','shoes','bags','sunglasses','electronics'].includes(product.category) ? 'Origin: ' : 'Harvest Origin: '} </span>
+                    <span className="font-bold text-slate-800">{['garments','shoes','bags','sunglasses-accessories','electronics'].includes(product.category) ? 'Origin: ' : 'Harvest Origin: '} </span>
                     <span className="text-slate-600">{product.origin}</span>
                   </div>
                 </div>
@@ -467,7 +467,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 <div className="flex items-start gap-2">
                   <Clock className="w-4 h-4 text-emerald-700 flex-shrink-0 mt-0.5" />
                   <div>
-                    <span className="font-bold text-slate-800">{product.category === 'electronics' ? 'Warranty: ' : ['garments','shoes','bags','sunglasses'].includes(product.category) ? 'Material: ' : 'Shelf Life: '} </span>
+                    <span className="font-bold text-slate-800">{product.category === 'electronics' ? 'Warranty: ' : ['garments','shoes','bags','sunglasses-accessories'].includes(product.category) ? 'Material: ' : 'Shelf Life: '} </span>
                     <span className="text-slate-600">{product.shelfLife}</span>
                   </div>
                 </div>
