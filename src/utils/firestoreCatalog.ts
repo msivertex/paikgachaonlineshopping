@@ -533,8 +533,8 @@ export async function saveCatalogCategory(
 }
 
 const FIXED_IMAGES: Record<string, string> = {
-  'craft-sandesh-mould': 'https://th.bing.com/th/id/OIP.tLHu6jkJCLxXpJ5pOld3CQHaHa?w=900&h=900&c=7&r=0&o=7&pid=1.7',
-  'craft-brass-thali': 'https://th.bing.com/th/id/OIP.q2QcaixjCoPAKwzZd9th2QHaER?w=900&h=675&c=7&r=0&o=7&pid=1.7',
+  'craft-sandesh-mould': 'https://th.bing.com/th/id/OIP.FiYezng7TUkAqTmzsVMZuQHaHa?w=900&h=900&c=7&r=0&o=7&pid=1.7',
+  'craft-brass-thali': 'https://th.bing.com/th/id/OIP.NDnQvEXz2RxXMmQ3qPf8LQHaHa?w=900&h=900&c=7&r=0&o=7&pid=1.7',
   'veg-pumpkin-okra': 'https://th.bing.com/th/id/OIP.mAo1lQf2Ju8foN3nl6OiYQHaE8?w=900&h=600&c=7&r=0&o=7&pid=1.7',
   'veg-bombai-chilli': 'https://th.bing.com/th/id/OIP.gG8qJgEZtgUAsGomEHmlRgHaHa?w=900&h=900&c=7&r=0&o=7&pid=1.7',
   'veg-drumstick': 'https://th.bing.com/th/id/OIP.Da8kP5yW0iZvJm0YvW1xKQHaE8?w=900&h=600&c=7&r=0&o=7&pid=1.7',
