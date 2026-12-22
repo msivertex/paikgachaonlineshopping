@@ -26,7 +26,7 @@ import {
 import { Category, CategoryId, Product, UserProfile } from '../types';
 import { CATEGORIES, PRODUCTS } from '../data/products';
 import { SidebarMenu } from './SidebarMenu';
-import { BrandLogo } from './BrandLogo';
+import { BrandLogo } from './BrandLogo'; import { getCategoryIcon } from './categoryIcon';
 import { handleProductImageError, resolveProductImageUrl } from '../utils/productImages';
 import { getSearchSuggestions, isProductInStock } from '../utils/catalogSearchFilter';
 
@@ -283,7 +283,7 @@ export const Header: React.FC<HeaderProps> = ({
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
                           <div className="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center shrink-0">
-                            {getCategoryIcon(cat.iconName)}
+                            {getCategoryIcon(cat.iconName, 'w-3.5 h-3.5 text-amber-600')}
                           </div>
                           <div className="min-w-0">
                             <p className="text-xs sm:text-sm font-bold text-slate-900 truncate">
@@ -407,36 +407,6 @@ export const Header: React.FC<HeaderProps> = ({
     );
   };
 
-  const getCategoryIcon = (iconName: string) => {
-    switch (iconName) {
-      case 'Sparkles':
-        return <Sparkles className="w-3.5 h-3.5 text-amber-600" />;
-      case 'Fish':
-        return <Fish className="w-3.5 h-3.5 text-emerald-600" />;
-      case 'Flame':
-        return <Flame className="w-3.5 h-3.5 text-orange-600" />;
-      case 'Cookie':
-        return <Cookie className="w-3.5 h-3.5 text-amber-700" />;
-      case 'Layers':
-        return <Layers className="w-3.5 h-3.5 text-teal-600" />;
-      case 'Wheat':
-        return <Wheat className="w-3.5 h-3.5 text-amber-600" />;
-      case 'Milk':
-        return <Droplets className="w-3.5 h-3.5 text-amber-500" />;
-      case 'Utensils':
-        return <Utensils className="w-3.5 h-3.5 text-orange-600" />;
-      case 'Pottery':
-        return <Package className="w-3.5 h-3.5 text-amber-700" />;
-      case 'Sprout':
-        return <Sprout className="w-3.5 h-3.5 text-emerald-600" />;
-      case 'CupSoda':
-        return <CupSoda className="w-3.5 h-3.5 text-teal-600" />;
-      case 'Gem':
-        return <Gem className="w-3.5 h-3.5 text-sky-600" />;
-      default:
-        return <Leaf className="w-3.5 h-3.5 text-emerald-600" />;
-    }
-  };
 
   return (
     <header
@@ -693,7 +663,7 @@ export const Header: React.FC<HeaderProps> = ({
                   : 'bg-white text-slate-600 hover:text-emerald-800 hover:bg-slate-100 border border-slate-200'
               }`}
             >
-              {getCategoryIcon(cat.iconName)}
+              {getCategoryIcon(cat.iconName, 'w-3.5 h-3.5 text-amber-600')}
               <span>{cat.name}</span>
             </button>
           ))}
