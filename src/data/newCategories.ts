@@ -64,3 +64,103 @@ const EXACT: Record<string, Partial<Product>> = {
 };
 NEW_PRODUCTS.forEach((item) => { if (EXACT[item.id]) Object.assign(item, EXACT[item.id]); });
 NEW_CATEGORIES[0].image = EXACT['garments-red-panjabi'].image as string;
+
+
+// ===== POS Expansion Batch 1: Garments (Men 10 types x10, Women 10 types x5, Kids 5 types x5) =====
+const PALETTES: [string, string][][] = [
+  [['Navy Blue', '#1e3a5f'], ['White', '#f8fafc'], ['Olive Green', '#556b2f']],
+  [['Black', '#111827'], ['Maroon', '#7f1d1d'], ['Sky Blue', '#7dd3fc']],
+  [['Beige', '#d6c7a8'], ['Charcoal', '#374151'], ['Mustard', '#d97706']],
+  [['Emerald', '#047857'], ['Rose Pink', '#f9a8d4'], ['Lavender', '#c4b5fd']],
+];
+const ADULT_SIZES = ['M', 'L', 'XL', 'XXL'];
+const KIDS_SIZES = ['2-3 Years', '4-5 Years', '6-7 Years', '8-9 Years', '10-12 Years'];
+type GarmentType = { sub: string; type: string; bn: string; price: number; material: string; origin: string; imgs: string[] };
+const MEN_TYPES: GarmentType[] = [
+  { sub: "Men's Garments", type: 'Premium Cotton Panjabi', bn: 'প্রিমিয়াম সুতি পাঞ্জাবি', price: 1530, material: 'Premium Cotton', origin: 'Made in Bangladesh', imgs: ['premium_photo-1692038687132-9da9c8e4c7b3', 'photo-1596755094514-f87e34085b2c', 'photo-1621072156002-e2fccdc0b176'] },
+  { sub: "Men's Garments", type: 'Formal Shirt', bn: 'ফরমাল শার্ট', price: 1105, material: 'Cotton Blend', origin: 'Made in Bangladesh', imgs: ['photo-1596755094514-f87e34085b2c', 'photo-1602810318383-e386cc2a3ccf', 'photo-1621072156002-e2fccdc0b176'] },
+  { sub: "Men's Garments", type: 'Casual Shirt', bn: 'ক্যাজুয়াল শার্ট', price: 935, material: 'Soft Cotton', origin: 'Made in Bangladesh', imgs: ['photo-1602810318383-e386cc2a3ccf', 'photo-1596755094514-f87e34085b2c', 'photo-1488161628813-04466f872be2'] },
+  { sub: "Men's Garments", type: 'Premium T-Shirt', bn: 'প্রিমিয়াম টি-শার্ট', price: 595, material: '180 GSM Cotton', origin: 'Made in Bangladesh', imgs: ['photo-1617137968427-85924c800a22', 'photo-1583743814966-8936f5b7be1a', 'photo-1576566588028-4147f3842f27'] },
+  { sub: "Men's Garments", type: 'Polo Shirt', bn: 'পোলো শার্ট', price: 765, material: 'Pique Cotton', origin: 'Made in Bangladesh', imgs: ['photo-1621072156002-e2fccdc0b176', 'photo-1586363104862-3a5e2ab60d99', 'photo-1617137968427-85924c800a22'] },
+  { sub: "Men's Garments", type: 'Slim Fit Jeans', bn: 'স্লিম ফিট জিন্স', price: 1360, material: 'Stretch Denim', origin: 'Made in Bangladesh', imgs: ['photo-1542272604-787c3835535d', 'photo-1541099649105-f69ad21f3246', 'photo-1475178626620-a4d074967452'] },
+  { sub: "Men's Garments", type: 'Formal Trousers', bn: 'ফরমাল ট্রাউজার', price: 1190, material: 'Twill Cotton', origin: 'Made in Bangladesh', imgs: ['photo-1473966968600-fa801b869a1a', 'photo-1594938298603-c8148c4dae35', 'photo-1507679799987-c73779587ccf'] },
+  { sub: "Men's Garments", type: 'Premium Hoodie', bn: 'প্রিমিয়াম হুডি', price: 1275, material: 'Brushed Fleece', origin: 'Made in Bangladesh', imgs: ['photo-1556821840-3a63f95609a7', 'photo-1578681994506-b8f463449011', 'photo-1509942774463-acf339cf87d5'] },
+  { sub: "Men's Garments", type: 'Denim Jacket', bn: 'ডেনিম জ্যাকেট', price: 2125, material: 'Premium Denim', origin: 'Made in Bangladesh', imgs: ['photo-1576995853123-5a10305d93c0', 'photo-1591047139829-d91aecb6caea', 'photo-1551028719-00167b16eac5'] },
+  { sub: "Men's Garments", type: 'Premium Blazer', bn: 'প্রিমিয়াম ব্লেজার', price: 3825, material: 'Suiting Fabric', origin: 'Imported', imgs: ['photo-1507679799987-c73779587ccf', 'photo-1594938298603-c8148c4dae35', 'photo-1552374196-1ab2a1c593e8'] },
+];
+const WOMEN_TYPES: GarmentType[] = [
+  { sub: "Women's Garments", type: 'Embroidered Kurti', bn: 'এমব্রয়ডারি কুর্তি', price: 1275, material: 'Premium Cotton', origin: 'Made in Bangladesh', imgs: ['photo-1583391733956-3750e0ff4e8b', 'photo-1617627143750-d86bc21e42bb', 'photo-1594633312681-425c7b97ccd1'] },
+  { sub: "Women's Garments", type: 'Elegant Dress', bn: 'এলিগ্যান্ট ড্রেস', price: 1700, material: 'Chiffon Blend', origin: 'Imported', imgs: ['photo-1595777457583-95e059d581b8', 'photo-1572804013309-59a88b7e92f1', 'photo-1509631179647-0177331693ae'] },
+  { sub: "Women's Garments", type: 'Premium Saree', bn: 'প্রিমিয়াম শাড়ি', price: 2550, material: 'Silk Blend', origin: 'Made in Bangladesh', imgs: ['photo-1610030469983-98e550d6193c', 'photo-1610189020352-03d0d3e0f9c1', 'photo-1583931930316-eb1a5a1b8b5b'] },
+  { sub: "Women's Garments", type: 'Salwar Kameez Set', bn: 'সালোয়ার কামিজ সেট', price: 1870, material: 'Cotton Blend', origin: 'Made in Bangladesh', imgs: ['photo-1583391733956-3750e0ff4e8b', 'photo-1594633312681-425c7b97ccd1', 'photo-1617627143750-d86bc21e42bb'] },
+  { sub: "Women's Garments", type: 'Fashion Top', bn: 'ফ্যাশন টপ', price: 765, material: 'Soft Georgette', origin: 'Imported', imgs: ['photo-1524504388940-b1c1722653e1', 'photo-1496747611176-843222e1e57c', 'photo-1483985988355-763728e1935b'] },
+  { sub: "Women's Garments", type: 'Premium Blouse', bn: 'প্রিমিয়াম ব্লাউজ', price: 680, material: 'Cotton Blend', origin: 'Made in Bangladesh', imgs: ['photo-1496747611176-843222e1e57c', 'photo-1524504388940-b1c1722653e1', 'photo-1539109136881-3be0616acf4b'] },
+  { sub: "Women's Garments", type: 'Floral Skirt', bn: 'ফ্লোরাল স্কার্ট', price: 935, material: 'Chiffon', origin: 'Imported', imgs: ['photo-1583496661160-fb5886a13d44', 'photo-1594633312681-425c7b97ccd1', 'photo-1509631179647-0177331693ae'] },
+  { sub: "Women's Garments", type: 'Cozy Hoodie', bn: 'কোজি হুডি', price: 1190, material: 'Brushed Fleece', origin: 'Made in Bangladesh', imgs: ['photo-1556821840-3a63f95609a7', 'photo-1578681994506-b8f463449011', 'photo-1524504388940-b1c1722653e1'] },
+  { sub: "Women's Garments", type: 'Fashion Jacket', bn: 'ফ্যাশন জ্যাকেট', price: 2040, material: 'Premium Denim', origin: 'Imported', imgs: ['photo-1539109136881-3be0616acf4b', 'photo-1521223890158-f9f7c3d5d504', 'photo-1483985988355-763728e1935b'] },
+  { sub: "Women's Garments", type: 'Elegant Abaya', bn: 'এলিগ্যান্ট আবায়া', price: 2210, material: 'Nida Fabric', origin: 'Imported', imgs: ['photo-1585036156171-384164a8c675', 'photo-1594736797933-d0501ba2fe65', 'photo-1539109136881-3be0616acf4b'] },
+];
+const KIDS_TYPES: GarmentType[] = [
+  { sub: "Kids' Garments", type: 'Party Dress', bn: 'পার্টি ড্রেস', price: 1020, material: 'Soft Cotton Blend', origin: 'Made in Bangladesh', imgs: ['photo-1503919545889-aef636e10ad4', 'photo-1519238263530-99bdd11df2ea', 'photo-1471286174890-9c112ffca5b4'] },
+  { sub: "Kids' Garments", type: 'T-Shirt Set', bn: 'টি-শার্ট সেট', price: 680, material: '180 GSM Cotton', origin: 'Made in Bangladesh', imgs: ['photo-1622290291468-a28f7a7dc6a8', 'photo-1519238263530-99bdd11df2ea', 'photo-1522771930-78848d9293e8'] },
+  { sub: "Kids' Garments", type: 'Shirt Set', bn: 'শার্ট সেট', price: 850, material: 'Soft Cotton', origin: 'Made in Bangladesh', imgs: ['photo-1519238263530-99bdd11df2ea', 'photo-1503919545889-aef636e10ad4', 'photo-1445796886651-d31a2c15f3c9'] },
+  { sub: "Kids' Garments", type: 'Hoodie Set', bn: 'হুডি সেট', price: 935, material: 'Brushed Fleece', origin: 'Made in Bangladesh', imgs: ['photo-1503919545889-aef636e10ad4', 'photo-1471286174890-9c112ffca5b4', 'photo-1519238263530-99bdd11df2ea'] },
+  { sub: "Kids' Garments", type: 'Jeans Set', bn: 'জিন্স সেট', price: 1105, material: 'Stretch Denim', origin: 'Made in Bangladesh', imgs: ['photo-1522771930-78848d9293e8', 'photo-1445796886651-d31a2c15f3c9', 'photo-1519238263530-99bdd11df2ea'] },
+];
+const MEN_STYLES = ['Classic', 'Slim Fit', 'Premium', 'Festive', 'Everyday Comfort', 'Signature', 'Modern Fit', 'Eid Collection', 'Office Wear', 'Limited Edition'];
+const WOMEN_STYLES = ['Classic', 'Premium', 'Festive', 'Eid Collection', 'Signature'];
+const KIDS_STYLES = ['Classic', 'Premium', 'Festive', 'Comfort Fit', 'Signature'];
+const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const makeGarments = (types: GarmentType[], styles: string[], sizes: string[], prefix: string): Product[] =>
+  types.flatMap((t, ti) => styles.map((style, si) => {
+    const price = t.price + si * 50;
+    const palette = PALETTES[(ti + si) % PALETTES.length];
+    const gallery = t.imgs.map((id) => img(id));
+    const title = `${t.sub.replace(/'s Garments$/, "'s")} ${style} ${t.type}`;
+    return {
+      id: `garments-${prefix}-${slugify(t.type)}-${si + 1}`,
+      title, banglaTitle: `${t.bn} - ${style}`, category: 'garments' as Product['category'],
+      subcategory: t.sub, material: t.material, originLabel: t.origin,
+      price, originalPrice: Math.round(price / 0.85 / 10) * 10, unit: '1 pc', weightOrVolume: sizes[0],
+      weightOrSizeOptions: sizes,
+      colorOptions: palette.map(([name, hex], ci) => ({ name, hex, image: gallery[(si + ci) % gallery.length] })),
+      description: `${title} in premium ${t.material.toLowerCase()} with a realistic model fit, neat stitching and comfortable all-day wear. Choose from ${palette.map((c) => c[0]).join(', ')} colors and sizes ${sizes.join(', ')}. 15% discount applied.`,
+      banglaDescription: `${t.bn} - প্রিমিয়াম মান, আরামদায়ক ফিট, ৩টি রঙ ও একাধিক সাইজে পাওয়া যাচ্ছে। ১৫% ছাড় প্রযোজ্য।`,
+      image: gallery[si % gallery.length], gallery,
+      rating: 4.6 + ((ti + si) % 4) * 0.1, reviewsCount: 40 + ti * 7 + si * 3, stock: 60,
+      sellerName: 'Paikgacha Online Shopping', origin: `${t.sub} · ${t.origin}`, badge: '15% OFF',
+      shelfLife: t.material, packagingType: 'Premium gift-ready pack', harvestSeason: 'All Season Collection',
+      featurePills: ['Premium Quality', t.material, t.origin],
+      features: ['Premium Quality', `${t.material} fabric`, t.origin, '2-3 color options with preview', `Sizes: ${sizes.join(', ')}`, 'Easy size exchange'],
+      isOrganic: false, isBestSeller: si === 0,
+    } as Product;
+  }));
+// Rework existing non-food products: premium/material/warranty data instead of organic/coastal/shelf-life
+const NON_FOOD_META: Record<string, { material: string; origin: string; pack: string }> = {
+  garments: { material: 'Premium Cotton Blend', origin: 'Made in Bangladesh', pack: 'Premium gift-ready pack' },
+  shoes: { material: 'Premium Synthetic Leather', origin: 'Made in Bangladesh', pack: 'Premium shoe box' },
+  bags: { material: 'Premium PU Leather', origin: 'Made in Bangladesh', pack: 'Premium gift-ready pack' },
+  'sunglasses-accessories': { material: 'UV400 Protection', origin: 'Imported', pack: 'Hard case + microfiber cloth' },
+  electronics: { material: '6 Months Warranty', origin: 'Imported', pack: 'Sealed retail box' },
+};
+NEW_PRODUCTS.forEach((prod, idx) => {
+  const meta = NON_FOOD_META[prod.category as string];
+  if (!meta) return;
+  const gallery = (prod.gallery && prod.gallery.length ? prod.gallery : [prod.image]) as string[];
+  const palette = PALETTES[idx % PALETTES.length];
+  Object.assign(prod, {
+    material: meta.material, originLabel: meta.origin, origin: meta.origin,
+    shelfLife: prod.category === 'electronics' ? '6 Months Warranty' : meta.material,
+    warranty: prod.category === 'electronics' ? '6 Months Warranty' : undefined,
+    packagingType: meta.pack, harvestSeason: 'All Season Collection', isOrganic: false,
+    featurePills: ['Premium Quality', meta.material, meta.origin],
+    features: ['Premium Quality', meta.material, meta.origin, '2-3 color options with preview', 'Easy exchange'],
+    colorOptions: palette.map(([name, hex], ci) => ({ name, hex, image: gallery[ci % gallery.length] })),
+    weightOrSizeOptions: prod.category === 'garments' ? ADULT_SIZES : prod.category === 'shoes' ? ['EU 39', 'EU 40', 'EU 41', 'EU 42', 'EU 43', 'EU 44'] : [prod.unit || '1 pc'],
+  });
+});
+NEW_PRODUCTS.push(
+  ...makeGarments(MEN_TYPES, MEN_STYLES, ADULT_SIZES, 'men'),
+  ...makeGarments(WOMEN_TYPES, WOMEN_STYLES, ADULT_SIZES, 'women'),
+  ...makeGarments(KIDS_TYPES, KIDS_STYLES, KIDS_SIZES, 'kids'),
+);
