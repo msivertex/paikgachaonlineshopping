@@ -164,3 +164,68 @@ NEW_PRODUCTS.push(
   ...makeGarments(WOMEN_TYPES, WOMEN_STYLES, ADULT_SIZES, 'women'),
   ...makeGarments(KIDS_TYPES, KIDS_STYLES, KIDS_SIZES, 'kids'),
 );
+
+
+// ===== POS Expansion: generic generator for shoes/bags/sunglasses/electronics =====
+type ExpansionType = { sub: string; type: string; bn: string; price: number; material: string; origin: string; imgs: string[] };
+const makeExpansion = (category: string, types: ExpansionType[], styles: string[], options: string[], prefix: string, unit = '1 pc'): Product[] =>
+  types.flatMap((t, ti) => styles.map((style, si) => {
+    const price = t.price + si * 50;
+    const palette = PALETTES[(ti + si) % PALETTES.length];
+    const gallery = t.imgs.map((id) => img(id));
+    const title = `${t.sub} ${style} ${t.type}`;
+    const isElectronics = category === 'electronics';
+    return {
+      id: `${category}-${prefix}-${slugify(t.type)}-${si + 1}`,
+      title, banglaTitle: `${t.bn} - ${style}`, category: category as Product['category'],
+      subcategory: t.sub, material: t.material, originLabel: t.origin,
+      warranty: isElectronics ? '6 Months Warranty' : undefined,
+      price, originalPrice: Math.round(price / 0.85 / 10) * 10, unit, weightOrVolume: options[0],
+      weightOrSizeOptions: options,
+      colorOptions: palette.map(([name, hex], ci) => ({ name, hex, image: gallery[(si + ci) % gallery.length] })),
+      description: `${title} — premium quality ${t.material.toLowerCase()}, ${t.origin.toLowerCase()}. Choose from ${palette.map((c) => c[0]).join(', ')} colors${options.length > 1 ? ` and options ${options.join(', ')}` : ''}. 15% discount applied.${isElectronics ? ' Includes 6 months warranty.' : ''}`,
+      banglaDescription: `${t.bn} - প্রিমিয়াম মান, ৩টি রঙের অপশনসহ। ১৫% ছাড় প্রযোজ্য।`,
+      image: gallery[si % gallery.length], gallery,
+      rating: 4.6 + ((ti + si) % 4) * 0.1, reviewsCount: 35 + ti * 6 + si * 3, stock: 60,
+      sellerName: 'Paikgacha Online Shopping', origin: `${t.sub} · ${t.origin}`, badge: '15% OFF',
+      shelfLife: isElectronics ? '6 Months Warranty' : t.material,
+      packagingType: isElectronics ? 'Sealed retail box' : category === 'shoes' ? 'Premium shoe box' : 'Premium gift-ready pack',
+      harvestSeason: 'All Season Collection',
+      featurePills: ['Premium Quality', isElectronics ? '6 Months Warranty' : t.material, t.origin],
+      features: ['Premium Quality', t.material, t.origin, '2-3 color options with preview', ...(options.length > 1 ? [`Options: ${options.join(', ')}`] : []), isElectronics ? '6 Months Warranty' : 'Easy exchange'],
+      isOrganic: false, isBestSeller: si === 0,
+    } as Product;
+  }));
+const STYLE10 = ['Classic', 'Premium', 'Sport', 'Signature', 'Everyday Comfort', 'Modern', 'Limited Edition', 'Pro', 'Elite', 'Urban'];
+const STYLE5 = ['Classic', 'Premium', 'Signature', 'Comfort Fit', 'Elite'];
+// ===== Batch 2: Shoes — Men 5 types x10, Women 5 types x10, Kids 5 types x5 =====
+const MEN_SHOE_SIZES = ['EU 39', 'EU 40', 'EU 41', 'EU 42', 'EU 43', 'EU 44'];
+const WOMEN_SHOE_SIZES = ['EU 36', 'EU 37', 'EU 38', 'EU 39', 'EU 40', 'EU 41'];
+const KIDS_SHOE_SIZES = ['EU 28', 'EU 30', 'EU 32', 'EU 34', 'EU 36'];
+const SNEAKER_IMGS = ['photo-1542291026-7eec264c27ff', 'photo-1595950653106-6c9ebd614d3a', 'photo-1600185365483-26d7a4cc7519', 'photo-1549298916-b41d501d3772'];
+const MEN_SHOES: ExpansionType[] = [
+  { sub: "Men's Shoes", type: 'Running Shoes', bn: 'রানিং জুতা', price: 2125, material: 'Breathable Mesh', origin: 'Imported', imgs: SNEAKER_IMGS },
+  { sub: "Men's Shoes", type: 'Casual Sneakers', bn: 'ক্যাজুয়াল স্নিকার্স', price: 1870, material: 'Premium Synthetic Leather', origin: 'Made in Bangladesh', imgs: ['photo-1549298916-b41d501d3772', 'photo-1560769629-975ec94e6a86', 'photo-1595950653106-6c9ebd614d3a'] },
+  { sub: "Men's Shoes", type: 'Leather Boots', bn: 'চামড়ার বুট', price: 2975, material: 'Genuine Leather', origin: 'Made in Bangladesh', imgs: ['photo-1520639888713-7851133b1ed0', 'photo-1542838686-37da4a9fd1b3', 'photo-1608256246200-53e635b5b65f'] },
+  { sub: "Men's Shoes", type: 'Formal Leather Shoes', bn: 'ফরমাল চামড়ার জুতা', price: 2550, material: 'Genuine Leather', origin: 'Made in Bangladesh', imgs: ['photo-1614252235316-8c857d38b5f4', 'photo-1533867617858-e7b97e060509', 'photo-1520639888713-7851133b1ed0'] },
+  { sub: "Men's Shoes", type: 'Comfort Sandals', bn: 'আরামদায়ক স্যান্ডেল', price: 850, material: 'Soft EVA Sole', origin: 'Made in Bangladesh', imgs: ['photo-1603487742131-4160ec999306', 'photo-1562183241-b937e95585b6', 'photo-1595950653106-6c9ebd614d3a'] },
+];
+const WOMEN_SHOES: ExpansionType[] = [
+  { sub: "Women's Shoes", type: 'Running Shoes', bn: 'মহিলাদের রানিং জুতা', price: 2040, material: 'Breathable Mesh', origin: 'Imported', imgs: SNEAKER_IMGS },
+  { sub: "Women's Shoes", type: 'Fashion Sneakers', bn: 'মহিলাদের ফ্যাশন স্নিকার্স', price: 1785, material: 'Premium Synthetic Leather', origin: 'Made in Bangladesh', imgs: ['photo-1560769629-975ec94e6a86', 'photo-1549298916-b41d501d3772', 'photo-1600185365483-26d7a4cc7519'] },
+  { sub: "Women's Shoes", type: 'Elegant Heels', bn: 'এলিগ্যান্ট হিল', price: 1700, material: 'Premium PU Leather', origin: 'Imported', imgs: ['photo-1543163521-1bf539c55dd2', 'photo-1596703263926-eb0762ee17e4', 'photo-1519415943484-9fa1873496d4'] },
+  { sub: "Women's Shoes", type: 'Comfort Sandals', bn: 'মহিলাদের স্যান্ডেল', price: 935, material: 'Soft EVA Sole', origin: 'Made in Bangladesh', imgs: ['photo-1603487742131-4160ec999306', 'photo-1562183241-b937e95585b6', 'photo-1543163521-1bf539c55dd2'] },
+  { sub: "Women's Shoes", type: 'Ankle Boots', bn: 'মহিলাদের অ্যাংকেল বুট', price: 2720, material: 'Premium PU Leather', origin: 'Imported', imgs: ['photo-1520639888713-7851133b1ed0', 'photo-1542838686-37da4a9fd1b3', 'photo-1543163521-1bf539c55dd2'] },
+];
+const KIDS_SHOES: ExpansionType[] = [
+  { sub: "Kids' Shoes", type: 'Running Shoes', bn: 'বাচ্চাদের রানিং জুতা', price: 1275, material: 'Breathable Mesh', origin: 'Made in Bangladesh', imgs: SNEAKER_IMGS },
+  { sub: "Kids' Shoes", type: 'Light-Up Sneakers', bn: 'বাচ্চাদের লাইট-আপ স্নিকার্স', price: 1445, material: 'Premium Synthetic', origin: 'Imported', imgs: ['photo-1560769629-975ec94e6a86', 'photo-1542291026-7eec264c27ff', 'photo-1514989940723-e8e51635b782'] },
+  { sub: "Kids' Shoes", type: 'School Shoes', bn: 'বাচ্চাদের স্কুল জুতা', price: 1020, material: 'Durable Synthetic Leather', origin: 'Made in Bangladesh', imgs: ['photo-1614252235316-8c857d38b5f4', 'photo-1514989940723-e8e51635b782', 'photo-1549298916-b41d501d3772'] },
+  { sub: "Kids' Shoes", type: 'Comfort Sandals', bn: 'বাচ্চাদের স্যান্ডেল', price: 680, material: 'Soft EVA Sole', origin: 'Made in Bangladesh', imgs: ['photo-1603487742131-4160ec999306', 'photo-1514989940723-e8e51635b782', 'photo-1562183241-b937e95585b6'] },
+  { sub: "Kids' Shoes", type: 'Party Shoes', bn: 'বাচ্চাদের পার্টি জুতা', price: 1190, material: 'Premium PU Leather', origin: 'Made in Bangladesh', imgs: ['photo-1543163521-1bf539c55dd2', 'photo-1514989940723-e8e51635b782', 'photo-1560769629-975ec94e6a86'] },
+];
+NEW_PRODUCTS.push(
+  ...makeExpansion('shoes', MEN_SHOES, STYLE10, MEN_SHOE_SIZES, 'men', '1 pair'),
+  ...makeExpansion('shoes', WOMEN_SHOES, STYLE10, WOMEN_SHOE_SIZES, 'women', '1 pair'),
+  ...makeExpansion('shoes', KIDS_SHOES, STYLE5, KIDS_SHOE_SIZES, 'kids', '1 pair'),
+);
