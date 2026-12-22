@@ -7,11 +7,11 @@ const p = (id: string, category: Product['category'], title: string, banglaTitle
   shelfLife: 'N/A', isOrganic: false,
 });
 export const NEW_CATEGORIES: Category[] = [
-  { id: 'garments', name: 'Garments', banglaName: 'পোশাক', description: 'Panjabi, T-shirt, hoodie, denim jacket and dress for everyday Bangladesh wear.', iconName: 'Sparkles', image: 'https://plus.unsplash.com/premium_photo-1692038687132-9da9c8e4c7b3?auto=format&fit=crop&w=900&q=80', itemCount: 5, featuredTag: 'New', color: 'rose' },
-  { id: 'shoes', name: 'Shoes', banglaName: 'জুতা', description: 'Running shoes, sneakers, boots, sandals and formal leather shoes.', iconName: 'Sparkles', image: img('photo-1542291026-7eec264c27ff'), itemCount: 5, featuredTag: 'New', color: 'blue' },
-  { id: 'bags', name: 'Bags', banglaName: 'ব্যাগ', description: 'Backpacks, handbags, tote bags, wallets and travel bags.', iconName: 'Sparkles', image: img('photo-1553062407-98eeb64c6a62'), itemCount: 5, featuredTag: 'New', color: 'amber' },
-  { id: 'sunglasses-accessories', name: 'Sunglasses & Accessories', banglaName: 'সানগ্লাস ও আনুষঙ্গিক', description: 'Sunglasses, analog watch, baseball cap and leather belt.', iconName: 'Sparkles', image: img('photo-1572635196237-14b3f281503f'), itemCount: 5, featuredTag: 'New', color: 'violet' },
-  { id: 'electronics', name: 'Electronics', banglaName: 'ইলেকট্রনিক্স', description: 'Wireless earbuds, headphones, smart watch, Bluetooth speaker and power bank.', iconName: 'Sparkles', image: img('photo-1505740420928-5e560c06d30e'), itemCount: 5, featuredTag: 'New', color: 'cyan' },
+  { id: 'garments', name: 'Garments', banglaName: 'পোশাক', description: 'Panjabi, T-shirt, hoodie, denim jacket and dress for everyday Bangladesh wear.', iconName: 'Shirt', image: 'https://plus.unsplash.com/premium_photo-1692038687132-9da9c8e4c7b3?auto=format&fit=crop&w=900&q=80', itemCount: 5, featuredTag: 'New', color: 'rose' },
+  { id: 'shoes', name: 'Shoes', banglaName: 'জুতা', description: 'Running shoes, sneakers, boots, sandals and formal leather shoes.', iconName: 'Footprints', image: img('photo-1542291026-7eec264c27ff'), itemCount: 5, featuredTag: 'New', color: 'blue' },
+  { id: 'bags', name: 'Bags', banglaName: 'ব্যাগ', description: 'Backpacks, handbags, tote bags, wallets and travel bags.', iconName: 'Handbag', image: img('photo-1553062407-98eeb64c6a62'), itemCount: 5, featuredTag: 'New', color: 'amber' },
+  { id: 'sunglasses-accessories', name: 'Sunglasses & Accessories', banglaName: 'সানগ্লাস ও আনুষঙ্গিক', description: 'Sunglasses, analog watch, baseball cap and leather belt.', iconName: 'Sunglasses', image: img('photo-1572635196237-14b3f281503f'), itemCount: 5, featuredTag: 'New', color: 'violet' },
+  { id: 'electronics', name: 'Electronics', banglaName: 'ইলেকট্রনিক্স', description: 'Wireless earbuds, headphones, smart watch, Bluetooth speaker and power bank.', iconName: 'Cpu', image: img('photo-1505740420928-5e560c06d30e'), itemCount: 5, featuredTag: 'New', color: 'cyan' },
 ];
 export const NEW_PRODUCTS: Product[] = [
   p('garments-red-panjabi','garments',"Men's Red Cotton Panjabi",'পুরুষদের লাল সুতি পাঞ্জাবি',1530,1800,'1 pc','https://plus.unsplash.com/premium_photo-1692038687132-9da9c8e4c7b3?auto=format&fit=crop&w=900&q=80','Comfortable red cotton panjabi for Eid, Jummah and festive wear.'),
@@ -73,7 +73,7 @@ const PALETTES: [string, string][][] = [
   [['Beige', '#d6c7a8'], ['Charcoal', '#374151'], ['Mustard', '#d97706']],
   [['Emerald', '#047857'], ['Rose Pink', '#f9a8d4'], ['Lavender', '#c4b5fd']],
 ];
-const ADULT_SIZES = ['M', 'L', 'XL', 'XXL'];
+const ADULT_SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
 const KIDS_SIZES = ['2-3 Years', '4-5 Years', '6-7 Years', '8-9 Years', '10-12 Years'];
 type GarmentType = { sub: string; type: string; bn: string; price: number; material: string; origin: string; imgs: string[] };
 const MEN_TYPES: GarmentType[] = [
@@ -269,3 +269,43 @@ const ELECTRONICS_TYPES: ExpansionType[] = [
   { sub: 'Electronics', type: 'Fast Charger 65W', bn: 'ফাস্ট চার্জার', price: 1275, material: 'GaN 65W, USB-C PD', origin: 'Imported', imgs: ['photo-1583863788434-e58a36330cf0', 'photo-1609091839311-d5365f9ff1c5', 'photo-1619489646924-b4fce76b1db5'] },
 ];
 NEW_PRODUCTS.push(...makeExpansion('electronics', ELECTRONICS_TYPES, STYLE5, ['Standard', 'With Extra Cable'], 'all'));
+
+
+// ===== Audit fix: name-image, exactly 3 colors, correct sizes, no duplicate names =====
+const cleanTitle = (t: string) => t
+  .replace(/^(Men's|Women's|Kids') (Shoes|Bags) /, '$1 ')
+  .replace(/^Electronics /, '')
+  .replace(/\b(Premium|Classic|Signature|Festive|Elite|Modern|Sport|Slim Fit|Comfort Fit) \1\b/g, '$1')
+  .replace(/\s+/g, ' ').trim();
+const seenTitles = new Set<string>();
+const imagePool = new Map<string, string[]>();
+NEW_PRODUCTS.forEach((prod) => {
+  const key = `${prod.category}:${prod.title.split(' ').pop()}`;
+  const pool = imagePool.get(key) || [];
+  (prod.gallery?.length ? prod.gallery : [prod.image]).forEach((im) => { if (!pool.includes(im)) pool.push(im); });
+  imagePool.set(key, pool);
+});
+NEW_PRODUCTS.forEach((prod, idx) => {
+  const oldTitle = prod.title;
+  prod.title = cleanTitle(prod.title);
+  if (seenTitles.has(prod.title)) prod.title = `${prod.title} - ${prod.colorOptions?.[0]?.name || 'Variant ' + (idx + 1)}`;
+  if (seenTitles.has(prod.title)) prod.title = `${prod.title} ${idx + 1}`;
+  seenTitles.add(prod.title);
+  if (prod.description?.startsWith(oldTitle)) prod.description = prod.title + prod.description.slice(oldTitle.length);
+  const gallery = [...new Set((prod.gallery?.length ? prod.gallery : [prod.image]) as string[])];
+  const pool = imagePool.get(`${prod.category}:${oldTitle.split(' ').pop()}`) || [];
+  for (const im of pool) { if (gallery.length >= 3) break; if (!gallery.includes(im)) gallery.push(im); }
+  prod.gallery = gallery;
+  if (!gallery.includes(prod.image)) prod.image = gallery[0];
+  const palette = PALETTES[idx % PALETTES.length];
+  const colors = (prod.colorOptions?.length === 3 ? prod.colorOptions : palette.map(([name, hex]) => ({ name, hex, image: prod.image })));
+  prod.colorOptions = colors.map((c, ci) => ({ ...c, image: gallery[(gallery.indexOf(prod.image) + ci) % gallery.length] }));
+  const t = prod.title.toLowerCase();
+  if (t.includes('wallet')) prod.weightOrSizeOptions = ['Bifold', 'Trifold', 'Card Holder'];
+  else if (t.includes('baseball cap')) prod.weightOrSizeOptions = ['Free Size', 'Adjustable Strap'];
+  else if (t.includes('leather belt')) prod.weightOrSizeOptions = ['32 inch', '34 inch', '36 inch', '38 inch'];
+  else if (t.includes('analog watch')) prod.weightOrSizeOptions = ['40mm Dial', '42mm Dial', '44mm Dial'];
+  else if (t.includes('keyboard')) prod.weightOrSizeOptions = ['Standard', 'With Wrist Rest'];
+  else if (t.includes('wireless mouse')) prod.weightOrSizeOptions = ['Standard', 'With Mousepad'];
+  prod.features = (prod.features || []).map((f) => f.replace('2-3 color options with preview', '3 color options with preview'));
+});
