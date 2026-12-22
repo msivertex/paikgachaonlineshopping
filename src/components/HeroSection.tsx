@@ -58,7 +58,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl">
               100% non-perishable, transportable organic treasures: pure <strong>Khulisha flower honey</strong> in dark glass jars, 
               hygienic <strong>Dublar Char sun-dried fish</strong> in airtight vacuum pouches, authentic <strong>Paikgacha Chui Jhal stems</strong>, 
-              wild <strong>Golpata Nalan syrup</strong>, and handwoven <strong>Hogla reed mats & natural cotton</strong>. Now shop <strong>100 products across 20 categories</strong> — including new <strong>Garments, Shoes, Bags, Sunglasses & Accessories, and Electronics</strong>, all at <strong>15% OFF</strong>.
+              wild <strong>Golpata Nalan syrup</strong>, and handwoven <strong>Hogla reed mats & natural cotton</strong>. Now shop <strong>560 products across 20 categories</strong> — including new <strong>Garments, Shoes, Bags, Sunglasses & Accessories, and Electronics</strong>, all at <strong>15% OFF</strong>.
             </p>
 
             {/* Action Buttons */}
@@ -99,7 +99,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   <Sparkles className="w-4 h-4" />
                 </div>
                 <div className="text-left">
-                  <div className="text-xs font-bold text-slate-900">100 Products • 20 Categories</div>
+                  <div className="text-xs font-bold text-slate-900">560 Products • 20 Categories</div>
                   <div className="text-[11px] text-slate-500">New Garments, Shoes, Bags, Sunglasses & Electronics — 15% OFF</div>
                 </div>
               </div>
