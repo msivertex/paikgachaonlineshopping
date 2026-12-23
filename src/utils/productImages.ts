@@ -535,7 +535,7 @@ export function resolveProductImageUrl(
   rawUrl: string | null | undefined,
   product?: ProductImageRef | null
 ): string {
-  const candidate = typeof rawUrl === 'string' ? rawUrl.trim() : '';
+  const candidate = typeof rawUrl === 'string' ? rawUrl.trim() : ''; if (product?.category && ['clay-earthenware','organic-veggies-greens','coastal-beverages','artisan-sea-salts'].includes(String(product.category))) return getBundledFallbackImage(product);
 
   if (candidate) {
     // If it matches a known built-in asset (including broken /app/applet/... paths), return the bundled asset URL
@@ -595,7 +595,7 @@ export function sanitizeImageUrlForStorage(
   rawUrl: string | null | undefined,
   product?: ProductImageRef | null
 ): string {
-  const candidate = typeof rawUrl === 'string' ? rawUrl.trim() : '';
+  const candidate = typeof rawUrl === 'string' ? rawUrl.trim() : ''; if (product?.category && ['clay-earthenware','organic-veggies-greens','coastal-beverages','artisan-sea-salts'].includes(String(product.category))) return getBundledFallbackImage(product);
 
   if (candidate) {
     const matchedAsset = matchKnownCatalogAsset(candidate);
