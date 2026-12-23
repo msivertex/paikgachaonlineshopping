@@ -316,7 +316,7 @@ const PHOTO_KEYWORDS: [string, string][] = [
   ['elegant dress', 'dress'], ['hoodie', 'hoodie'], ['blazer', 'blazer'], ['jacket', 'jacket'],
   ['jeans', 'jeans'], ['trousers', 'trousers'], ['polo shirt', 'poloshirt'], ['t-shirt', 'tshirt'],
   ['shirt', 'shirt'], ['running shoes', 'runningshoes'], ['sneakers', 'sneakers'], ['boots', 'boots'],
-  ['heels', 'heels'], ['sandals', 'sandals'], ['school shoes', 'shoes'], ['party shoes', 'shoes'],
+  ['heels', 'heels'], ['sandals', 'sandals'], ['formal leather shoes', 'shoes'], ['formal shoes', 'shoes'], ['school shoes', 'shoes'], ['party shoes', 'shoes'],
   ['backpack', 'backpack'], ['handbag', 'handbag'], ['tote bag', 'totebag'], ['wallet', 'wallet'],
   ['duffel', 'duffelbag'], ['laptop bag', 'laptopbag'], ['sunglasses', 'sunglasses'],
   ['earbuds', 'earbuds'], ['headphones', 'headphones'], ['smart watch', 'smartwatch'],
