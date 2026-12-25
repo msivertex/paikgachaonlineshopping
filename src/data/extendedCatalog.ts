@@ -47,7 +47,27 @@ import garlicChuiAcharImg from '../assets/images/garlic_chui_achar_1797763852543
 import keoraFruitAcharImg from '../assets/images/keora_fruit_achar_1797763853927.jpg';
 import tetulNagaAcharImg from '../assets/images/tetul_naga_achar_1797763853764.jpg';
 import naturalClayImg from '../assets/images/natural_clay_earthenware_1797542498259.jpg';
+import terracottaCookingHariImg from '../assets/images/terracotta_cooking_hari_1798209401322.jpg';
+import clayCoolingKolshiImg from '../assets/images/clay_cooling_kolshi_1798209402743.jpg';
+import terracottaTeaCupsImg from '../assets/images/terracotta_tea_cups_1798209405150.jpg';
+import clayPithaKholaImg from '../assets/images/clay_pitha_khola_1798209402656.jpg';
+import terracottaDiningThaliImg from '../assets/images/terracotta_dining_thali_1798209404275.jpg';
+import coastalGreensBasketImg from '../assets/images/coastal_greens_basket_1798209576048.jpg';
+import coastalPumpkinOkraImg from '../assets/images/coastal_pumpkin_okra_1798209576395.jpg';
+import paikgachaBombaiChilliImg from '../assets/images/paikgacha_bombai_chilli_1798209576286.jpg';
+import coastalSajnaBeansImg from '../assets/images/coastal_sajna_beans_1798209577193.jpg';
+import coastalKochurLotiImg from '../assets/images/coastal_kochur_loti_1798209576807.jpg';
+import golpataGingerSharbatImg from '../assets/images/golpata_ginger_sharbat_1798209736525.jpg';
+import coastalBelConcentrateImg from '../assets/images/coastal_bel_concentrate_1798209736342.jpg';
+import tamarindMintCoolerImg from '../assets/images/tamarind_mint_cooler_1798209737793.jpg';
+import honeyCitrusElixirImg from '../assets/images/honey_citrus_elixir_1798209739115.jpg';
+import aamPoraSharbatImg from '../assets/images/aam_pora_sharbat_1798209739638.jpg';
 import artisanSeaSaltImg from '../assets/images/artisan_coastal_sea_salt_1797542498673.jpg';
+import unrefinedCoastalSeasaltImg from '../assets/images/unrefined_coastal_seasalt_1798209905114.jpg';
+import flakyFinishingSeasaltImg from '../assets/images/flaky_finishing_seasalt_1798209908503.jpg';
+import chuiChilliSeasaltImg from '../assets/images/chui_chilli_seasalt_1798209909997.jpg';
+import coastalBitLobonImg from '../assets/images/coastal_bit_lobon_1798209910698.jpg';
+import smokedGarlicSeasaltImg from '../assets/images/smoked_garlic_seasalt_1798209910697.jpg';
 
 export const CATEGORY_IMAGES = {
   sundarbansHoneyImg,
@@ -1203,7 +1223,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 590,
     rating: 4.9,
     reviewsCount: 81,
-    image: coastalPhoto(POOLS.claypot),
+    image: terracottaCookingHariImg,
     unit: '2.5 Litre Pot + Clay Lid',
     inStock: true,
     stockCount: 40,
@@ -1234,7 +1254,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 680,
     rating: 4.9,
     reviewsCount: 64,
-    image: coastalPhoto(POOLS.claypot),
+    image: clayCoolingKolshiImg,
     unit: '5 Litre Pitcher + Clay Lid',
     inStock: true,
     stockCount: 34,
@@ -1263,7 +1283,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 440,
     rating: 4.8,
     reviewsCount: 73,
-    image: coastalPhoto(POOLS.claypot),
+    image: terracottaTeaCupsImg,
     unit: 'Set of 6 Reusable Clay Cups',
     inStock: true,
     stockCount: 56,
@@ -1292,7 +1312,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 390,
     rating: 4.9,
     reviewsCount: 58,
-    image: coastalPhoto(POOLS.claypot),
+    image: clayPithaKholaImg,
     unit: '10-Inch Heavy Clay Khola + Lid',
     inStock: true,
     stockCount: 45,
@@ -1321,7 +1341,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 780,
     rating: 4.9,
     reviewsCount: 41,
-    image: coastalPhoto(POOLS.claypot),
+    image: terracottaDiningThaliImg,
     unit: '1 Thali + 2 Bowls + 1 Tumbler',
     inStock: true,
     stockCount: 29,
@@ -1354,7 +1374,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 240,
     rating: 4.9,
     reviewsCount: 88,
-    image: coastalPhoto(POOLS.vegetables),
+    image: coastalGreensBasketImg,
     unit: '1.5 kg Mixed Fresh Bundle',
     inStock: true,
     stockCount: 55,
@@ -1385,7 +1405,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 300,
     rating: 4.8,
     reviewsCount: 61,
-    image: coastalPhoto(POOLS.vegetables),
+    image: coastalPumpkinOkraImg,
     unit: '2 kg Farm Harvest Combo',
     inStock: true,
     stockCount: 60,
@@ -1414,7 +1434,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 230,
     rating: 4.9,
     reviewsCount: 94,
-    image: coastalPhoto(POOLS.vegetables),
+    image: paikgachaBombaiChilliImg,
     unit: '500g Fresh Pack',
     inStock: true,
     stockCount: 72,
@@ -1443,7 +1463,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 320,
     rating: 4.8,
     reviewsCount: 53,
-    image: coastalPhoto(POOLS.vegetables),
+    image: coastalSajnaBeansImg,
     unit: '1 kg Fresh Seasonal Pack',
     inStock: true,
     stockCount: 42,
@@ -1472,7 +1492,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 280,
     rating: 4.9,
     reviewsCount: 79,
-    image: coastalPhoto(POOLS.vegetables),
+    image: coastalKochurLotiImg,
     unit: '1 kg Cleaned Fresh Pack',
     inStock: true,
     stockCount: 48,
@@ -1505,7 +1525,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 500,
     rating: 4.9,
     reviewsCount: 84,
-    image: coastalPhoto(POOLS.beverage),
+    image: golpataGingerSharbatImg,
     unit: '500ml Amber Glass Bottle',
     inStock: true,
     stockCount: 52,
@@ -1536,7 +1556,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 460,
     rating: 4.9,
     reviewsCount: 71,
-    image: coastalPhoto(POOLS.beverage),
+    image: coastalBelConcentrateImg,
     unit: '500ml Glass Bottle',
     inStock: true,
     stockCount: 44,
@@ -1565,7 +1585,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 410,
     rating: 4.8,
     reviewsCount: 62,
-    image: coastalPhoto(POOLS.beverage),
+    image: tamarindMintCoolerImg,
     unit: '500ml Glass Bottle',
     inStock: true,
     stockCount: 58,
@@ -1594,7 +1614,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 580,
     rating: 5.0,
     reviewsCount: 69,
-    image: coastalPhoto(POOLS.beverage),
+    image: honeyCitrusElixirImg,
     unit: '500ml Dark Glass Bottle',
     inStock: true,
     stockCount: 40,
@@ -1624,7 +1644,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 430,
     rating: 4.9,
     reviewsCount: 78,
-    image: coastalPhoto(POOLS.beverage),
+    image: aamPoraSharbatImg,
     unit: '500ml Glass Bottle',
     inStock: true,
     stockCount: 49,
@@ -1657,7 +1677,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 280,
     rating: 4.9,
     reviewsCount: 121,
-    image: coastalPhoto(POOLS.seasalt),
+    image: unrefinedCoastalSeasaltImg,
     unit: '1 kg Airtight Jar / Pouch',
     inStock: true,
     stockCount: 88,
@@ -1688,7 +1708,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 420,
     rating: 5.0,
     reviewsCount: 66,
-    image: coastalPhoto(POOLS.seasalt),
+    image: flakyFinishingSeasaltImg,
     unit: '250g Cork-Lid Glass Jar',
     inStock: true,
     stockCount: 45,
@@ -1718,7 +1738,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 380,
     rating: 4.9,
     reviewsCount: 57,
-    image: coastalPhoto(POOLS.seasalt),
+    image: chuiChilliSeasaltImg,
     unit: '250g Glass Spice Jar',
     inStock: true,
     stockCount: 52,
@@ -1747,7 +1767,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 310,
     rating: 4.8,
     reviewsCount: 82,
-    image: coastalPhoto(POOLS.seasalt),
+    image: coastalBitLobonImg,
     unit: '400g Airtight Jar',
     inStock: true,
     stockCount: 68,
@@ -1776,7 +1796,7 @@ export const EXTENDED_PRODUCTS: Product[] = [
     originalPrice: 440,
     rating: 4.9,
     reviewsCount: 46,
-    image: coastalPhoto(POOLS.seasalt),
+    image: smokedGarlicSeasaltImg,
     unit: '250g Cork Glass Jar',
     inStock: true,
     stockCount: 31,

@@ -68,7 +68,27 @@ import garlicChuiAcharImg from '../assets/images/garlic_chui_achar_1797763852543
 import keoraFruitAcharImg from '../assets/images/keora_fruit_achar_1797763853927.jpg';
 import tetulNagaAcharImg from '../assets/images/tetul_naga_achar_1797763853764.jpg';
 import naturalClayImg from '../assets/images/natural_clay_earthenware_1797542498259.jpg';
+import terracottaCookingHariImg from '../assets/images/terracotta_cooking_hari_1798209401322.jpg';
+import clayCoolingKolshiImg from '../assets/images/clay_cooling_kolshi_1798209402743.jpg';
+import terracottaTeaCupsImg from '../assets/images/terracotta_tea_cups_1798209405150.jpg';
+import clayPithaKholaImg from '../assets/images/clay_pitha_khola_1798209402656.jpg';
+import terracottaDiningThaliImg from '../assets/images/terracotta_dining_thali_1798209404275.jpg';
+import coastalGreensBasketImg from '../assets/images/coastal_greens_basket_1798209576048.jpg';
+import coastalPumpkinOkraImg from '../assets/images/coastal_pumpkin_okra_1798209576395.jpg';
+import paikgachaBombaiChilliImg from '../assets/images/paikgacha_bombai_chilli_1798209576286.jpg';
+import coastalSajnaBeansImg from '../assets/images/coastal_sajna_beans_1798209577193.jpg';
+import coastalKochurLotiImg from '../assets/images/coastal_kochur_loti_1798209576807.jpg';
+import golpataGingerSharbatImg from '../assets/images/golpata_ginger_sharbat_1798209736525.jpg';
+import coastalBelConcentrateImg from '../assets/images/coastal_bel_concentrate_1798209736342.jpg';
+import tamarindMintCoolerImg from '../assets/images/tamarind_mint_cooler_1798209737793.jpg';
+import honeyCitrusElixirImg from '../assets/images/honey_citrus_elixir_1798209739115.jpg';
+import aamPoraSharbatImg from '../assets/images/aam_pora_sharbat_1798209739638.jpg';
 import artisanSeaSaltImg from '../assets/images/artisan_coastal_sea_salt_1797542498673.jpg';
+import unrefinedCoastalSeasaltImg from '../assets/images/unrefined_coastal_seasalt_1798209905114.jpg';
+import flakyFinishingSeasaltImg from '../assets/images/flaky_finishing_seasalt_1798209908503.jpg';
+import chuiChilliSeasaltImg from '../assets/images/chui_chilli_seasalt_1798209909997.jpg';
+import coastalBitLobonImg from '../assets/images/coastal_bit_lobon_1798209910698.jpg';
+import smokedGarlicSeasaltImg from '../assets/images/smoked_garlic_seasalt_1798209910697.jpg';
 
 interface KnownCatalogAsset {
   publicPath: string;
@@ -378,9 +398,59 @@ const KNOWN_CATALOG_ASSETS: KnownCatalogAsset[] = [
     stem: 'sundarbans_pickles_jars_1797542498167',
   },
   {
+    publicPath: '/products/clay-terracotta-cooking-hari-2l.jpg',
+    bundledUrl: terracottaCookingHariImg,
+    stem: 'terracotta_cooking_hari_1798209401322',
+  },
+  {
+    publicPath: '/products/clay-cooling-water-kolshi-5l.jpg',
+    bundledUrl: clayCoolingKolshiImg,
+    stem: 'clay_cooling_kolshi_1798209402743',
+  },
+  {
+    publicPath: '/products/clay-artisan-tea-kulhad-set-6.jpg',
+    bundledUrl: terracottaTeaCupsImg,
+    stem: 'terracotta_tea_cups_1798209405150',
+  },
+  {
+    publicPath: '/products/clay-traditional-pitha-tawa-saj.jpg',
+    bundledUrl: clayPithaKholaImg,
+    stem: 'clay_pitha_khola_1798209402656',
+  },
+  {
+    publicPath: '/products/clay-dining-plate-bowl-set.jpg',
+    bundledUrl: terracottaDiningThaliImg,
+    stem: 'terracotta_dining_thali_1798209404275',
+  },
+  {
     publicPath: '/products/natural_clay_earthenware_1797542498259.jpg',
     bundledUrl: naturalClayImg,
     stem: 'natural_clay_earthenware_1797542498259',
+  },
+  {
+    publicPath: '/products/salt-sundarbans-unrefined-sea-1kg.jpg',
+    bundledUrl: unrefinedCoastalSeasaltImg,
+    stem: 'unrefined_coastal_seasalt_1798209905114',
+  },
+  {
+    publicPath: '/products/salt-flaky-finishing-fleur-250g.jpg',
+    bundledUrl: flakyFinishingSeasaltImg,
+    stem: 'flaky_finishing_seasalt_1798209908503',
+  },
+  {
+    publicPath: '/products/salt-chui-jhal-smoked-sea-250g.jpg',
+    bundledUrl: chuiChilliSeasaltImg,
+    stem: 'chui_chilli_seasalt_1798209909997',
+  },
+  {
+    publicPath: '/products/salt-coastal-bit-lobon-black-400g.jpg',
+    bundledUrl: coastalBitLobonImg,
+    stem: 'coastal_bit_lobon_1798209910698',
+  },
+  {
+    publicPath: '/products/salt-mangrove-wood-smoked-250g.jpg',
+    bundledUrl: smokedGarlicSeasaltImg,
+    stem: 'smoked_garlic_seasalt_1798209910697',
   },
   {
     publicPath: '/products/artisan_coastal_sea_salt_1797542498673.jpg',
@@ -418,9 +488,59 @@ const KNOWN_CATALOG_ASSETS: KnownCatalogAsset[] = [
     stem: 'sundarbans-herbal-wellness',
   },
   {
+    publicPath: '/products/veggie-coastal-lal-kolmi-greens-bundle.jpg',
+    bundledUrl: coastalGreensBasketImg,
+    stem: 'coastal_greens_basket_1798209576048',
+  },
+  {
+    publicPath: '/products/veggie-saline-coastal-okra-gourd-2kg.jpg',
+    bundledUrl: coastalPumpkinOkraImg,
+    stem: 'coastal_pumpkin_okra_1798209576395',
+  },
+  {
+    publicPath: '/products/veggie-paikgacha-bombai-green-chilli-500g.jpg',
+    bundledUrl: paikgachaBombaiChilliImg,
+    stem: 'paikgacha_bombai_chilli_1798209576286',
+  },
+  {
+    publicPath: '/products/veggie-coastal-drumstick-sajna-1kg.jpg',
+    bundledUrl: coastalSajnaBeansImg,
+    stem: 'coastal_sajna_beans_1798209577193',
+  },
+  {
+    publicPath: '/products/veggie-native-taro-kochu-loti-1kg.jpg',
+    bundledUrl: coastalKochurLotiImg,
+    stem: 'coastal_kochur_loti_1798209576807',
+  },
+  {
     publicPath: '/products/coastal-organic-veggies.svg',
     bundledUrl: '/products/coastal-organic-veggies.svg',
     stem: 'coastal-organic-veggies',
+  },
+  {
+    publicPath: '/products/bev-golpata-ginger-sharbat-500ml.jpg',
+    bundledUrl: golpataGingerSharbatImg,
+    stem: 'golpata_ginger_sharbat_1798209736525',
+  },
+  {
+    publicPath: '/products/bev-coastal-woodapple-bel-500ml.jpg',
+    bundledUrl: coastalBelConcentrateImg,
+    stem: 'coastal_bel_concentrate_1798209736342',
+  },
+  {
+    publicPath: '/products/bev-tamarind-mint-cooler-500ml.jpg',
+    bundledUrl: tamarindMintCoolerImg,
+    stem: 'tamarind_mint_cooler_1798209737793',
+  },
+  {
+    publicPath: '/products/bev-honey-citrus-immunity-500ml.jpg',
+    bundledUrl: honeyCitrusElixirImg,
+    stem: 'honey_citrus_elixir_1798209739115',
+  },
+  {
+    publicPath: '/products/bev-raw-mango-aam-panna-500ml.jpg',
+    bundledUrl: aamPoraSharbatImg,
+    stem: 'aam_pora_sharbat_1798209739638',
   },
   {
     publicPath: '/products/coastal-natural-beverages.svg',
@@ -535,7 +655,7 @@ export function resolveProductImageUrl(
   rawUrl: string | null | undefined,
   product?: ProductImageRef | null
 ): string {
-  const candidate = typeof rawUrl === 'string' ? rawUrl.trim() : ''; if (product?.category && ['clay-earthenware','organic-veggies-greens','coastal-beverages','artisan-sea-salts'].includes(String(product.category))) return getBundledFallbackImage(product);
+  const candidate = typeof rawUrl === 'string' ? rawUrl.trim() : '';
 
   if (candidate) {
     // If it matches a known built-in asset (including broken /app/applet/... paths), return the bundled asset URL
@@ -595,7 +715,7 @@ export function sanitizeImageUrlForStorage(
   rawUrl: string | null | undefined,
   product?: ProductImageRef | null
 ): string {
-  const candidate = typeof rawUrl === 'string' ? rawUrl.trim() : ''; if (product?.category && ['clay-earthenware','organic-veggies-greens','coastal-beverages','artisan-sea-salts'].includes(String(product.category))) return getBundledFallbackImage(product);
+  const candidate = typeof rawUrl === 'string' ? rawUrl.trim() : '';
 
   if (candidate) {
     const matchedAsset = matchKnownCatalogAsset(candidate);
